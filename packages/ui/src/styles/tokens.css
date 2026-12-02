@@ -1,0 +1,22 @@
+:root {
+  --accent-1: #14e592;
+  --accent-2: #0ccf81;
+
+  --foreground: #fff;
+  --background: #171717;
+
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 0.75rem;
+  --spacing-lg: 1rem;
+  --spacing-xl: 1.5rem;
+  --spacing-2xl: 2rem;
+
+  --rounded-sm: 2px;
+  --rounded-md: 3px;
+
+  --typography-sm: 0.75rem;
+  --typography-md: 1rem;
+  --typography-lg: 2rem;
+  --typography-xl: 4rem;
+}

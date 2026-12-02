@@ -5,3 +5,34 @@ protoc = "29.3"
 
 [env]
 _.file = ".env"
+
+[tasks.master-build]
+description = "Build master"
+dir = "master"
+run = 'cargo build --locked --profile "${ENV:-release}" -p master'
+
+[tasks.slave-build]
+description = "Build slave"
+dir = "slave"
+run = 'cargo build --locked --profile "${ENV:-release}" -p slave'
+
+[tasks.desktop-build]
+description = "Build the Tauri desktop app"
+dir = "desktop"
+run = '''
+if [ "${ENV:-release}" = dev ]; then
+  bun run tauri build --debug
+else
+  bun run tauri build
+fi
+'''
+
+[tasks.server-run]
+description = "Run the Go API server"
+dir = "server"
+run = "go run ./cmd/api"
+
+[tasks.web-run]
+description = "Run the web development server"
+dir = "web"
+run = "bun run dev"
