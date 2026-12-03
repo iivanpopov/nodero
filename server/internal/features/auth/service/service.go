@@ -19,6 +19,7 @@ type Repository interface {
 	CreateSession(ctx context.Context, userID uint64, tokenHash []byte, expiresAt time.Time) error
 	GetSessionByTokenHash(ctx context.Context, tokenHash []byte) (*domain.Session, error)
 	UpdateSession(ctx context.Context, sessionID uint64, expiresAt time.Time) error
+	UpdateSessionLastUsedAt(ctx context.Context, sessionID uint64) error
 }
 
 type UserService interface {

@@ -34,13 +34,17 @@ func (h *Handler) HandleGoogleCallback(ctx context.Context, input *OAuthCallback
 
 	session, err := h.svc.AuthWithGoogle(ctx, input.Code)
 	if err != nil {
-		if errors.Is(err, coreerrors.ErrInvalidArgument) {
+		switch {
+		case errors.Is(err, coreerrors.ErrUnauthorized):
+			log.WarnContext(ctx, "google auth invalid or expired code", "err", err)
+			return nil, huma.Error401Unauthorized("invalid or expired authorization code")
+		case errors.Is(err, coreerrors.ErrInvalidArgument):
 			log.WarnContext(ctx, "google auth invalid user info", "err", err)
 			return nil, huma.Error400BadRequest("invalid oauth user info")
+		default:
+			log.ErrorContext(ctx, "google auth failed", "err", err)
+			return nil, huma.Error500InternalServerError("unexpected error occurred")
 		}
-
-		log.ErrorContext(ctx, "google auth failed", "err", err)
-		return nil, huma.Error500InternalServerError("unexpected error occurred")
 	}
 
 	return &AuthSessionOutput{

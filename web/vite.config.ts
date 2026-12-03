@@ -5,16 +5,22 @@ import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  server: {
+    port: +process.env.WEB_PORT!,
+    proxy: {
+      '/api': {
+        target: process.env.VITE_BACKEND_URL,
+        changeOrigin: true,
+      },
+    },
+  },
   plugins: [
     UnoCSS({
-      extractors: [
-        extractorSvelte(),
-      ],
+      extractors: [extractorSvelte()],
     }),
     sveltekit({
       compilerOptions: {
-        runes: ({ filename }) =>
-          filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
+        runes: true,
       },
       adapter: adapter({
         fallback: 'index.html',

@@ -24,18 +24,18 @@ type MeOutput struct {
 }
 
 func (h *Handler) HandleMe(ctx context.Context, _ *struct{}) (*MeOutput, error) {
-	userID, ok := middleware.UserIDFromContext(ctx)
+	session, ok := middleware.SessionFromContext(ctx)
 	if !ok {
 		return nil, huma.Error401Unauthorized("unauthorized")
 	}
 
-	user, err := h.svc.GetCurrentUser(ctx, userID)
+	user, err := h.svc.GetCurrentUser(ctx, session.UserID)
 	if err != nil {
 		if errors.Is(err, coreerrors.ErrNotFound) {
 			return nil, huma.Error401Unauthorized("invalid or expired session")
 		}
 
-		logger.FromContext(ctx).ErrorContext(ctx, "failed to get current user", "user_id", userID, "err", err)
+		logger.FromContext(ctx).ErrorContext(ctx, "failed to get current user", "user_id", session.UserID, "err", err)
 		return nil, huma.Error500InternalServerError("unexpected error occurred")
 	}
 

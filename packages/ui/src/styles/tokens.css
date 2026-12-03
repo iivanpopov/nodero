@@ -1,9 +1,9 @@
 :root {
-  --accent-1: #14e592;
-  --accent-2: #0ccf81;
+  --brand: #34D59A;
 
   --foreground: #fff;
-  --background: #171717;
+  --background: #000;
+  --muted-foreground: #999999;
 
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -12,11 +12,11 @@
   --spacing-xl: 1.5rem;
   --spacing-2xl: 2rem;
 
-  --rounded-sm: 2px;
   --rounded-md: 3px;
+  --rounded-full: 999px;
 
   --typography-sm: 0.75rem;
   --typography-md: 1rem;
-  --typography-lg: 2rem;
-  --typography-xl: 4rem;
+  --typography-lg: 1.5rem;
+  --typography-xl: 3rem;
 }

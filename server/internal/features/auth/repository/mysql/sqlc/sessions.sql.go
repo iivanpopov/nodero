@@ -66,7 +66,7 @@ func (q *Queries) GetSessionByTokenHash(ctx context.Context, tokenHash []byte) (
 const updateSession = `-- name: UpdateSession :exec
 UPDATE sessions
 SET expires_at = ?, last_used_at = UTC_TIMESTAMP()
-WHERE id = ?
+WHERE id = ? AND expires_at > UTC_TIMESTAMP()
 `
 
 type UpdateSessionParams struct {
@@ -76,5 +76,16 @@ type UpdateSessionParams struct {
 
 func (q *Queries) UpdateSession(ctx context.Context, arg UpdateSessionParams) error {
 	_, err := q.db.ExecContext(ctx, updateSession, arg.ExpiresAt, arg.ID)
+	return err
+}
+
+const updateSessionLastUsedAt = `-- name: UpdateSessionLastUsedAt :exec
+UPDATE sessions
+SET last_used_at = UTC_TIMESTAMP()
+WHERE id = ? AND last_used_at < UTC_TIMESTAMP() - INTERVAL 15 MINUTE
+`
+
+func (q *Queries) UpdateSessionLastUsedAt(ctx context.Context, id uint64) error {
+	_, err := q.db.ExecContext(ctx, updateSessionLastUsedAt, id)
 	return err
 }

@@ -1,6 +1,22 @@
+@import './fonts.css';
+
 body {
   height: 100dvh;
   color: var(--foreground);
   background: var(--background);
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-feature-settings:
+    'calt' 1,
+    'cv05' 1,
+    'cv06' 1,
+    'cv08' 1,
+    'cv11' 1,
+    'cv12' 1,
+    'cv13' 1,
+    'ss01' 1,
+    'tnum' 1;
 }
