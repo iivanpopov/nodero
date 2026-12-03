@@ -10,6 +10,5 @@ func toDomainUser(u sqlc.User) *domain.User {
 		ID:        u.ID,
 		Email:     u.Email,
 		CreatedAt: u.CreatedAt,
-		UpdatedAt: u.UpdatedAt,
 	}
 }

@@ -1,34 +1,28 @@
 <script lang="ts">
-  import { Button } from '@nodero/ui'
+  import { Button, Typography } from '@nodero/ui'
+
+  import { GOOGLE_OAUTH_URL } from '#lib'
 </script>
 
-<div class="wrapper">
-  <div class="hero"></div>
-  <div class="auth">
-    <p>Authorization</p>
-    <Button>
-      <span data-text="ti" class="i-logos:google-icon"></span>
-      Continue with Google
-    </Button>
-  </div>
+<div class="root">
+  <Typography variant="title">Log in to Nodero</Typography>
+  <Button>
+    {#snippet render(props)}
+      <a href={GOOGLE_OAUTH_URL} {...props}>
+        <span class="i-logos:google-icon"></span>
+        Continue with Google
+      </a>
+    {/snippet}
+  </Button>
 </div>
 
 <style>
-  .wrapper {
-    height: 100%;
+  .root {
+    position: absolute;
+    inset: 0;
     display: flex;
-  }
-
-  .hero {
-    height: 100%;
-    flex-grow: 2;
-  }
-
-  .auth {
-    display: flex;
-    height: 100%;
-    flex-grow: 1;
     justify-content: center;
-    padding-top: var(--spacing-5xl);
+    align-items: center;
+    gap: var(--spacing-2xl);
   }
 </style>

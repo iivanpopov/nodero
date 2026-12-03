@@ -2,11 +2,11 @@ use std::{env, fs, io, path::PathBuf};
 use uuid::{Uuid, Variant};
 
 pub fn get_master_port() -> String {
-    env::var("MASTER_PORT").unwrap_or(String::from("5005"))
+    env::var("MASTER_PORT").unwrap_or(String::from("5101"))
 }
 
 pub fn get_slave_port() -> String {
-    env::var("SLAVE_PORT").unwrap_or(String::from("5004"))
+    env::var("SLAVE_PORT").unwrap_or(String::from("5201"))
 }
 
 pub fn get_program_dir() -> PathBuf {

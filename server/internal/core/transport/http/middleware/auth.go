@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"server/internal/core/domain"
 	coreerrors "server/internal/core/errors"
 	"server/internal/core/logger"
 
@@ -14,15 +15,15 @@ import (
 
 const BearerAuthScheme = "bearerAuth"
 
-type userIDContextKey struct{}
+type sessionContextKey struct{}
 
-func UserIDFromContext(ctx context.Context) (uint64, bool) {
-	id, ok := ctx.Value(userIDContextKey{}).(uint64)
-	return id, ok
+func SessionFromContext(ctx context.Context) (domain.Session, bool) {
+	session, ok := ctx.Value(sessionContextKey{}).(domain.Session)
+	return session, ok
 }
 
 type SessionAuthenticator interface {
-	AuthenticateSession(ctx context.Context, token string) (uint64, error)
+	AuthenticateSession(ctx context.Context, token string) (*domain.Session, error)
 }
 
 type Auth struct {
@@ -44,7 +45,7 @@ func (m *Auth) Handle(ctx huma.Context, next func(huma.Context)) {
 		return
 	}
 
-	userID, err := m.auth.AuthenticateSession(ctx.Context(), token)
+	session, err := m.auth.AuthenticateSession(ctx.Context(), token)
 	if err != nil {
 		if errors.Is(err, coreerrors.ErrUnauthorized) {
 			_ = huma.WriteErr(m.api, ctx, http.StatusUnauthorized, "invalid or expired session")
@@ -56,7 +57,7 @@ func (m *Auth) Handle(ctx huma.Context, next func(huma.Context)) {
 		return
 	}
 
-	ctx = huma.WithValue(ctx, userIDContextKey{}, userID)
+	ctx = huma.WithValue(ctx, sessionContextKey{}, *session)
 	next(ctx)
 }
 

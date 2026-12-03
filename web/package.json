@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#lib": "./src/lib/index.js",
-    "#lib/*": "./src/lib/*"
+    "#lib": "./src/lib/index.ts",
+    "#lib/*": "./src/lib/*",
+    "#api": "./generated/index.ts"
   },
   "scripts": {
     "dev": "vite dev",

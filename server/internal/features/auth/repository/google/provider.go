@@ -3,8 +3,10 @@ package google
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
+	coreerrors "server/internal/core/errors"
 
 	"server/internal/core/domain"
 
@@ -50,6 +52,13 @@ func (p *Provider) AuthCodeURL() string {
 func (p *Provider) FetchUserInfo(ctx context.Context, code string) (*domain.OAuthUserInfo, error) {
 	oauthToken, err := p.oauthCfg.Exchange(ctx, code)
 	if err != nil {
+		if retrieveErr, ok := errors.AsType[*oauth2.RetrieveError](err); ok {
+			switch retrieveErr.ErrorCode {
+			case "invalid_grant", "invalid_request":
+				return nil, fmt.Errorf("%w: google token exchange (%s): %v", coreerrors.ErrUnauthorized, retrieveErr.ErrorCode, err)
+			}
+		}
+
 		return nil, fmt.Errorf("google token exchange: %w", err)
 	}
 
