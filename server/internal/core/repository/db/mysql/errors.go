@@ -1,11 +1,10 @@
-package stdsql
+package mysql
 
 import (
 	"database/sql"
 	"errors"
 	"fmt"
-
-	"server/internal/core/repository/mysql/pool"
+	"server/internal/core/repository/db"
 
 	"github.com/go-sql-driver/mysql"
 )
@@ -21,15 +20,15 @@ func (p *Pool) MapError(err error) error {
 	}
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return fmt.Errorf("%w: %v", pool.ErrNoRows, err)
+		return fmt.Errorf("%w: %v", db.ErrNoRows, err)
 	}
 
 	if mysqlErr, ok := errors.AsType[*mysql.MySQLError](err); ok {
 		switch mysqlErr.Number {
 		case mysqlErrDuplicateEntry:
-			return fmt.Errorf("%w: %v", pool.ErrDuplicateEntry, err)
+			return fmt.Errorf("%w: %v", db.ErrDuplicateEntry, err)
 		case mysqlErrForeignKey:
-			return fmt.Errorf("%w: %v", pool.ErrViolatesForeignKey, err)
+			return fmt.Errorf("%w: %v", db.ErrViolatesForeignKey, err)
 		}
 	}
 

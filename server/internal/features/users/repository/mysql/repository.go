@@ -6,15 +6,15 @@ import (
 	"fmt"
 
 	coreerrors "server/internal/core/errors"
-	"server/internal/core/repository/mysql/pool"
+	"server/internal/core/repository/db"
 	"server/internal/features/users/repository/mysql/sqlc"
 )
 
 type Repository struct {
-	pool pool.Pool
+	pool db.Pool
 }
 
-func NewRepository(p pool.Pool) *Repository {
+func NewRepository(p db.Pool) *Repository {
 	return &Repository{pool: p}
 }
 
@@ -30,11 +30,11 @@ func (r *Repository) mapError(err error) error {
 	mapped := r.pool.MapError(err)
 
 	switch {
-	case errors.Is(mapped, pool.ErrNoRows):
+	case errors.Is(mapped, db.ErrNoRows):
 		return fmt.Errorf("%w: %v", coreerrors.ErrNotFound, mapped)
-	case errors.Is(mapped, pool.ErrDuplicateEntry):
+	case errors.Is(mapped, db.ErrDuplicateEntry):
 		return fmt.Errorf("%w: %v", coreerrors.ErrConflict, mapped)
-	case errors.Is(mapped, pool.ErrViolatesForeignKey):
+	case errors.Is(mapped, db.ErrViolatesForeignKey):
 		return fmt.Errorf("%w: %v", coreerrors.ErrInvalidArgument, mapped)
 	default:
 		return mapped

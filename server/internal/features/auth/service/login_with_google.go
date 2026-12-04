@@ -13,7 +13,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func (s *Service) AuthWithGoogle(ctx context.Context, code string) (*domain.AuthSession, error) {
+func (s *Service) LoginWithGoogle(ctx context.Context, code string) (*domain.AuthSession, error) {
 	info, err := s.google.FetchUserInfo(ctx, code)
 	if err != nil {
 		return nil, err

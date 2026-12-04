@@ -12,7 +12,7 @@ import (
 
 type AuthService interface {
 	GetGoogleOAuthURL() string
-	AuthWithGoogle(ctx context.Context, code string) (*domain.AuthSession, error)
+	LoginWithGoogle(ctx context.Context, code string) (*domain.AuthSession, error)
 	GetCurrentUser(ctx context.Context, userID uint64) (*domain.User, error)
 }
 

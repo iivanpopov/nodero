@@ -12,7 +12,7 @@ import (
 	"gopkg.in/natefinch/lumberjack.v2"
 )
 
-type contextKey struct{}
+type loggerContextKey struct{}
 
 type Config struct {
 	Level      string
@@ -75,11 +75,11 @@ func NewWithWriters(stdout, file io.Writer, cfg Config) *slog.Logger {
 }
 
 func ToContext(ctx context.Context, log *slog.Logger) context.Context {
-	return context.WithValue(ctx, contextKey{}, log)
+	return context.WithValue(ctx, loggerContextKey{}, log)
 }
 
 func FromContext(ctx context.Context) *slog.Logger {
-	if log, ok := ctx.Value(contextKey{}).(*slog.Logger); ok && log != nil {
+	if log, ok := ctx.Value(loggerContextKey{}).(*slog.Logger); ok && log != nil {
 		return log
 	}
 

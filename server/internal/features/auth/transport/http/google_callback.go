@@ -32,7 +32,7 @@ func (h *Handler) HandleGoogleCallback(ctx context.Context, input *OAuthCallback
 		return nil, huma.Error400BadRequest("missing authorization code")
 	}
 
-	session, err := h.svc.AuthWithGoogle(ctx, input.Code)
+	session, err := h.svc.LoginWithGoogle(ctx, input.Code)
 	if err != nil {
 		switch {
 		case errors.Is(err, coreerrors.ErrUnauthorized):

@@ -1,7 +1,7 @@
 version: "2"
 sql:
   - engine: "mysql"
-    schema: "migrations/"
+    schema: "migrations/mysql"
     queries: "internal/features/users/repository/mysql/queries/"
     gen:
       go:
@@ -9,12 +9,31 @@ sql:
         out: "internal/features/users/repository/mysql/sqlc"
         emit_json_tags: true
         emit_empty_slices: true
+  - engine: "sqlite"
+    schema: "migrations/sqlite"
+    queries: "internal/features/users/repository/sqlite/queries/"
+    gen:
+      go:
+        package: "sqlc"
+        out: "internal/features/users/repository/sqlite/sqlc"
+        emit_json_tags: true
+        emit_empty_slices: true
+
   - engine: "mysql"
-    schema: "migrations/"
+    schema: "migrations/mysql"
     queries: "internal/features/auth/repository/mysql/queries/"
     gen:
       go:
         package: "sqlc"
         out: "internal/features/auth/repository/mysql/sqlc"
+        emit_json_tags: true
+        emit_empty_slices: true
+  - engine: "sqlite"
+    schema: "migrations/sqlite"
+    queries: "internal/features/auth/repository/sqlite/queries/"
+    gen:
+      go:
+        package: "sqlc"
+        out: "internal/features/auth/repository/sqlite/sqlc"
         emit_json_tags: true
         emit_empty_slices: true
