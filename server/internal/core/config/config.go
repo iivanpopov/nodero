@@ -21,6 +21,7 @@ type ServerConfig struct {
 }
 
 type DBConfig struct {
+	Driver          string
 	DSN             string
 	OpTimeout       time.Duration
 	ConnMaxLifetime time.Duration
@@ -48,20 +49,30 @@ type LoggerConfig struct {
 }
 
 func Load() (*Config, error) {
+	driver := strings.ToLower(envOrDefault("DB_DRIVER", "mysql"))
+	switch driver {
+	case "mysql", "sqlite":
+	default:
+		return nil, fmt.Errorf("unsupported DB_DRIVER %q (expected mysql or sqlite)", driver)
+	}
+
 	dsn := strings.TrimSpace(os.Getenv("DB_DSN"))
 	if dsn == "" {
 		return nil, fmt.Errorf("DB_DSN environment variable is required")
 	}
 
 	frontendURL := strings.TrimRight(strings.TrimSpace(os.Getenv("FRONTEND_URL")), "/")
+	if frontendURL == "" {
+		return nil, fmt.Errorf("FRONTEND_URL environment variable is required")
+	}
 
 	return &Config{
 		Server: ServerConfig{
 			Port:            envOrDefault("SERVER_PORT", "5301"),
 			ShutdownTimeout: 10 * time.Second,
-			AllowedOrigins:  envSlice("ALLOWED_ORIGINS", frontendURL),
 		},
 		DB: DBConfig{
+			Driver:          driver,
 			DSN:             dsn,
 			OpTimeout:       5 * time.Second,
 			ConnMaxLifetime: 3 * time.Minute,
@@ -91,22 +102,4 @@ func envOrDefault(key, fallback string) string {
 		return v
 	}
 	return fallback
-}
-
-func envSlice(key string, fallback ...string) []string {
-	raw := strings.TrimSpace(os.Getenv(key))
-	if raw == "" {
-		return compactStrings(fallback)
-	}
-	return compactStrings(strings.Split(raw, ","))
-}
-
-func compactStrings(items []string) []string {
-	result := make([]string, 0, len(items))
-	for _, item := range items {
-		if v := strings.TrimSpace(item); v != "" {
-			result = append(result, v)
-		}
-	}
-	return result
 }

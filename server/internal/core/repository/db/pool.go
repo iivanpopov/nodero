@@ -1,4 +1,4 @@
-package pool
+package db
 
 import (
 	"context"
@@ -13,22 +13,10 @@ type DBTX interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
-type ExecutorProvider interface {
-	Executor(ctx context.Context) DBTX
-}
-
-type TxManager interface {
-	WithinTransaction(ctx context.Context, fn func(ctx context.Context) error) error
-}
-
-type ErrorMapper interface {
-	MapError(err error) error
-}
-
 type Pool interface {
-	ExecutorProvider
-	TxManager
-	ErrorMapper
+	Executor(ctx context.Context) DBTX
+	WithinTransaction(ctx context.Context, fn func(ctx context.Context) error) error
+	MapError(err error) error
 	OpTimeout() time.Duration
 	Ping(ctx context.Context) error
 	Close() error

@@ -1,14 +1,13 @@
-package stdsql
+package sqlite
 
 import (
 	"context"
 	"database/sql"
 	"fmt"
+	"server/internal/core/repository/db"
 	"time"
 
-	"server/internal/core/repository/mysql/pool"
-
-	_ "github.com/go-sql-driver/mysql"
+	_ "modernc.org/sqlite"
 )
 
 const defaultOpTimeout = 5 * time.Second
@@ -16,11 +15,8 @@ const defaultOpTimeout = 5 * time.Second
 type txContextKey struct{}
 
 type Config struct {
-	DSN             string
-	OpTimeout       time.Duration
-	ConnMaxLifetime time.Duration
-	MaxOpenConns    int
-	MaxIdleConns    int
+	DSN       string
+	OpTimeout time.Duration
 }
 
 type Pool struct {
@@ -28,23 +24,16 @@ type Pool struct {
 	opTimeout time.Duration
 }
 
-var _ pool.Pool = (*Pool)(nil)
+var _ db.Pool = (*Pool)(nil)
 
 func New(cfg Config) (*Pool, error) {
-	conn, err := sql.Open("mysql", cfg.DSN)
+	conn, err := sql.Open("sqlite", cfg.DSN)
 	if err != nil {
-		return nil, fmt.Errorf("open mysql connection: %w", err)
+		return nil, fmt.Errorf("open sqlite connection: %w", err)
 	}
 
-	if cfg.ConnMaxLifetime > 0 {
-		conn.SetConnMaxLifetime(cfg.ConnMaxLifetime)
-	}
-	if cfg.MaxOpenConns > 0 {
-		conn.SetMaxOpenConns(cfg.MaxOpenConns)
-	}
-	if cfg.MaxIdleConns > 0 {
-		conn.SetMaxIdleConns(cfg.MaxIdleConns)
-	}
+	conn.SetMaxOpenConns(1)
+	conn.SetMaxIdleConns(1)
 
 	opTimeout := cfg.OpTimeout
 	if opTimeout <= 0 {
@@ -69,7 +58,7 @@ func (p *Pool) Close() error {
 	return p.db.Close()
 }
 
-func (p *Pool) Executor(ctx context.Context) pool.DBTX {
+func (p *Pool) Executor(ctx context.Context) db.DBTX {
 	if tx, ok := ctx.Value(txContextKey{}).(*sql.Tx); ok && tx != nil {
 		return tx
 	}
