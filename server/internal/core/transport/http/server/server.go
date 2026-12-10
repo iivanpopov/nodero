@@ -14,14 +14,7 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 )
 
-type Config struct {
-	Port            string
-	ShutdownTimeout time.Duration
-	Title           string
-	Version         string
-}
-
-type Server struct {
+type HTTPServer struct {
 	httpServer      *http.Server
 	mux             *http.ServeMux
 	api             huma.API
@@ -29,7 +22,7 @@ type Server struct {
 	shutdownTimeout time.Duration
 }
 
-func New(cfg Config, log *slog.Logger, middlewares ...middleware.Middleware) *Server {
+func NewHTTPServer(cfg Config, log *slog.Logger, middlewares ...middleware.Middleware) *HTTPServer {
 	mux := http.NewServeMux()
 
 	humaCfg := huma.DefaultConfig(cfg.Title, cfg.Version)
@@ -43,9 +36,9 @@ func New(cfg Config, log *slog.Logger, middlewares ...middleware.Middleware) *Se
 	}
 	api := humago.New(mux, humaCfg)
 
-	handler := middleware.Chain(mux, middlewares...)
+	handler := middleware.ChainMiddleware(mux, middlewares...)
 
-	return &Server{
+	return &HTTPServer{
 		httpServer: &http.Server{
 			Addr:              ":" + cfg.Port,
 			Handler:           handler,
@@ -58,11 +51,11 @@ func New(cfg Config, log *slog.Logger, middlewares ...middleware.Middleware) *Se
 	}
 }
 
-func (s *Server) APIVersionGroup(prefix string) huma.API {
+func (s *HTTPServer) APIVersionGroup(prefix string) huma.API {
 	return huma.NewGroup(s.api, prefix)
 }
 
-func (s *Server) Run(ctx context.Context) error {
+func (s *HTTPServer) Run(ctx context.Context) error {
 	errCh := make(chan error, 1)
 
 	go func() {

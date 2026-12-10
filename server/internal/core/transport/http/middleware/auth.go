@@ -2,13 +2,12 @@ package middleware
 
 import (
 	"context"
-	"errors"
-	"net/http"
+	"fmt"
 	"strings"
 
+	"server/internal/core/apperr"
 	"server/internal/core/domain"
-	coreerrors "server/internal/core/errors"
-	"server/internal/core/logger"
+	"server/internal/core/transport/http/response"
 
 	"github.com/danielgtaylor/huma/v2"
 )
@@ -17,43 +16,54 @@ const BearerAuthScheme = "bearerAuth"
 
 type sessionContextKey struct{}
 
+func SessionToContext(ctx context.Context, session domain.Session) context.Context {
+	return context.WithValue(ctx, sessionContextKey{}, session)
+}
+
 func SessionFromContext(ctx context.Context) (domain.Session, bool) {
 	session, ok := ctx.Value(sessionContextKey{}).(domain.Session)
 	return session, ok
+}
+
+func RequireSession(ctx context.Context) (domain.Session, error) {
+	session, ok := SessionFromContext(ctx)
+	if !ok {
+		return domain.Session{}, fmt.Errorf("%w: session missing from context", apperr.ErrUnauthorized)
+	}
+	return session, nil
 }
 
 type SessionAuthenticator interface {
 	AuthenticateSession(ctx context.Context, token string) (*domain.Session, error)
 }
 
-type Auth struct {
+type AuthMiddleware struct {
 	api  huma.API
 	auth SessionAuthenticator
 }
 
-func NewAuth(api huma.API, auth SessionAuthenticator) *Auth {
-	return &Auth{
+func NewAuthMiddleware(api huma.API, auth SessionAuthenticator) *AuthMiddleware {
+	return &AuthMiddleware{
 		api:  api,
 		auth: auth,
 	}
 }
 
-func (m *Auth) Handle(ctx huma.Context, next func(huma.Context)) {
+func (m *AuthMiddleware) Handle(ctx huma.Context, next func(huma.Context)) {
 	token, ok := extractBearerToken(ctx.Header("Authorization"))
 	if !ok {
-		_ = huma.WriteErr(m.api, ctx, http.StatusUnauthorized, "missing or invalid authorization header")
+		response.WriteError(
+			m.api,
+			ctx,
+			fmt.Errorf("%w: missing or invalid authorization header", apperr.ErrUnauthorized),
+			"missing or invalid authorization header",
+		)
 		return
 	}
 
 	session, err := m.auth.AuthenticateSession(ctx.Context(), token)
 	if err != nil {
-		if errors.Is(err, coreerrors.ErrUnauthorized) {
-			_ = huma.WriteErr(m.api, ctx, http.StatusUnauthorized, "invalid or expired session")
-			return
-		}
-
-		logger.FromContext(ctx.Context()).ErrorContext(ctx.Context(), "failed to authenticate session", "err", err)
-		_ = huma.WriteErr(m.api, ctx, http.StatusInternalServerError, "unexpected error occurred")
+		response.WriteError(m.api, ctx, err, "invalid or expired session")
 		return
 	}
 

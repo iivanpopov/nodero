@@ -5,5 +5,14 @@
     "web",
     "desktop",
     "packages/*"
-  ]
+  ],
+  "scripts": {
+    "prepare": "lefthook install",
+    "fmt": "bun fmt",
+    "lint": "oxlint"
+  },
+  "devDependencies": {
+    "lefthook": "^2.3.2",
+    "oxlint": "^1.97.0"
+  }
 }

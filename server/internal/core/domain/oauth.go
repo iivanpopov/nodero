@@ -4,19 +4,18 @@ import (
 	"fmt"
 	"time"
 
-	coreerrors "server/internal/core/errors"
+	"server/internal/core/apperr"
 )
 
 type OAuthProvider string
 
 const (
 	OAuthProviderGoogle OAuthProvider = "google"
-	OAuthProviderGitHub OAuthProvider = "github"
 )
 
 type OAuthAccount struct {
-	ID             uint64
-	UserID         uint64
+	ID             int64
+	UserID         int64
 	Provider       OAuthProvider
 	ProviderUserID string
 	CreatedAt      time.Time
@@ -29,17 +28,17 @@ type OAuthUserInfo struct {
 	Name          string
 }
 
-func (info OAuthUserInfo) Validate() error {
-	if info.Sub == "" {
-		return fmt.Errorf("%w: oauth userinfo missing sub", coreerrors.ErrInvalidArgument)
+func (u OAuthUserInfo) Validate() error {
+	if u.Sub == "" {
+		return fmt.Errorf("%w: oauth userinfo missing sub", apperr.ErrInvalidArgument)
 	}
 
-	if info.Email == "" {
-		return fmt.Errorf("%w: oauth userinfo missing email", coreerrors.ErrInvalidArgument)
+	if u.Email == "" {
+		return fmt.Errorf("%w: oauth userinfo missing email", apperr.ErrInvalidArgument)
 	}
 
-	if !info.EmailVerified {
-		return fmt.Errorf("%w: oauth userinfo email not verified", coreerrors.ErrInvalidArgument)
+	if !u.EmailVerified {
+		return fmt.Errorf("%w: oauth userinfo email not verified", apperr.ErrInvalidArgument)
 	}
 
 	return nil

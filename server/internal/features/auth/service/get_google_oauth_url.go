@@ -1,5 +1,5 @@
 package service
 
-func (s *Service) GetGoogleOAuthURL() string {
-	return s.google.AuthCodeURL()
+func (s *AuthService) GetGoogleOAuthURL() string {
+	return s.googleProvider.AuthCodeURL()
 }

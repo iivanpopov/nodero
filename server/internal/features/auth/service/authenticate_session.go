@@ -7,18 +7,18 @@ import (
 	"fmt"
 	"time"
 
+	"server/internal/core/apperr"
 	"server/internal/core/domain"
-	coreerrors "server/internal/core/errors"
 	"server/internal/core/logger"
 )
 
-func (s *Service) AuthenticateSession(ctx context.Context, token string) (*domain.Session, error) {
+func (s *AuthService) AuthenticateSession(ctx context.Context, token string) (*domain.Session, error) {
 	tokenHash := sha256.Sum256([]byte(token))
 
-	session, err := s.repo.GetSessionByTokenHash(ctx, tokenHash[:])
+	session, err := s.authRepository.GetSessionByTokenHash(ctx, tokenHash[:])
 	if err != nil {
-		if errors.Is(err, coreerrors.ErrNotFound) {
-			return nil, coreerrors.ErrUnauthorized
+		if errors.Is(err, apperr.ErrNotFound) {
+			return nil, fmt.Errorf("authenticate session: %w", apperr.ErrUnauthorized)
 		}
 
 		return nil, fmt.Errorf("get session: %w", err)
@@ -28,14 +28,14 @@ func (s *Service) AuthenticateSession(ctx context.Context, token string) (*domai
 
 	if session.ExpiresAt.Sub(now) <= sessionTTL/2 {
 		expiresAt := now.Add(sessionTTL)
-		if err := s.repo.UpdateSession(ctx, session.ID, expiresAt); err != nil {
+		if err := s.authRepository.UpdateSession(ctx, session.ID, expiresAt); err != nil {
 			logger.FromContext(ctx).WarnContext(ctx, "failed to update session", "err", err)
 		} else {
 			session.ExpiresAt = expiresAt
 			session.LastUsedAt = now
 		}
 	} else if now.Sub(session.LastUsedAt) >= 10*time.Minute {
-		if err := s.repo.UpdateSessionLastUsedAt(ctx, session.ID); err != nil {
+		if err := s.authRepository.UpdateSessionLastUsedAt(ctx, session.ID); err != nil {
 			logger.FromContext(ctx).WarnContext(ctx, "failed to update session last used at", "err", err)
 		} else {
 			session.LastUsedAt = now

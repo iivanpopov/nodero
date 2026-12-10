@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -17,16 +18,14 @@ type Config struct {
 type ServerConfig struct {
 	Port            string
 	ShutdownTimeout time.Duration
-	AllowedOrigins  []string
 }
 
 type DBConfig struct {
-	Driver          string
 	DSN             string
 	OpTimeout       time.Duration
-	ConnMaxLifetime time.Duration
-	MaxOpenConns    int
-	MaxIdleConns    int
+	MaxConnLifetime time.Duration
+	MaxConns        int
+	MinConns        int
 }
 
 type OAuthConfig struct {
@@ -48,14 +47,7 @@ type LoggerConfig struct {
 	Compress   bool
 }
 
-func Load() (*Config, error) {
-	driver := strings.ToLower(envOrDefault("DB_DRIVER", "mysql"))
-	switch driver {
-	case "mysql", "sqlite":
-	default:
-		return nil, fmt.Errorf("unsupported DB_DRIVER %q (expected mysql or sqlite)", driver)
-	}
-
+func NewConfig() (*Config, error) {
 	dsn := strings.TrimSpace(os.Getenv("DB_DSN"))
 	if dsn == "" {
 		return nil, fmt.Errorf("DB_DSN environment variable is required")
@@ -66,18 +58,52 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("FRONTEND_URL environment variable is required")
 	}
 
+	opTimeout, err := envDurationOrDefault("DB_OP_TIMEOUT", 5*time.Second)
+	if err != nil {
+		return nil, err
+	}
+	if opTimeout <= 0 {
+		return nil, fmt.Errorf("DB_OP_TIMEOUT must be greater than 0")
+	}
+
+	maxConnLifetime, err := envDurationOrDefault("DB_MAX_CONN_LIFETIME", 3*time.Minute)
+	if err != nil {
+		return nil, err
+	}
+	if maxConnLifetime <= 0 {
+		return nil, fmt.Errorf("DB_MAX_CONN_LIFETIME must be greater than 0")
+	}
+
+	maxConns, err := envIntOrDefault("DB_MAX_CONNS", 10)
+	if err != nil {
+		return nil, err
+	}
+	if maxConns <= 0 {
+		return nil, fmt.Errorf("DB_MAX_CONNS must be greater than 0")
+	}
+
+	minConns, err := envIntOrDefault("DB_MIN_CONNS", 2)
+	if err != nil {
+		return nil, err
+	}
+	if minConns < 0 {
+		return nil, fmt.Errorf("DB_MIN_CONNS must be non-negative")
+	}
+	if minConns > maxConns {
+		return nil, fmt.Errorf("DB_MIN_CONNS (%d) cannot exceed DB_MAX_CONNS (%d)", minConns, maxConns)
+	}
+
 	return &Config{
 		Server: ServerConfig{
 			Port:            envOrDefault("SERVER_PORT", "5301"),
 			ShutdownTimeout: 10 * time.Second,
 		},
 		DB: DBConfig{
-			Driver:          driver,
 			DSN:             dsn,
-			OpTimeout:       5 * time.Second,
-			ConnMaxLifetime: 3 * time.Minute,
-			MaxOpenConns:    10,
-			MaxIdleConns:    10,
+			OpTimeout:       opTimeout,
+			MaxConnLifetime: maxConnLifetime,
+			MaxConns:        maxConns,
+			MinConns:        minConns,
 		},
 		OAuth: OAuthConfig{
 			FrontendURL: frontendURL,
@@ -97,9 +123,44 @@ func Load() (*Config, error) {
 	}, nil
 }
 
+func NewConfigMust() *Config {
+	cfg, err := NewConfig()
+	if err != nil {
+		panic(fmt.Errorf("load config: %w", err))
+	}
+
+	return cfg
+}
+
 func envOrDefault(key, fallback string) string {
 	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
 		return v
 	}
 	return fallback
+}
+
+func envIntOrDefault(key string, fallback int) (int, error) {
+	raw := strings.TrimSpace(os.Getenv(key))
+	if raw == "" {
+		return fallback, nil
+	}
+
+	v, err := strconv.Atoi(raw)
+	if err != nil {
+		return 0, fmt.Errorf("invalid %s: %w", key, err)
+	}
+	return v, nil
+}
+
+func envDurationOrDefault(key string, fallback time.Duration) (time.Duration, error) {
+	raw := strings.TrimSpace(os.Getenv(key))
+	if raw == "" {
+		return fallback, nil
+	}
+
+	v, err := time.ParseDuration(raw)
+	if err != nil {
+		return 0, fmt.Errorf("invalid %s: %w", key, err)
+	}
+	return v, nil
 }
