@@ -7,3 +7,4 @@ node_modules/
 .svelte-kit/
 desktop/src-tauri/gen/schemas/
 .env
+gitignore/
