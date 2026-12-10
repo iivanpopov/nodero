@@ -1,0 +1,42 @@
+prepare-commit-msg:
+  jobs:
+    - name: flamingo
+      run: bun .lefthook/prepare-commit-msg/flamingo.mjs {1}
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: bun-fmt
+      glob: '*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,svelte,json,jsonc,css,scss,yaml,yml,md}'
+      exclude:
+        - 'web/generated/**'
+        - 'pnpm-lock.yaml'
+        - 'bun.lock'
+      run: bun fmt {staged_files}
+      stage_fixed: true
+
+    - name: oxlint
+      glob: '*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,svelte}'
+      exclude:
+        - 'web/generated/**'
+      run: bunx oxlint {staged_files}
+
+    - name: go-fmt
+      glob: 'server/**/*.go'
+      exclude:
+        - 'server/internal/core/repository/db/postgres/sqlc/**'
+      run: gofmt -w {staged_files}
+      stage_fixed: true
+
+    - name: go-vet
+      glob: 'server/**/*.go'
+      run: cd server && go vet ./...
+
+    - name: rust-fmt
+      glob: '*.rs'
+      run: rustfmt --edition 2024 {staged_files}
+      stage_fixed: true
+
+    - name: rust-clippy
+      glob: '*.rs'
+      run: cargo clippy --workspace --all-targets -- -D warnings

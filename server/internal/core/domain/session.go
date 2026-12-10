@@ -3,8 +3,8 @@ package domain
 import "time"
 
 type Session struct {
-	ID         uint64
-	UserID     uint64
+	ID         int64
+	UserID     int64
 	ExpiresAt  time.Time
 	LastUsedAt time.Time
 	CreatedAt  time.Time

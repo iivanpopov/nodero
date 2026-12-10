@@ -6,18 +6,18 @@ import (
 	"server/internal/core/domain"
 )
 
-type UserRepository interface {
-	GetByID(ctx context.Context, id uint64) (*domain.User, error)
-	GetByEmail(ctx context.Context, email string) (*domain.User, error)
-	Create(ctx context.Context, email string) (uint64, error)
+type UsersRepository interface {
+	GetUserByID(ctx context.Context, id int64) (*domain.User, error)
+	GetUserByEmail(ctx context.Context, email string) (*domain.User, error)
+	CreateUser(ctx context.Context, email string) (int64, error)
 }
 
-type Service struct {
-	repo UserRepository
+type UsersService struct {
+	usersRepository UsersRepository
 }
 
-func NewService(repo UserRepository) *Service {
-	return &Service{
-		repo: repo,
+func NewUsersService(usersRepository UsersRepository) *UsersService {
+	return &UsersService{
+		usersRepository: usersRepository,
 	}
 }
