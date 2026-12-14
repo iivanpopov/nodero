@@ -23,7 +23,7 @@
     "valibot": "^1.5.0"
   },
   "devDependencies": {
-    "@iconify-json/ic": "^1.2.4",
+    "@iconify-json/hugeicons": "^1.2.36",
     "@iconify-json/logos": "^1.2.21",
     "@kubb/adapter-oas": "^5.27.0",
     "@kubb/plugin-barrel": "^5.27.0",
