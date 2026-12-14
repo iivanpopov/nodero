@@ -1,18 +1,15 @@
 {
   "name": "nodero",
   "private": true,
-  "workspaces": [
-    "web",
-    "desktop",
-    "packages/*"
-  ],
+  "type": "module",
   "scripts": {
     "prepare": "lefthook install",
-    "fmt": "bun fmt",
-    "lint": "oxlint"
+    "fmt": "vp fmt",
+    "lint": "vp lint",
+    "check": "vp check"
   },
   "devDependencies": {
     "lefthook": "^2.3.2",
-    "oxlint": "^1.97.0"
+    "vite-plus": "1.10.0"
   }
 }

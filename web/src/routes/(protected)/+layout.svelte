@@ -2,6 +2,8 @@
   import { page } from '$app/state'
   import { Button, IconButton, Typography } from '@nodero/ui'
 
+  import { maskEmail } from '#lib/utils'
+
   import type { LayoutProps } from './$types'
 
   let { children, data }: LayoutProps = $props()
@@ -12,22 +14,17 @@
     { href: '/rules', label: 'Rule groups', icon: 'i-hugeicons:ban' },
   ] as const
 
-  const [left, right] = $derived(data.user.email.split('@'))
-  const masked = $derived(
-    left.at(0) + '*'.repeat(Math.max(1, left.length - 2)) + left.at(left.length - 1) + '@' + right,
-  )
   let shouldShowEmail = $state(false)
+  let maskedEmail = $derived(maskEmail(data.user.email))
   let timeout: ReturnType<typeof setTimeout> | undefined
 
   const handleShowEmail = () => {
     shouldShowEmail = !shouldShowEmail
     clearTimeout(timeout)
 
-    if (shouldShowEmail) {
-      timeout = setTimeout(() => {
-        shouldShowEmail = false
-      }, 1000)
-    }
+    timeout = setTimeout(() => {
+      shouldShowEmail = false
+    }, 1000)
   }
 </script>
 
@@ -39,8 +36,9 @@
 
     <div class="right">
       <Button variant="ghost" onclick={handleShowEmail} title="Toggle email visibility">
-        <Typography muted variant="caption">{shouldShowEmail ? data.user.email : masked}</Typography
-        >
+        <Typography muted variant="caption">
+          {shouldShowEmail ? data.user.email : maskedEmail}
+        </Typography>
       </Button>
     </div>
   </header>

@@ -4,18 +4,19 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#lib": "./src/lib/index.ts",
     "#lib/*": "./src/lib/*",
+    "#lib/utils": "./src/lib/utils/index.ts",
+    "#routes/*": "./src/routes/*",
     "#api": "./generated/index.ts"
   },
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "test": "vp test",
     "prepare": "svelte-kit sync || echo ''",
     "generate": "kubb generate",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
     "@nodero/ui": "workspace:*",
@@ -40,6 +41,6 @@
     "svelte-check": "^4.7.8",
     "typescript": "^6.0.3",
     "unocss": "^66.13.0",
-    "vite": "^8.3.8"
+    "vite-plus": "1.10.0"
   }
 }

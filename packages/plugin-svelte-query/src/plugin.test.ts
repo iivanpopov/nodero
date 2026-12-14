@@ -2,12 +2,14 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { adapterOas } from '@kubb/adapter-oas'
-import { createKubb } from 'kubb'
 import { pluginFetch } from '@kubb/plugin-fetch'
 import { pluginTs } from '@kubb/plugin-ts'
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { createKubb } from 'kubb'
 import ts from 'typescript'
+import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test'
+
 import { pluginSvelteQuery } from './index.ts'
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -138,7 +140,11 @@ const testSpec = {
           required: true,
           content: {
             'application/json': {
-              schema: { type: 'object', required: ['payload'], properties: { payload: { type: 'string' } } },
+              schema: {
+                type: 'object',
+                required: ['payload'],
+                properties: { payload: { type: 'string' } },
+              },
             },
             'text/plain': {
               schema: { type: 'string' },
@@ -148,7 +154,11 @@ const testSpec = {
         responses: {
           '200': {
             description: 'Uploaded',
-            content: { 'application/json': { schema: { type: 'object', properties: { ok: { type: 'boolean' } } } } },
+            content: {
+              'application/json': {
+                schema: { type: 'object', properties: { ok: { type: 'boolean' } } },
+              },
+            },
           },
         },
       },
@@ -199,7 +209,11 @@ beforeAll(async () => {
   tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-svelte-query-test-'))
   fs.mkdirSync(path.join(tempRoot, 'node_modules/@tanstack'), { recursive: true })
   fs.symlinkSync(svelteQueryDir, path.join(tempRoot, 'node_modules/@tanstack/svelte-query'), 'dir')
-  fs.symlinkSync(path.join(webNodeModules, 'svelte'), path.join(tempRoot, 'node_modules/svelte'), 'dir')
+  fs.symlinkSync(
+    path.join(webNodeModules, 'svelte'),
+    path.join(tempRoot, 'node_modules/svelte'),
+    'dir',
+  )
   fullOutRoot = path.join(tempRoot, 'main')
   fs.mkdirSync(fullOutRoot, { recursive: true })
 
@@ -417,41 +431,56 @@ describe('Runtime behavior of generated modules', () => {
     expect(getMeQueryKey()).toEqual([{ url: '/me' }])
     expect(listItemsQueryKey()).toEqual([{ url: '/items' }])
     expect(listItemsQueryKey({ query: { tag: 'a' } })).toEqual([{ url: '/items' }, { tag: 'a' }])
-    expect(listItemsInfiniteQueryKey({ query: { tag: 'a' } })).toEqual([{ url: '/items', infinite: true }, { tag: 'a' }])
-    expect(getItemByIdQueryKey({ path: { id: '42' } })).toEqual([{ url: '/items/:id', params: { id: '42' } }])
+    expect(listItemsInfiniteQueryKey({ query: { tag: 'a' } })).toEqual([
+      { url: '/items', infinite: true },
+      { tag: 'a' },
+    ])
+    expect(getItemByIdQueryKey({ path: { id: '42' } })).toEqual([
+      { url: '/items/:id', params: { id: '42' } },
+    ])
     expect(createItemMutationKey()).toEqual([{ url: '/items' }])
 
     // Falsy body preservation check on a spec with primitive body
     const falsyRoot = path.join(tempRoot, 'falsy-body')
-    await runGenerate(
-      falsyRoot,
-      [pluginTs(), pluginFetch(), pluginSvelteQuery()],
-      {
-        openapi: '3.0.3',
-        info: { title: 'Falsy', version: '1.0.0' },
-        paths: {
-          '/search': {
-            get: {
-              operationId: 'searchWithBody',
-              requestBody: {
-                required: false,
-                content: { 'application/json': { schema: { type: 'number' } } },
+    await runGenerate(falsyRoot, [pluginTs(), pluginFetch(), pluginSvelteQuery()], {
+      openapi: '3.0.3',
+      info: { title: 'Falsy', version: '1.0.0' },
+      paths: {
+        '/search': {
+          get: {
+            operationId: 'searchWithBody',
+            requestBody: {
+              required: false,
+              content: { 'application/json': { schema: { type: 'number' } } },
+            },
+            responses: {
+              '200': {
+                description: 'OK',
+                content: { 'application/json': { schema: { type: 'string' } } },
               },
-              responses: { '200': { description: 'OK', content: { 'application/json': { schema: { type: 'string' } } } } },
             },
           },
         },
       },
+    })
+    const { searchWithBodyQueryKey } = await import(
+      path.join(falsyRoot, 'generated/queries/createSearchWithBody.ts')
     )
-    const { searchWithBodyQueryKey } = await import(path.join(falsyRoot, 'generated/queries/createSearchWithBody.ts'))
     expect(searchWithBodyQueryKey({ body: 0 })).toEqual([{ url: '/search' }, 0])
     expect(searchWithBodyQueryKey({})).toEqual([{ url: '/search' }])
   })
 
   test('Should execute queryOptions().queryFn against mocked fetch with interpolated path, query params, headers, AbortSignal, and error propagation', async () => {
-    const { getItemByIdQueryOptions } = await import(path.join(fullOutRoot, 'generated/queries/createGetItemById.ts'))
+    const { getItemByIdQueryOptions } = await import(
+      path.join(fullOutRoot, 'generated/queries/createGetItemById.ts')
+    )
 
-    const calls: Array<{ url: string; method: string; headers: Headers; signal?: AbortSignal | null }> = []
+    const calls: Array<{
+      url: string
+      method: string
+      headers: Headers
+      signal?: AbortSignal | null
+    }> = []
     const originalFetch = globalThis.fetch
 
     try {
@@ -459,7 +488,10 @@ describe('Runtime behavior of generated modules', () => {
         const req = input instanceof Request ? input : new Request(input, init)
         calls.push({ url: req.url, method: req.method, headers: req.headers, signal: req.signal })
         if (req.url.includes('fail')) {
-          return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404, headers: { 'content-type': 'application/json' } })
+          return new Response(JSON.stringify({ message: 'Not Found' }), {
+            status: 404,
+            headers: { 'content-type': 'application/json' },
+          })
         }
         return new Response(JSON.stringify({ id: '42', name: 'Alice' }), {
           status: 200,
@@ -472,7 +504,11 @@ describe('Runtime behavior of generated modules', () => {
         { path: { id: '42' }, query: { include: 'parent' }, headers: { 'x-trace': 'trace-1' } },
         { baseURL: 'http://localhost' },
       )
-      const data = await opts.queryFn!({ queryKey: opts.queryKey, signal: controller.signal, meta: undefined } as any)
+      const data = await opts.queryFn!({
+        queryKey: opts.queryKey,
+        signal: controller.signal,
+        meta: undefined,
+      } as any)
 
       expect(data).toEqual({ id: '42', name: 'Alice' })
       expect(calls[0]?.url).toContain('/items/42')
@@ -483,22 +519,34 @@ describe('Runtime behavior of generated modules', () => {
       expect(calls[0]?.headers.get('x-trace')).toBe('trace-1')
 
       const failController = new AbortController()
-      const failOpts = getItemByIdQueryOptions({ path: { id: 'fail' } }, { baseURL: 'http://localhost' })
-      await expect(failOpts.queryFn!({ queryKey: failOpts.queryKey, signal: failController.signal, meta: undefined } as any)).rejects.toBeDefined()
+      const failOpts = getItemByIdQueryOptions(
+        { path: { id: 'fail' } },
+        { baseURL: 'http://localhost' },
+      )
+      await expect(
+        failOpts.queryFn!({
+          queryKey: failOpts.queryKey,
+          signal: failController.signal,
+          meta: undefined,
+        } as any),
+      ).rejects.toBeDefined()
     } finally {
       globalThis.fetch = originalFetch
     }
   })
 
   test('Should pass pageParam into infiniteQueryOptions().queryFn and compute next cursor via getNextPageParam', async () => {
-    const { listItemsInfiniteQueryOptions } = await import(path.join(fullOutRoot, 'generated/queries/createListItemsInfinite.ts'))
+    const { listItemsInfiniteQueryOptions } = await import(
+      path.join(fullOutRoot, 'generated/queries/createListItemsInfinite.ts')
+    )
 
     const requestedUrls: string[] = []
     const originalFetch = globalThis.fetch
 
     try {
       globalThis.fetch = (async (input: RequestInfo | URL) => {
-        const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+        const url =
+          typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
         requestedUrls.push(url)
         return new Response(JSON.stringify({ items: [{ id: '1', name: 'One' }], nextCursor: 3 }), {
           status: 200,
@@ -506,8 +554,16 @@ describe('Runtime behavior of generated modules', () => {
         })
       }) as typeof fetch
 
-      const opts = listItemsInfiniteQueryOptions({ query: { tag: 'news' } }, { baseURL: 'http://localhost' })
-      const page = await opts.queryFn!({ queryKey: opts.queryKey, pageParam: 2, direction: 'forward', signal: new AbortController().signal } as any)
+      const opts = listItemsInfiniteQueryOptions(
+        { query: { tag: 'news' } },
+        { baseURL: 'http://localhost' },
+      )
+      const page = await opts.queryFn!({
+        queryKey: opts.queryKey,
+        pageParam: 2,
+        direction: 'forward',
+        signal: new AbortController().signal,
+      } as any)
 
       expect(requestedUrls[0]).toContain('tag=news')
       expect(requestedUrls[0]).toContain('cursor=2')
@@ -520,11 +576,22 @@ describe('Runtime behavior of generated modules', () => {
   })
 
   test('Should execute mutationOptions().mutationFn for mutations with body, without body, and with multiple content types', async () => {
-    const { createItemMutationOptions } = await import(path.join(fullOutRoot, 'generated/queries/createCreateItem.ts'))
-    const { pingServerMutationOptions } = await import(path.join(fullOutRoot, 'generated/queries/createPingServer.ts'))
-    const { uploadDataMutationOptions } = await import(path.join(fullOutRoot, 'generated/queries/createUploadData.ts'))
+    const { createItemMutationOptions } = await import(
+      path.join(fullOutRoot, 'generated/queries/createCreateItem.ts')
+    )
+    const { pingServerMutationOptions } = await import(
+      path.join(fullOutRoot, 'generated/queries/createPingServer.ts')
+    )
+    const { uploadDataMutationOptions } = await import(
+      path.join(fullOutRoot, 'generated/queries/createUploadData.ts')
+    )
 
-    const requests: Array<{ url: string; method: string; body: string; contentType: string | null }> = []
+    const requests: Array<{
+      url: string
+      method: string
+      body: string
+      contentType: string | null
+    }> = []
     const originalFetch = globalThis.fetch
 
     try {
@@ -541,17 +608,29 @@ describe('Runtime behavior of generated modules', () => {
           return new Response(null, { status: 204 })
         }
         if (req.url.endsWith('/upload')) {
-          return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json' } })
+          return new Response(JSON.stringify({ ok: true }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          })
         }
-        return new Response(JSON.stringify({ id: 'item-1' }), { status: 201, headers: { 'content-type': 'application/json' } })
+        return new Response(JSON.stringify({ id: 'item-1' }), {
+          status: 201,
+          headers: { 'content-type': 'application/json' },
+        })
       }) as typeof fetch
 
-      const created = await createItemMutationOptions({ baseURL: 'http://localhost' }).mutationFn!({ body: { name: 'Widget', count: 3 } }, {} as any)
+      const created = await createItemMutationOptions({ baseURL: 'http://localhost' }).mutationFn!(
+        { body: { name: 'Widget', count: 3 } },
+        {} as any,
+      )
       expect(created).toEqual({ id: 'item-1' })
       expect(requests[0]?.method).toBe('POST')
       expect(requests[0]?.body).toBe(JSON.stringify({ name: 'Widget', count: 3 }))
 
-      await pingServerMutationOptions({ baseURL: 'http://localhost' }).mutationFn!(undefined, {} as any)
+      await pingServerMutationOptions({ baseURL: 'http://localhost' }).mutationFn!(
+        undefined,
+        {} as any,
+      )
       expect(requests[1]?.url).toContain('/ping')
       expect(requests[1]?.method).toBe('POST')
 
@@ -603,9 +682,15 @@ export const createMutation = (optsFn: any, clientFn: any) => {
     ])
 
     const { captured } = await import(mockModulePath)
-    const { createListItems } = await import(path.join(mockRoot, 'generated/queries/createListItems.ts'))
-    const { createListItemsInfinite } = await import(path.join(mockRoot, 'generated/queries/createListItemsInfinite.ts'))
-    const { createCreateItem } = await import(path.join(mockRoot, 'generated/queries/createCreateItem.ts'))
+    const { createListItems } = await import(
+      path.join(mockRoot, 'generated/queries/createListItems.ts')
+    )
+    const { createListItemsInfinite } = await import(
+      path.join(mockRoot, 'generated/queries/createListItemsInfinite.ts')
+    )
+    const { createCreateItem } = await import(
+      path.join(mockRoot, 'generated/queries/createCreateItem.ts')
+    )
 
     let tag = 'first'
     let enabled = false
@@ -647,7 +732,10 @@ export const createMutation = (optsFn: any, clientFn: any) => {
     expect(secondOpts.enabled).toBe(true)
 
     createListItemsInfinite(() => ({ query: { tag } }))
-    expect(captured.infinite.optsFn().queryKey).toEqual([{ url: '/items', infinite: true }, { tag: 'second' }])
+    expect(captured.infinite.optsFn().queryKey).toEqual([
+      { url: '/items', infinite: true },
+      { tag: 'second' },
+    ])
 
     createCreateItem(() => ({ mutation: { mutationKey: ['custom-mut'] } }))
     expect(captured.mutation.optsFn().mutationKey).toEqual(['custom-mut'])
@@ -663,7 +751,10 @@ describe('Plugin configuration behavior', () => {
     expect(files).toContain('createGetMe.ts')
     expect(files).toContain('createCreateItem.ts')
 
-    const getMeContent = fs.readFileSync(path.join(defaultRoot, 'generated/queries/createGetMe.ts'), 'utf8')
+    const getMeContent = fs.readFileSync(
+      path.join(defaultRoot, 'generated/queries/createGetMe.ts'),
+      'utf8',
+    )
     expect(getMeContent).toContain('export const getMeQueryKey')
     expect(getMeContent).toContain('export function getMeQueryOptions')
     expect(getMeContent).not.toContain('export function createGetMe')
@@ -714,7 +805,10 @@ describe('Plugin configuration behavior', () => {
     const files = fs.readdirSync(path.join(customRoot, 'generated/queries'))
     // POST /ping was reclassified as query because query.methods includes POST and mutation is false
     expect(files).toContain('createPingServer.ts')
-    const pingContent = fs.readFileSync(path.join(customRoot, 'generated/queries/createPingServer.ts'), 'utf8')
+    const pingContent = fs.readFileSync(
+      path.join(customRoot, 'generated/queries/createPingServer.ts'),
+      'utf8',
+    )
     expect(pingContent).toContain("from 'custom-svelte-query'")
     expect(pingContent).toContain('["pingServer"] as const')
     expect(pingContent).toContain('export function custompingServer')

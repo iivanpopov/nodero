@@ -1,8 +1,8 @@
 import adapter from '@sveltejs/adapter-static'
-import { sveltekit } from '@sveltejs/kit/vite'
+import { sveltekit as svelteKit } from '@sveltejs/kit/vite'
 import extractorSvelte from '@unocss/extractor-svelte'
-import UnoCSS from 'unocss/vite'
-import { defineConfig } from 'vite'
+import unoCSS from 'unocss/vite'
+import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
   server: {
@@ -15,10 +15,10 @@ export default defineConfig({
     },
   },
   plugins: [
-    UnoCSS({
+    unoCSS({
       extractors: [extractorSvelte()],
     }),
-    sveltekit({
+    svelteKit({
       compilerOptions: {
         runes: true,
       },

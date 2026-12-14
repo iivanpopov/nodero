@@ -26,7 +26,7 @@
 
     [data-variant='title'] {
       font-size: var(--typography-xl);
-      font-weight: 400;
+      font-weight: 425;
       line-height: 1.08;
       letter-spacing: -0.035em;
       text-wrap: balance;
@@ -42,7 +42,7 @@
 
     [data-variant='body'] {
       font-size: var(--typography-md);
-      font-weight: 400;
+      font-weight: 500;
       line-height: 1.5;
       letter-spacing: -0.01em;
       text-wrap: pretty;

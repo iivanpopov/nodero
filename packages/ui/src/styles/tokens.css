@@ -1,9 +1,12 @@
 :root {
-  --brand: #34D59A;
+  --brand: #34d59a;
 
   --foreground: #fff;
-  --background: #000;
-  --muted-foreground: #999999;
+  --background: #131413;
+  --border: #282928;
+  --surface: #1e1f1e;
+  --border-highlight: #8a8c8b;
+  --muted-foreground: #bcbdbc;
 
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;

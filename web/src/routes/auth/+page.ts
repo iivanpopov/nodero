@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit'
 
 import { getApiV1AuthMe } from '#api'
-import { LOCALSTORAGE_SESSION_TOKEN } from '#lib'
+import { LOCALSTORAGE_SESSION_TOKEN } from '#routes/_constants/index.ts'
 
 import type { PageLoad } from './$types'
 

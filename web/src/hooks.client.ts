@@ -1,7 +1,7 @@
 import type { ClientInit } from '@sveltejs/kit/hooks'
 
 import { client } from '#api'
-import { LOCALSTORAGE_SESSION_TOKEN } from '#lib'
+import { LOCALSTORAGE_SESSION_TOKEN } from '#routes/_constants/index.ts'
 
 export const init: ClientInit = async () => {
   client.interceptors.request.use((request) => {

@@ -17,9 +17,9 @@
     }
   },
   "scripts": {
-    "build": "bun build ./src/index.ts --outdir ./dist --target node --format esm --external @kubb/ast --external @kubb/kit --external @kubb/plugin-ts --external @kubb/renderer-jsx && tsc -p ./tsconfig.build.json --emitDeclarationOnly",
+    "build": "vp pack",
     "clean": "node -e \"require('node:fs').rmSync('./dist', {recursive:true,force:true})\"",
-    "test": "bun test",
+    "test": "vp test",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -31,12 +31,13 @@
   "devDependencies": {
     "@kubb/adapter-oas": "^5.27.0",
     "@kubb/plugin-fetch": "^6.6.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tanstack/svelte-query": "^6.4.7",
-    "@types/bun": "^1.3.0",
     "@types/node": "^22.0.0",
     "kubb": "^5.27.0",
     "svelte": "^5.57.3",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vite-plus": "1.10.0"
   },
   "peerDependencies": {
     "@tanstack/svelte-query": "^6.0.0",

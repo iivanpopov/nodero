@@ -5,15 +5,15 @@
 
   export type ButtonProps = HTMLButtonAttributes &
     PolymorphicProps & {
-      variant?: 'fill'
-      size?: 'md'
+      variant?: 'outline' | 'ghost'
+      size?: 'md' | 'lg'
     }
 </script>
 
 <script lang="ts">
   import { mergeProps } from '../internal/mergeProps'
 
-  let { render, children, variant = 'fill', size = 'md', ...external }: ButtonProps = $props()
+  let { render, children, variant = 'outline', size = 'md', ...external }: ButtonProps = $props()
 
   const internal: HTMLButtonAttributes = $derived({
     type: 'button',
@@ -44,22 +44,43 @@
       text-decoration: none;
       font-size: 1rem;
       width: 100%;
-      max-width: 24rem;
-      padding: var(--spacing-md) var(--spacing-xl);
+      max-width: 18rem;
+      padding: var(--spacing-sm) var(--spacing-lg);
       border-radius: var(--rounded-md);
-      border: 2px solid var(--foreground);
-      background: var(--foreground);
-      color: var(--background);
-
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--foreground);
       transition:
-        background 125ms ease-in,
-        border 125ms ease-in,
-        color 125ms ease-in;
+        color 0.15s,
+        background-color 0.15s,
+        border-color 0.15s;
 
-      &:hover {
-        background: none;
-        border-color: var(--brand);
-        color: var(--brand);
+      &[data-size='lg'] {
+        padding: var(--spacing-md) var(--spacing-xl);
+      }
+
+      &[data-variant='outline'] {
+        color: var(--foreground);
+        border-color: var(--border);
+
+        &:hover {
+          border-color: var(--border-highlight);
+        }
+      }
+
+      &[data-variant='ghost'] {
+        color: var(--muted-foreground);
+
+        &:hover,
+        &[aria-current='page'],
+        &[data-active] {
+          color: var(--foreground);
+        }
+
+        &[aria-current='page'],
+        &[data-active] {
+          background-color: var(--surface);
+        }
       }
     }
   }

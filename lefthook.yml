@@ -1,25 +1,24 @@
 prepare-commit-msg:
   jobs:
     - name: flamingo
-      run: bun .lefthook/prepare-commit-msg/flamingo.mjs {1}
+      run: node .lefthook/prepare-commit-msg/flamingo.mjs {1}
 
 pre-commit:
   parallel: true
   jobs:
-    - name: bun-fmt
+    - name: vp-fmt
       glob: '*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,svelte,json,jsonc,css,scss,yaml,yml,md}'
       exclude:
         - 'web/generated/**'
         - 'pnpm-lock.yaml'
-        - 'bun.lock'
-      run: bun fmt {staged_files}
+      run: vp fmt {staged_files}
       stage_fixed: true
 
-    - name: oxlint
+    - name: vp-lint
       glob: '*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,svelte}'
       exclude:
         - 'web/generated/**'
-      run: bunx oxlint {staged_files}
+      run: vp lint {staged_files}
 
     - name: go-fmt
       glob: 'server/**/*.go'

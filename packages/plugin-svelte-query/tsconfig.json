@@ -13,7 +13,7 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
-    "types": ["node", "bun"],
+    "types": ["node"],
     "paths": {
       "@internals/ast": ["./src/internals/ast/src/index.ts"],
       "@internals/client": ["./src/internals/client/src/index.ts"],

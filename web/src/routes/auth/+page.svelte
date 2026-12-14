@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Button, Typography } from '@nodero/ui'
 
-  import { GOOGLE_OAUTH_URL } from '#lib'
+  import { GOOGLE_OAUTH_URL } from './_constants/index.ts'
 </script>
 
 <div class="root">
