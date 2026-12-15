@@ -51,7 +51,7 @@
     [data-variant='caption'] {
       font-size: var(--typography-sm);
       font-weight: 400;
-      line-height: 1.4;
+      line-height: 1.5;
       letter-spacing: 0.01em;
     }
 

@@ -2,6 +2,11 @@
   import { page } from '$app/state'
   import { Button, IconButton, Typography } from '@nodero/ui'
 
+  import IconBan from '~icons/hugeicons/ban'
+  import IconHome from '~icons/hugeicons/home-09'
+  import IconLaptop from '~icons/hugeicons/laptop'
+  import IconPanelLeft from '~icons/hugeicons/panel-left'
+
   import { maskEmail } from '#lib/utils'
 
   import type { LayoutProps } from './$types'
@@ -9,9 +14,9 @@
   let { children, data }: LayoutProps = $props()
 
   const navItems = [
-    { href: '/', label: 'Home', icon: 'i-hugeicons:home-09' },
-    { href: '/devices', label: 'Device groups', icon: 'i-hugeicons:laptop' },
-    { href: '/rules', label: 'Rule groups', icon: 'i-hugeicons:ban' },
+    { href: '/', label: 'Home', icon: IconHome },
+    { href: '/devices', label: 'Device groups', icon: IconLaptop },
+    { href: '/rules', label: 'Rule groups', icon: IconBan },
   ] as const
 
   let shouldShowEmail = $state(false)
@@ -31,7 +36,7 @@
 <div class="layout">
   <header>
     <a href="/" class="logo" aria-label="Nodero Home">
-      <img src="/favicon.svg" alt="Nodero logo" width="18" height="18" />
+      <img src="/favicon.svg" alt="Nodero logo" width="20" height="20" />
     </a>
 
     <div class="right">
@@ -55,7 +60,7 @@
               aria-label={item.label}
               aria-current={page.url.pathname === item.href ? 'page' : null}
             >
-              <span class={item.icon}></span>
+              <item.icon />
             </a>
           {/snippet}
         </IconButton>
@@ -63,7 +68,7 @@
     </nav>
 
     <IconButton variant="ghost" title="Toggle sidebar">
-      <span class="i-hugeicons:panel-left"></span>
+      <IconPanelLeft />
     </IconButton>
   </aside>
 
@@ -74,11 +79,11 @@
 
 <style>
   .layout {
-    --sidebar-width: 52px;
+    --sidebar-width: 53px;
 
     display: grid;
     grid-template-columns: var(--sidebar-width) 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: var(--sidebar-width) minmax(0, 1fr);
     grid-template-areas:
       'header header'
       'aside main';
@@ -92,11 +97,11 @@
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid var(--border);
-    padding-block: var(--spacing-sm);
     padding-right: var(--spacing-sm);
 
     .logo {
       width: var(--sidebar-width);
+      padding-right: 1px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -105,7 +110,7 @@
     .right {
       display: flex;
       align-items: center;
-      gap: var(--spacing-md);
+      gap: var(--spacing-sm);
     }
   }
 
@@ -113,9 +118,9 @@
     grid-area: aside;
     border-right: 1px solid var(--border);
     padding-block: var(--spacing-sm);
-    padding-bottom: var(--spacing-md);
     overflow-y: auto;
     display: flex;
+    align-items: center;
     justify-content: space-between;
     flex-direction: column;
 

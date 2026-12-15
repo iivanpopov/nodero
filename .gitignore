@@ -4,6 +4,7 @@ build/
 logs/
 node_modules/
 .wrangler/
+.cloudflare/
 .svelte-kit/
 desktop/src-tauri/gen/schemas/
 .env

@@ -7,11 +7,18 @@ export default defineConfig({
     singleQuote: true,
     sortPackageJson: true,
     sortImports: {
+      customGroups: [
+        {
+          groupName: 'icons',
+          elementNamePattern: ['~icons/**', 'virtual:icons/**'],
+        },
+      ],
       groups: [
         'type-builtin',
         'builtin',
         'type-external',
         'external',
+        'icons',
         'type-internal',
         'internal',
         'type-parent',

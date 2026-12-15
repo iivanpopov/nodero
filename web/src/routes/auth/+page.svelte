@@ -1,6 +1,8 @@
 <script lang="ts">
   import { Button, Typography } from '@nodero/ui'
 
+  import IconGoogle from '~icons/logos/google-icon'
+
   import { GOOGLE_OAUTH_URL } from './_constants/index.ts'
 </script>
 
@@ -8,10 +10,10 @@
   <div>
     <Typography variant="title">Welcome back</Typography>
     <Typography muted variant="body">Sign in to your account</Typography>
-    <Button>
+    <Button size="lg">
       {#snippet render(props)}
         <a href={GOOGLE_OAUTH_URL} {...props}>
-          <span class="i-logos:google-icon"></span>
+          <IconGoogle />
           Continue with Google
         </a>
       {/snippet}

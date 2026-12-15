@@ -6,7 +6,7 @@
   export type IconButtonProps = HTMLButtonAttributes &
     PolymorphicProps & {
       variant?: 'outline' | 'ghost'
-      size?: 'md' | 'lg'
+      size?: 'sm' | 'md' | 'lg'
     }
 </script>
 
@@ -39,9 +39,11 @@
       cursor: pointer;
       display: inline-grid;
       place-items: center;
+      flex-shrink: 0;
       text-decoration: none;
-      font-size: 18px;
-      padding: var(--spacing-sm);
+      width: var(--control-md);
+      height: var(--control-md);
+      font-size: var(--icon-md);
       border-radius: var(--rounded-md);
       border: 1px solid transparent;
       background: transparent;
@@ -51,9 +53,16 @@
         background-color 0.15s,
         border-color 0.15s;
 
+      &[data-size='sm'] {
+        width: var(--control-sm);
+        height: var(--control-sm);
+        font-size: var(--icon-sm);
+      }
+
       &[data-size='lg'] {
-        padding: var(--spacing-md);
-        font-size: 20px;
+        width: var(--control-lg);
+        height: var(--control-lg);
+        font-size: var(--icon-lg);
       }
 
       &[data-variant='outline'] {

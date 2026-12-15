@@ -1,7 +1,6 @@
 import adapter from '@sveltejs/adapter-static'
-import { sveltekit as svelteKit } from '@sveltejs/kit/vite'
-import extractorSvelte from '@unocss/extractor-svelte'
-import unoCSS from 'unocss/vite'
+import { sveltekit } from '@sveltejs/kit/vite'
+import icons from 'unplugin-icons/vite'
 import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
@@ -15,16 +14,19 @@ export default defineConfig({
     },
   },
   plugins: [
-    unoCSS({
-      extractors: [extractorSvelte()],
+    icons({
+      compiler: 'svelte',
+      scale: 1,
+      iconCustomizer(collection, _icon, props) {
+        props['data-icon'] = collection
+        props['aria-hidden'] = 'true'
+      },
     }),
-    svelteKit({
+    sveltekit({
       compilerOptions: {
         runes: true,
       },
-      adapter: adapter({
-        fallback: 'index.html',
-      }),
+      adapter: adapter({ fallback: 'index.html' }),
     }),
   ],
 })

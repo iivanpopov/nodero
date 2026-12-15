@@ -6,7 +6,7 @@
   export type ButtonProps = HTMLButtonAttributes &
     PolymorphicProps & {
       variant?: 'outline' | 'ghost'
-      size?: 'md' | 'lg'
+      size?: 'sm' | 'md' | 'lg'
     }
 </script>
 
@@ -42,10 +42,13 @@
       align-items: center;
       gap: var(--spacing-sm);
       text-decoration: none;
-      font-size: 1rem;
+      white-space: nowrap;
+      height: var(--control-md);
+      padding-inline: var(--spacing-md);
+      font-size: 0.875rem;
+      line-height: 1;
       width: 100%;
       max-width: 18rem;
-      padding: var(--spacing-sm) var(--spacing-lg);
       border-radius: var(--rounded-md);
       border: 1px solid transparent;
       background: transparent;
@@ -55,8 +58,29 @@
         background-color 0.15s,
         border-color 0.15s;
 
+      & :global([data-icon]) {
+        font-size: 1rem;
+      }
+
+      &[data-size='sm'] {
+        height: var(--control-sm);
+        padding-inline: var(--spacing-sm);
+        gap: var(--spacing-xs);
+        font-size: var(--typography-sm);
+
+        & :global([data-icon]) {
+          font-size: var(--icon-sm);
+        }
+      }
+
       &[data-size='lg'] {
-        padding: var(--spacing-md) var(--spacing-xl);
+        height: var(--control-lg);
+        padding-inline: var(--spacing-lg);
+        font-size: var(--typography-md);
+
+        & :global([data-icon]) {
+          font-size: var(--icon-md);
+        }
       }
 
       &[data-variant='outline'] {

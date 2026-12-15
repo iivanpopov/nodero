@@ -1,0 +1,13 @@
+@layer nds {
+  [data-icon] {
+    display: inline-block;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  [data-icon='hugeicons'] :is(path, circle, rect, line, polyline, polygon, ellipse) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: var(--icon-stroke-width);
+  }
+}

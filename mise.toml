@@ -4,6 +4,7 @@ go = "1.26.5"
 protoc = "29.3"
 node = "26.5.0"
 pnpm = "11.20.0"
+"npm:cf" = "1.1.0"
 
 [env]
 _.file = ".env"
@@ -38,3 +39,8 @@ run = "go run ./cmd/api"
 description = "Run the web development server"
 dir = "web"
 run = "vp dev"
+
+[tasks.web-deploy]
+description = "Build and deploy the web app to Cloudflare"
+dir = "web"
+run = "vp build && cf deploy ./build"
