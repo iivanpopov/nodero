@@ -1,41 +1,59 @@
 prepare-commit-msg:
   jobs:
-    - name: flamingo
-      run: bun .lefthook/prepare-commit-msg/flamingo.mjs {1}
+    - name: prepare
+      run: bun .lefthook/prepare-commit-msg.ts {1}
+
+commit-msg:
+  jobs:
+    - name: lint
+      run: bun .lefthook/lint-commit-msg.ts {1}
 
 pre-commit:
   parallel: true
   jobs:
-    - name: bun-fmt
-      glob: '*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,svelte,json,jsonc,css,scss,yaml,yml,md}'
-      exclude:
-        - 'web/generated/**'
-        - 'bun.lock'
-      run: bun fmt --no-script {staged_files}
-      stage_fixed: true
+    - name: js-ts
+      group:
+        piped: true
+        jobs:
+          - name: bun-fmt
+            glob: '*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,svelte,json,jsonc,css,scss,yaml,yml,md}'
+            exclude:
+              - 'web/generated/**'
+              - 'bun.lock'
+            run: bun fmt --no-script --staged
+            stage_fixed: true
 
-    - name: bun-lint
-      glob: '*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,svelte}'
-      exclude:
-        - 'web/generated/**'
-      run: bun lint --no-script {staged_files}
+          - name: bun-lint
+            glob: '*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,svelte}'
+            exclude:
+              - 'web/generated/**'
+            run: bun lint --no-script --staged --fix
+            stage_fixed: true
 
-    - name: go-fmt
-      glob: 'server/**/*.go'
-      exclude:
-        - 'server/internal/core/repository/db/postgres/sqlc/**'
-      run: gofmt -w {staged_files}
-      stage_fixed: true
+    - name: go
+      group:
+        piped: true
+        jobs:
+          - name: go-fmt
+            glob: 'server/**/*.go'
+            exclude:
+              - 'server/internal/core/repository/db/postgres/sqlc/**'
+            run: gofmt -w {staged_files}
+            stage_fixed: true
 
-    - name: go-vet
-      glob: 'server/**/*.go'
-      run: cd server && go vet ./...
+          - name: go-vet
+            glob: 'server/**/*.go'
+            run: cd server && go vet ./...
 
-    - name: rust-fmt
-      glob: '*.rs'
-      run: rustfmt --edition 2024 {staged_files}
-      stage_fixed: true
+    - name: rust
+      group:
+        piped: true
+        jobs:
+          - name: rust-fmt
+            glob: '*.rs'
+            run: rustfmt --edition 2024 {staged_files}
+            stage_fixed: true
 
-    - name: rust-clippy
-      glob: '*.rs'
-      run: cargo clippy --workspace --all-targets -- -D warnings
+          - name: rust-clippy
+            glob: '*.rs'
+            run: cargo clippy --workspace --all-targets -- -D warnings
