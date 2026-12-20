@@ -1,3 +1,4 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -8,7 +9,6 @@ import { pluginFetch } from '@kubb/plugin-fetch'
 import { pluginTs } from '@kubb/plugin-ts'
 import { createKubb } from 'kubb'
 import ts from 'typescript'
-import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test'
 
 import { pluginSvelteQuery } from './index.ts'
 

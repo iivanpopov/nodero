@@ -3,7 +3,7 @@ rust = "1.99.1"
 go = "1.26.5"
 protoc = "29.3"
 node = "26.5.0"
-pnpm = "11.20.0"
+bun = "1.5.0"
 "npm:cf" = "1.1.0"
 
 [env]
@@ -24,9 +24,9 @@ description = "Build the Tauri desktop app"
 dir = "desktop"
 run = '''
 if [ "${ENV:-release}" = dev ]; then
-  pnpm run tauri build --debug
+  bun run tauri build --debug
 else
-  pnpm run tauri build
+  bun run tauri build
 fi
 '''
 
@@ -40,22 +40,22 @@ run = "go run ./cmd/api"
 description = "Run the web development server"
 dir = "web"
 env = { _.file = ".env.development" }
-run = "vp dev"
+run = "bun --bun vite dev"
 
 [tasks.web-generate]
 description = "Generate the web API client from the local dev server"
 dir = "web"
 env = { _.file = ".env.development" }
-run = "pnpm generate"
+run = "bun run generate"
 
 [tasks.web-deploy]
 description = "Build and deploy the web app to Cloudflare"
 dir = "web"
 env = { _.file = ".env" }
-run = "vp build && cf deploy ./build"
+run = "bun --bun vite build && cf deploy ./build"
 
 [tasks.web-deploy-dev]
 description = "Build and deploy the web app to the dev Cloudflare Worker"
 dir = "web"
 env = { _.file = ".env" }
-run = "vp build && cf deploy ./build --mode dev"
+run = "bun --bun vite build && cf deploy ./build --mode dev"

@@ -5,8 +5,8 @@
       "prettier": { "allowed": false },
       "formatter": {
         "external": {
-          "command": "vp",
-          "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
+          "command": "bun",
+          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
         }
       },
       "language_servers": [
@@ -24,8 +24,8 @@
       "prettier": { "allowed": false },
       "formatter": {
         "external": {
-          "command": "vp",
-          "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
+          "command": "bun",
+          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
         }
       },
       "language_servers": [
@@ -45,8 +45,8 @@
       "prettier": { "allowed": false },
       "formatter": {
         "external": {
-          "command": "vp",
-          "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
+          "command": "bun",
+          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
         }
       },
       "language_servers": ["typescript-ls", "...", "!vtsls", "!typescript-language-server"]
@@ -55,8 +55,8 @@
       "prettier": { "allowed": false },
       "formatter": {
         "external": {
-          "command": "vp",
-          "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
+          "command": "bun",
+          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
         }
       },
       "language_servers": ["typescript-ls", "...", "!vtsls", "!typescript-language-server"]
@@ -65,8 +65,8 @@
       "prettier": { "allowed": false },
       "formatter": {
         "external": {
-          "command": "vp",
-          "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
+          "command": "bun",
+          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
         }
       },
       "language_servers": [
@@ -84,8 +84,8 @@
       "prettier": { "allowed": false },
       "formatter": {
         "external": {
-          "command": "vp",
-          "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
+          "command": "bun",
+          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
         }
       },
       "language_servers": [
@@ -103,8 +103,8 @@
       "prettier": { "allowed": false },
       "formatter": {
         "external": {
-          "command": "vp",
-          "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
+          "command": "bun",
+          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
         }
       }
     },
@@ -112,8 +112,8 @@
       "prettier": { "allowed": false },
       "formatter": {
         "external": {
-          "command": "vp",
-          "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
+          "command": "bun",
+          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
         }
       }
     }

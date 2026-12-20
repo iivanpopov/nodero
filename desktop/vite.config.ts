@@ -1,6 +1,6 @@
 import adapter from '@sveltejs/adapter-static'
 import { sveltekit } from '@sveltejs/kit/vite'
-import { defineConfig, loadEnv } from 'vite-plus'
+import { defineConfig, loadEnv } from 'vite'
 
 export default defineConfig(({ mode }) => {
   const { TAURI_DEV_HOST: host } = loadEnv(mode, '.', 'TAURI_')

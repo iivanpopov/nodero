@@ -1,15 +1,24 @@
 {
   "name": "nodero",
   "private": true,
+  "workspaces": [
+    "web",
+    "desktop",
+    "packages/*"
+  ],
   "type": "module",
   "scripts": {
     "prepare": "lefthook install",
-    "fmt": "vp fmt",
-    "lint": "vp lint",
-    "check": "vp check"
+    "fmt": "bun fmt",
+    "lint": "bun lint",
+    "check": "bun fmt --check && bun lint"
   },
   "devDependencies": {
-    "lefthook": "^2.3.2",
-    "vite-plus": "1.10.0"
-  }
+    "lefthook": "^2.3.2"
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "lefthook",
+    "workerd"
+  ]
 }
