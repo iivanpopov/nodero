@@ -4,12 +4,12 @@
 */
 
 import * as v from 'valibot'
-import { authSessionBodySchema } from './authSessionBodySchema'
 import { errorModelSchema } from './errorModelSchema'
+import { loginWithGoogleBodySchema } from './loginWithGoogleBodySchema'
 
 export const getApiV1AuthGoogleCallbackQueryCodeSchema = v.optional(v.string())
 
-export const getApiV1AuthGoogleCallbackStatus200Schema = authSessionBodySchema
+export const getApiV1AuthGoogleCallbackStatus200Schema = loginWithGoogleBodySchema
 
 export const getApiV1AuthGoogleCallbackStatusDefaultSchema = errorModelSchema
 

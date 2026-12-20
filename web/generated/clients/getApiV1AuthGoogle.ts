@@ -7,11 +7,15 @@ import type { Options, Unwrappable, RequestResultWithHeaders } from '../.kubb/cl
 import type { GetApiV1AuthGoogleOptions, GetApiV1AuthGoogleResponses, GetApiV1AuthGoogleStatus307Headers } from '../types/GetApiV1AuthGoogle'
 import { client, withUnwrap, resolveThrowOnError } from '../.kubb/client'
 
+type GetApiV1AuthGoogleResponseHeaders = { '307': GetApiV1AuthGoogleStatus307Headers }
+
 /**
  * `GET /api/v1/auth/google`
+ * @description Redirects the client to the Google OAuth consent screen.
+ * @summary Start Google OAuth
  */
-export function getApiV1AuthGoogle<ThrowOnError extends boolean = true>(options: Options<GetApiV1AuthGoogleOptions, ThrowOnError> = {}): Unwrappable<RequestResultWithHeaders<GetApiV1AuthGoogleResponses, { '307': GetApiV1AuthGoogleStatus307Headers }, ThrowOnError>> {
+export function getApiV1AuthGoogle<ThrowOnError extends boolean = true>(options: Options<GetApiV1AuthGoogleOptions, ThrowOnError> = {}): Unwrappable<RequestResultWithHeaders<GetApiV1AuthGoogleResponses, GetApiV1AuthGoogleResponseHeaders, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap(apiClient<GetApiV1AuthGoogleResponses, ThrowOnError, { '307': GetApiV1AuthGoogleStatus307Headers }>({ method: 'GET', url: '/api/v1/auth/google', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResultWithHeaders<GetApiV1AuthGoogleResponses, GetApiV1AuthGoogleResponseHeaders, ThrowOnError>>(apiClient<GetApiV1AuthGoogleResponses, ThrowOnError, GetApiV1AuthGoogleResponseHeaders>({ method: 'GET', url: '/api/v1/auth/google', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

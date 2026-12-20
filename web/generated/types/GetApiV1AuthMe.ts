@@ -4,9 +4,9 @@
 */
 
 import type { ErrorModel } from './ErrorModel'
-import type { MeBody } from './MeBody'
+import type { GetCurrentUserBody } from './GetCurrentUserBody'
 
-export type GetApiV1AuthMeStatus200 = MeBody
+export type GetApiV1AuthMeStatus200 = GetCurrentUserBody
 
 export type GetApiV1AuthMeStatusDefault = ErrorModel
 

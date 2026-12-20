@@ -114,7 +114,7 @@ func NewConfig() (*Config, error) {
 		},
 		Logger: LoggerConfig{
 			Level:      envOrDefault("LOG_LEVEL", "info"),
-			FilePath:   envOrDefault("LOG_FILE", "logs/server.log"),
+			FilePath:   envOrDefault("LOG_FILE", "/var/log/nodero/server.log"),
 			MaxSizeMB:  100,
 			MaxBackups: 7,
 			MaxAgeDays: 7,

@@ -25,6 +25,8 @@ export function getApiV1AuthMeQueryOptions(config: Partial<Omit<RequestConfig, '
 
 /**
  * `GET /api/v1/auth/me`
+ * @description Returns the currently authenticated user profile.
+ * @summary Get current user
  */
 export function createGetApiV1AuthMe<TData = GetApiV1AuthMeStatus200, TQueryKey extends QueryKey = GetApiV1AuthMeQueryKey>(options?: Accessor<{
   query?: Partial<CreateQueryOptions<GetApiV1AuthMeStatus200, ResponseErrorConfig<Error>, TData, TQueryKey>>

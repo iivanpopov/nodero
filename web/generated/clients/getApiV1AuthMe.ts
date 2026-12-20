@@ -9,9 +9,11 @@ import { client, withUnwrap, resolveThrowOnError, securitySchemes } from '../.ku
 
 /**
  * `GET /api/v1/auth/me`
+ * @description Returns the currently authenticated user profile.
+ * @summary Get current user
  */
 export function getApiV1AuthMe<ThrowOnError extends boolean = true>(options: Options<GetApiV1AuthMeOptions, ThrowOnError> = {}): Unwrappable<RequestResult<GetApiV1AuthMeResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap(apiClient<GetApiV1AuthMeResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/auth/me', security: [securitySchemes.bearerAuth], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<GetApiV1AuthMeResponses, ThrowOnError>>(apiClient<GetApiV1AuthMeResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/auth/me', security: [securitySchemes.bearerAuth], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

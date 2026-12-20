@@ -3,14 +3,14 @@
 * Do not edit manually.
 */
 
-import type { AuthSessionBody } from './AuthSessionBody'
 import type { ErrorModel } from './ErrorModel'
+import type { LoginWithGoogleBody } from './LoginWithGoogleBody'
 
 export type GetApiV1AuthGoogleCallbackQuery = {
   code?: string;
 }
 
-export type GetApiV1AuthGoogleCallbackStatus200 = AuthSessionBody
+export type GetApiV1AuthGoogleCallbackStatus200 = LoginWithGoogleBody
 
 export type GetApiV1AuthGoogleCallbackStatusDefault = ErrorModel
 

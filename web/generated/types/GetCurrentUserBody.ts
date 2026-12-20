@@ -3,12 +3,12 @@
 * Do not edit manually.
 */
 
-export type MeBody = {
+export type GetCurrentUserBody = {
   /**
    * @description A URL to the JSON Schema for this object.
    *
    * Format: `uri`
-   * @example https://example.com/schemas/MeBody.json
+   * @example https://example.com/schemas/GetCurrentUserBody.json
    * @type string | undefined
    */
   readonly $schema?: string;
@@ -22,14 +22,7 @@ export type MeBody = {
   /**
    * @description
    * Format: `int64`
-   * @minimum 0
    * @type integer
    */
   id: bigint;
-  /**
-   * @description
-   * Format: `date-time`
-   * @type string
-   */
-  updated_at: string;
 }

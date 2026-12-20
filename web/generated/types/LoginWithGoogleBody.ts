@@ -3,12 +3,12 @@
 * Do not edit manually.
 */
 
-export type AuthSessionBody = {
+export type LoginWithGoogleBody = {
   /**
    * @description A URL to the JSON Schema for this object.
    *
    * Format: `uri`
-   * @example https://example.com/schemas/AuthSessionBody.json
+   * @example https://example.com/schemas/LoginWithGoogleBody.json
    * @type string | undefined
    */
   readonly $schema?: string;

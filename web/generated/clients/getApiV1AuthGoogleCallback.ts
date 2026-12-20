@@ -9,9 +9,11 @@ import { client, withUnwrap, resolveThrowOnError } from '../.kubb/client'
 
 /**
  * `GET /api/v1/auth/google/callback`
+ * @description Exchanges the Google OAuth authorization code for a session token.
+ * @summary Login with Google OAuth callback
  */
 export function getApiV1AuthGoogleCallback<ThrowOnError extends boolean = true>(options: Options<GetApiV1AuthGoogleCallbackOptions, ThrowOnError> = {}): Unwrappable<RequestResult<GetApiV1AuthGoogleCallbackResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap(apiClient<GetApiV1AuthGoogleCallbackResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/auth/google/callback', ...config, styles: { ...config.styles, query: { code: { explode: false }, ...config.styles?.query } }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<GetApiV1AuthGoogleCallbackResponses, ThrowOnError>>(apiClient<GetApiV1AuthGoogleCallbackResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/auth/google/callback', ...config, styles: { ...config.styles, query: { code: { explode: false }, ...config.styles?.query } }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

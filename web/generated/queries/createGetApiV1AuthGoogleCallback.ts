@@ -25,6 +25,8 @@ export function getApiV1AuthGoogleCallbackQueryOptions({ query }: GetApiV1AuthGo
 
 /**
  * `GET /api/v1/auth/google/callback`
+ * @description Exchanges the Google OAuth authorization code for a session token.
+ * @summary Login with Google OAuth callback
  */
 export function createGetApiV1AuthGoogleCallback<TData = GetApiV1AuthGoogleCallbackStatus200, TQueryKey extends QueryKey = GetApiV1AuthGoogleCallbackQueryKey>(params?: Accessor<GetApiV1AuthGoogleCallbackOptions>, options?: Accessor<{
   query?: Partial<CreateQueryOptions<GetApiV1AuthGoogleCallbackStatus200, ResponseErrorConfig<Error>, TData, TQueryKey>>

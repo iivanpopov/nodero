@@ -33,14 +33,29 @@ fi
 [tasks.server-run]
 description = "Run the Go API server"
 dir = "server"
+env = { _.file = ".env.development" }
 run = "go run ./cmd/api"
 
 [tasks.web-run]
 description = "Run the web development server"
 dir = "web"
+env = { _.file = ".env.development" }
 run = "vp dev"
+
+[tasks.web-generate]
+description = "Generate the web API client from the local dev server"
+dir = "web"
+env = { _.file = ".env.development" }
+run = "pnpm generate"
 
 [tasks.web-deploy]
 description = "Build and deploy the web app to Cloudflare"
 dir = "web"
+env = { _.file = ".env" }
 run = "vp build && cf deploy ./build"
+
+[tasks.web-deploy-dev]
+description = "Build and deploy the web app to the dev Cloudflare Worker"
+dir = "web"
+env = { _.file = ".env" }
+run = "vp build && cf deploy ./build --mode dev"

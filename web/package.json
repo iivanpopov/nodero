@@ -13,6 +13,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "deploy": "vp build && cf deploy ./build",
+    "deploy:dev": "vp build && cf deploy ./build --mode dev",
     "preview": "vp preview",
     "test": "vp test",
     "prepare": "svelte-kit sync || echo ''",

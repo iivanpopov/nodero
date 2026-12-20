@@ -4,9 +4,9 @@
 */
 
 import { errorModelSchema } from './errorModelSchema'
-import { meBodySchema } from './meBodySchema'
+import { getCurrentUserBodySchema } from './getCurrentUserBodySchema'
 
-export const getApiV1AuthMeStatus200Schema = meBodySchema
+export const getApiV1AuthMeStatus200Schema = getCurrentUserBodySchema
 
 export const getApiV1AuthMeStatusDefaultSchema = errorModelSchema
 

@@ -25,6 +25,8 @@ export function getApiV1AuthGoogleQueryOptions(config: Partial<Omit<RequestConfi
 
 /**
  * `GET /api/v1/auth/google`
+ * @description Redirects the client to the Google OAuth consent screen.
+ * @summary Start Google OAuth
  */
 export function createGetApiV1AuthGoogle<TData = GetApiV1AuthGoogleResponse, TQueryKey extends QueryKey = GetApiV1AuthGoogleQueryKey>(options?: Accessor<{
   query?: Partial<CreateQueryOptions<GetApiV1AuthGoogleResponse, ResponseErrorConfig<Error>, TData, TQueryKey>>

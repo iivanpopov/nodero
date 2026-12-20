@@ -2,7 +2,7 @@ import type { NativeRequest, NativeResponse } from './client'
 import type { MediaTypeContext, MediaTypes } from './mediaTypes'
 import type { HeadersInit, Serializers, Styles } from './serializers'
 import type { ValidateOption } from './standardSchema'
-import type { ClientConfig, ClientInstance, DecodedResponse, EmptyErrorBody, EventStreamOptions, InterceptorFn, Interceptors, InterceptorStack, ParseAs, RequestConfig, RequestResult, ResolvedRequest, RetryContext, ServerSentEvent, StreamResult, Transport, TransportResult, Validator } from './types'
+import type { ClientConfig, ClientInstance, DecodedResponse, EmptyErrorBody, EventStreamOptions, InterceptorFn, Interceptors, InterceptorStack, ParseAs, RequestConfig, RequestResult, ResolvedRequest, RetryContext, ServerSentEvent, StreamResult, Transport, TransportResult, UrlConfig, Validator } from './types'
 import { appendCookie, getHeader, resolveAuth } from './auth'
 import { defaultMediaTypes, isEncodedBody, resolveMediaType } from './mediaTypes'
 import { backoff, release, resolveRetry, retryAfter, sleep } from './retry'
@@ -168,11 +168,17 @@ function isEmpty(response: Response, method: string): boolean {
   return [204, 205, 304].includes(response.status) || method === 'HEAD' || !response.body || response.headers.get('Content-Length') === '0'
 }
 
+// Drops keys set to `undefined`, so a child inherits them from its base.
+function withoutUndefined<T extends object>(config: T): T {
+  return Object.fromEntries(Object.entries(config).filter(([, value]) => value !== undefined)) as T
+}
+
 function mergeConfig<T extends { headers?: HeadersInit | Headers; mediaTypes?: MediaTypes; serializer?: Serializers }>(config: T, next: T): T {
   return {
     ...config,
     ...next,
-    headers: { ...serializeHeaders(config.headers), ...serializeHeaders(next.headers) },
+    // Case-insensitive, so a later `authorization` does not sit beside an earlier `Authorization`.
+    headers: serializeHeaders(collectHeadersCaseInsensitive(config.headers, next.headers) as HeadersInit),
     mediaTypes: { ...config.mediaTypes, ...next.mediaTypes },
     serializer: { ...config.serializer, ...next.serializer },
   }
@@ -316,7 +322,10 @@ async function* readItems({
   }
 }
 
-type InterceptorRuns<TRequest, TResponse> = {
+/**
+ * Runs the interceptors of a client and of every client it extends.
+ */
+export type InterceptorRuns<TRequest, TResponse> = {
   request: (value: ResolvedRequest, context?: RequestConfig<unknown, TRequest, TResponse>) => Promise<ResolvedRequest>
   response: (
     value: DecodedResponse<unknown, TRequest, TResponse>,
@@ -325,29 +334,114 @@ type InterceptorRuns<TRequest, TResponse> = {
   error: (value: Error, context?: RequestConfig<unknown, TRequest, TResponse>) => Promise<Error>
 }
 
-/**
- * Creates a client that sends through `defaultTransport`.
- */
-export function createClientCore<TRequest = NativeRequest, TResponse = NativeResponse>(
-  options: { defaultTransport: Transport<TRequest, TResponse>; parent?: InterceptorRuns<TRequest, TResponse> } & ClientConfig<TRequest, TResponse>,
-): ClientInstance<TRequest, TResponse> {
-  const { defaultTransport, parent, ...initialConfig } = options
-  let config: ClientConfig<TRequest, TResponse> = { ...initialConfig }
+type ClientCoreOptions<TRequest, TResponse> = {
+  defaultTransport: Transport<TRequest, TResponse>
+  // The client this one extends. A child reads its config on each request, so it follows the base.
+  base?: Client<TRequest, TResponse>
+} & ClientConfig<TRequest, TResponse>
 
-  const own: Interceptors<TRequest, TResponse> = {
+// The state and request logic of one client. `createClientCore` wraps it in the callable that operations use.
+class Client<TRequest = NativeRequest, TResponse = NativeResponse> {
+  readonly interceptors: Interceptors<TRequest, TResponse> = {
     request: createInterceptorStack(),
     response: createInterceptorStack(),
     error: createInterceptorStack(),
   }
-  const run: InterceptorRuns<TRequest, TResponse> = {
-    request: async (value, context) => own.request.run(parent ? await parent.request(value, context) : value, context),
-    response: async (value, context) => own.response.run(parent ? await parent.response(value, context) : value, context),
-    error: async (value, context) => own.error.run(parent ? await parent.error(value, context) : value, context),
+  // With a base, this holds only this client's own overrides.
+  #config: ClientConfig<TRequest, TResponse>
+  readonly #defaultTransport: Transport<TRequest, TResponse>
+  readonly #base: Client<TRequest, TResponse> | undefined
+  // A base's interceptors run before this client's own.
+  readonly #run: InterceptorRuns<TRequest, TResponse> = {
+    request: async (value, context) => this.interceptors.request.run(this.#base ? await this.#base.#run.request(value, context) : value, context),
+    response: async (value, context) => this.interceptors.response.run(this.#base ? await this.#base.#run.response(value, context) : value, context),
+    error: async (value, context) => this.interceptors.error.run(this.#base ? await this.#base.#run.error(value, context) : value, context),
   }
 
-  async function send(requestConfig: RequestConfig<unknown, TRequest, TResponse> & EventStreamOptions, streaming: boolean) {
-    const transport = requestConfig.transport ?? config.transport ?? defaultTransport
+  constructor(options: ClientCoreOptions<TRequest, TResponse>) {
+    const { defaultTransport, base, ...config } = options
+    this.#defaultTransport = defaultTransport
+    this.#base = base
+    this.#config = config
+  }
+
+  request<TResponses, ThrowOnError extends boolean, THeaders>(
+    requestConfig: RequestConfig<unknown, TRequest, TResponse>,
+  ): Promise<RequestResult<TResponses, ThrowOnError, TRequest, TResponse, THeaders>> {
+    return this.#call(
+      requestConfig,
+      async () => (await this.send(requestConfig, false)).result as RequestResult<TResponses, ThrowOnError, TRequest, TResponse, THeaders>,
+    )
+  }
+
+  stream<TResponses, ThrowOnError extends boolean, TItem, THeaders>(
+    requestConfig: RequestConfig<unknown, TRequest, TResponse> & EventStreamOptions,
+  ): Promise<StreamResult<TResponses, ThrowOnError, TItem, TRequest, TResponse, THeaders>> {
+    return this.#call(requestConfig, async () => {
+      const { result, items, cursor } = await this.send(requestConfig, true)
+      const stream = items as AsyncGenerator<TItem>
+      const streamed = {
+        ...result,
+        stream,
+        data: result.error === undefined ? stream : undefined,
+        get lastEventId() {
+          return cursor.lastEventId
+        },
+        [Symbol.asyncIterator]: () => stream,
+      }
+      return streamed as unknown as StreamResult<TResponses, ThrowOnError, TItem, TRequest, TResponse, THeaders>
+    })
+  }
+
+  getConfig(): ClientConfig<TRequest, TResponse> {
+    return this.#base ? mergeConfig(this.#base.getConfig(), this.#config) : this.#config
+  }
+
+  setConfig(next: ClientConfig<TRequest, TResponse>): ClientConfig<TRequest, TResponse> {
+    const config = mergeConfig(this.#config, next)
+    this.#config = this.#base ? withoutUndefined(config) : config
+
+    return this.getConfig()
+  }
+
+  getUrl(requestConfig: UrlConfig): string {
+    const config = this.getConfig()
+    const query: Record<string, unknown> = { ...((requestConfig.query ?? requestConfig.params) as Record<string, unknown> | undefined) }
+    return serializeUrl({
+      parts: [requestConfig.baseURL ?? config.baseURL, requestConfig.url],
+      pathParams: (requestConfig.path ?? {}) as Record<string, unknown>,
+      query,
+      serializers: { ...config.serializer, ...requestConfig.serializer },
+      styles: requestConfig.styles,
+    })
+  }
+
+  createClient(next: ClientConfig<TRequest, TResponse> = {}): ClientInstance<TRequest, TResponse> {
+    return createClientCore({ defaultTransport: this.#defaultTransport, ...mergeConfig(this.getConfig(), next) })
+  }
+
+  extend(next: ClientConfig<TRequest, TResponse> = {}): ClientInstance<TRequest, TResponse> {
+    // `mergeConfig` copies the nested objects, so the caller's later changes do not reach the child.
+    const overrides = withoutUndefined(mergeConfig({}, next))
+
+    return toClientInstance(new Client({ defaultTransport: this.#defaultTransport, base: this, ...overrides }))
+  }
+
+  async #call<T>(requestConfig: RequestConfig<unknown, TRequest, TResponse>, work: () => Promise<T>): Promise<T> {
+    const signal = signalOf(requestConfig)
+    try {
+      return await work()
+    } catch (caught) {
+      const error: unknown = signal?.aborted ? signal.reason : caught
+      throw error instanceof Error ? await this.#run.error(error, requestConfig) : error
+    }
+  }
+
+  async send(requestConfig: RequestConfig<unknown, TRequest, TResponse> & EventStreamOptions, streaming: boolean) {
+    const run = this.#run
     // Read before the first await, so a `setConfig` during the call does not change it.
+    const config = this.getConfig()
+    const transport = requestConfig.transport ?? config.transport ?? this.#defaultTransport
     const throwOnError = requestConfig.throwOnError ?? config.throwOnError ?? true
     const onValidationError = requestConfig.onValidationError ?? config.onValidationError
     const retry = resolveRetry(config.retry, requestConfig.retry)
@@ -555,60 +649,28 @@ export function createClientCore<TRequest = NativeRequest, TResponse = NativeRes
       },
     }
   }
+}
 
-  async function call<T>(requestConfig: RequestConfig<unknown, TRequest, TResponse>, work: () => Promise<T>): Promise<T> {
-    const signal = signalOf(requestConfig)
-    try {
-      return await work()
-    } catch (caught) {
-      const error: unknown = signal?.aborted ? signal.reason : caught
-      throw error instanceof Error ? await run.error(error, requestConfig) : error
-    }
-  }
+/**
+ * Creates a client that sends through `defaultTransport`.
+ */
+export function createClientCore<TRequest = NativeRequest, TResponse = NativeResponse>(
+  options: { defaultTransport: Transport<TRequest, TResponse> } & ClientConfig<TRequest, TResponse>,
+): ClientInstance<TRequest, TResponse> {
+  return toClientInstance(new Client(options))
+}
 
+function toClientInstance<TRequest, TResponse>(instance: Client<TRequest, TResponse>): ClientInstance<TRequest, TResponse> {
+  // Generated operations call the client as a function, which a class instance cannot be.
   const client = (<TResponses, ThrowOnError extends boolean, THeaders>(requestConfig: RequestConfig<unknown, TRequest, TResponse>) =>
-    call(
-      requestConfig,
-      async () => (await send(requestConfig, false)).result as RequestResult<TResponses, ThrowOnError, TRequest, TResponse, THeaders>,
-    )) as ClientInstance<TRequest, TResponse>
-
-  client.stream = <TResponses, ThrowOnError extends boolean, TItem, THeaders>(
-    requestConfig: RequestConfig<unknown, TRequest, TResponse> & EventStreamOptions,
-  ) =>
-    call(requestConfig, async () => {
-      const { result, items, cursor } = await send(requestConfig, true)
-      const stream = items as AsyncGenerator<TItem>
-      const streamed = {
-        ...result,
-        stream,
-        data: result.error === undefined ? stream : undefined,
-        get lastEventId() {
-          return cursor.lastEventId
-        },
-        [Symbol.asyncIterator]: () => stream,
-      }
-      return streamed as unknown as StreamResult<TResponses, ThrowOnError, TItem, TRequest, TResponse, THeaders>
-    })
-
-  client.getConfig = () => config
-  client.setConfig = (next) => {
-    config = mergeConfig(config, next)
-    return config
-  }
-  client.getUrl = (requestConfig) => {
-    const query: Record<string, unknown> = { ...((requestConfig.query ?? requestConfig.params) as Record<string, unknown> | undefined) }
-    return serializeUrl({
-      parts: [requestConfig.baseURL ?? config.baseURL, requestConfig.url],
-      pathParams: (requestConfig.path ?? {}) as Record<string, unknown>,
-      query,
-      serializers: { ...config.serializer, ...requestConfig.serializer },
-      styles: requestConfig.styles,
-    })
-  }
-  client.interceptors = own
-  client.createClient = (next = {}) => createClientCore({ defaultTransport, ...mergeConfig(config, next) })
-  client.extend = (next = {}) => createClientCore({ defaultTransport, parent: run, ...mergeConfig(config, next) })
-
+    instance.request<TResponses, ThrowOnError, THeaders>(requestConfig)) as ClientInstance<TRequest, TResponse>
+  client.stream = (requestConfig) => instance.stream(requestConfig)
+  client.getConfig = () => instance.getConfig()
+  client.setConfig = (next) => instance.setConfig(next)
+  client.getUrl = (requestConfig) => instance.getUrl(requestConfig)
+  client.interceptors = instance.interceptors
+  client.createClient = (next) => instance.createClient(next)
+  client.extend = (next) => instance.extend(next)
   return client
 }
 
