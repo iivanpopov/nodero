@@ -11,10 +11,10 @@ export const mergeInto = (target: Record<string, any>, props: Record<string, any
     const propValue = props[propKey]
 
     switch (propKey) {
-      case 'style':
+      case "style":
         target[propKey] = mergeStyles(target.style, propValue)
         break
-      case 'class':
+      case "class":
         target[propKey] = [target.class, propValue]
         break
       default:
@@ -33,14 +33,14 @@ const mergeStyles = (
 ) => {
   if (ourStyle) {
     if (!theirStyle) return ourStyle
-    return ourStyle + ' ' + theirStyle
+    return ourStyle + " " + theirStyle
   }
 
   return theirStyle
 }
 
 const isEventHandler = (key: string, value: unknown) =>
-  key.charCodeAt(0) === 111 && key.charCodeAt(1) === 110 && typeof value === 'function'
+  key.charCodeAt(0) === 111 && key.charCodeAt(1) === 110 && typeof value === "function"
 
 const mergeEventHandlers = (
   ourEventHandler: Function | undefined,

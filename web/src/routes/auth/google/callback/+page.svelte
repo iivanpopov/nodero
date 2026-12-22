@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { createGetApiV1AuthGoogleCallback } from '#api'
+  import { createGetApiV1AuthGoogleCallback } from "#api"
 
   const url = new URL(window.location.href)
   const query = Object.fromEntries(url.searchParams.entries())

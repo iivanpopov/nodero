@@ -1,5 +1,5 @@
-@import './reset.css';
-@import './tokens.css';
-@import './icons.css';
+@import "./reset.css";
+@import "./tokens.css";
+@import "./icons.css";
 
 @layer reset, nds;

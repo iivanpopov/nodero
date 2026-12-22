@@ -1,17 +1,17 @@
-import adapter from '@sveltejs/adapter-static'
-import { sveltekit } from '@sveltejs/kit/vite'
-import icons from 'unplugin-icons/vite'
-import { defineConfig, loadEnv } from 'vite'
+import adapter from "@sveltejs/adapter-static"
+import { sveltekit } from "@sveltejs/kit/vite"
+import icons from "unplugin-icons/vite"
+import { defineConfig, loadEnv } from "vite-plus"
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, '..', '')
+  const env = loadEnv(mode, "..", "")
 
   return {
-    envDir: '..',
+    envDir: "..",
     server: {
       port: +env.WEB_PORT,
       proxy: {
-        '/api': {
+        "/api": {
           target: env.VITE_BACKEND_URL,
           changeOrigin: true,
         },
@@ -19,18 +19,18 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       icons({
-        compiler: 'svelte',
+        compiler: "svelte",
         scale: 1,
         iconCustomizer(collection, _icon, props) {
-          props['data-icon'] = collection
-          props['aria-hidden'] = 'true'
+          props["data-icon"] = collection
+          props["aria-hidden"] = "true"
         },
       }),
       sveltekit({
         compilerOptions: {
           runes: true,
         },
-        adapter: adapter({ fallback: 'index.html' }),
+        adapter: adapter({ fallback: "index.html" }),
       }),
     ],
   }

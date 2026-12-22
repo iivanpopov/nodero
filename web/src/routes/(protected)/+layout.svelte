@@ -1,22 +1,22 @@
 <script lang="ts">
-  import { page } from '$app/state'
-  import { Button, IconButton, Typography } from '@nodero/ui'
+  import { page } from "$app/state"
+  import { Button, IconButton, Typography } from "@nodero/ui"
 
-  import IconBan from '~icons/hugeicons/ban'
-  import IconHome from '~icons/hugeicons/home-09'
-  import IconLaptop from '~icons/hugeicons/laptop'
-  import IconPanelLeft from '~icons/hugeicons/panel-left'
+  import IconBan from "~icons/hugeicons/ban"
+  import IconHome from "~icons/hugeicons/home-09"
+  import IconLaptop from "~icons/hugeicons/laptop"
+  import IconPanelLeft from "~icons/hugeicons/panel-left"
 
-  import { maskEmail } from '#lib/utils'
+  import { maskEmail } from "#lib/utils"
 
-  import type { LayoutProps } from './$types'
+  import type { LayoutProps } from "./$types"
 
   let { children, data }: LayoutProps = $props()
 
   const navItems = [
-    { href: '/', label: 'Home', icon: IconHome },
-    { href: '/devices', label: 'Device groups', icon: IconLaptop },
-    { href: '/rules', label: 'Rule groups', icon: IconBan },
+    { href: "/", label: "Home", icon: IconHome },
+    { href: "/devices", label: "Device groups", icon: IconLaptop },
+    { href: "/rules", label: "Rule groups", icon: IconBan },
   ] as const
 
   let shouldShowEmail = $state(false)
@@ -58,7 +58,7 @@
               href={item.href}
               title={item.label}
               aria-label={item.label}
-              aria-current={page.url.pathname === item.href ? 'page' : null}
+              aria-current={page.url.pathname === item.href ? "page" : null}
             >
               <item.icon />
             </a>
@@ -85,8 +85,8 @@
     grid-template-columns: var(--sidebar-width) 1fr;
     grid-template-rows: var(--sidebar-width) minmax(0, 1fr);
     grid-template-areas:
-      'header header'
-      'aside main';
+      "header header"
+      "aside main";
     height: 100dvh;
     overflow: hidden;
   }

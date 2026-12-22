@@ -1,1 +1,1 @@
-export const LOCALSTORAGE_SESSION_TOKEN = 'nodero_session_token'
+export const LOCALSTORAGE_SESSION_TOKEN = "nodero_session_token"

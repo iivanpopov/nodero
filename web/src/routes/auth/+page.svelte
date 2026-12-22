@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Button, Typography } from '@nodero/ui'
+  import { Button, Typography } from "@nodero/ui"
 
-  import IconGoogle from '~icons/logos/google-icon'
+  import IconGoogle from "~icons/logos/google-icon"
 
-  import { GOOGLE_OAUTH_URL } from './_constants/index.ts'
+  import { GOOGLE_OAUTH_URL } from "./_constants/index.ts"
 </script>
 
 <div class="root">
@@ -34,7 +34,7 @@
     }
 
     :global {
-      [data-variant='body'] {
+      [data-variant="body"] {
         margin-top: var(--spacing-sm);
         margin-bottom: var(--spacing-xl);
       }

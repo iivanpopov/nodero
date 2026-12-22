@@ -1,24 +1,21 @@
 {
   "name": "nodero",
   "private": true,
-  "workspaces": [
-    "web",
-    "desktop",
-    "packages/*"
-  ],
   "type": "module",
   "scripts": {
-    "prepare": "lefthook install",
-    "fmt": "bun fmt",
-    "lint": "bun lint",
-    "check": "bun fmt --check && bun lint"
+    "prepare": "lefthook install --reset-hooks-path",
+    "fmt": "vp fmt",
+    "lint": "vp lint",
+    "check": "vp check",
+    "test": "pnpm --filter web test"
   },
   "devDependencies": {
-    "lefthook": "^2.3.2"
+    "@iivanpopov/lefthook": "^0.1.0",
+    "@iivanpopov/oxfmt": "^0.1.0",
+    "lefthook": "^2.3.3",
+    "svelte": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
   },
-  "trustedDependencies": [
-    "esbuild",
-    "lefthook",
-    "workerd"
-  ]
+  "packageManager": "pnpm@11.20.0"
 }

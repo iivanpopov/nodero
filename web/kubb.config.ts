@@ -1,20 +1,20 @@
-import { env } from 'node:process'
+import { env } from "node:process"
 
-import { adapterOas } from '@kubb/adapter-oas'
-import { pluginBarrel } from '@kubb/plugin-barrel'
-import { pluginFetch } from '@kubb/plugin-fetch'
-import { pluginTs } from '@kubb/plugin-ts'
-import { pluginValibot } from '@kubb/plugin-valibot'
-import { pluginSvelteQuery } from '@nodero/plugin-svelte-query'
-import { defineConfig } from 'kubb'
+import { pluginSvelteQuery } from "@iivanpopov/kubb-svelte-query"
+import { adapterOas } from "@kubb/adapter-oas"
+import { pluginBarrel } from "@kubb/plugin-barrel"
+import { pluginFetch } from "@kubb/plugin-fetch"
+import { pluginTs } from "@kubb/plugin-ts"
+import { pluginValibot } from "@kubb/plugin-valibot"
+import { defineConfig } from "kubb"
 
 export default defineConfig({
   input: `${env.VITE_BACKEND_URL}/openapi.json`,
   output: {
-    path: './generated',
+    path: "./generated",
     clean: true,
     barrel: {
-      type: 'named',
+      type: "named",
     },
   },
   adapter: adapterOas(),

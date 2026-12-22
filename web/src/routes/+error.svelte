@@ -1,6 +1,6 @@
 <script>
-  import { page } from '$app/state'
-  import { Typography } from '@nodero/ui'
+  import { page } from "$app/state"
+  import { Typography } from "@nodero/ui"
 </script>
 
 <div>

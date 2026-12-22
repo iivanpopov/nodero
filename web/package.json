@@ -10,12 +10,12 @@
     "#api": "./generated/index.ts"
   },
   "scripts": {
-    "dev": "bun --bun vite dev",
-    "build": "bun --bun vite build",
-    "deploy": "bun --bun vite build && cf deploy ./build",
-    "deploy:dev": "bun --bun vite build && cf deploy ./build --mode dev",
-    "preview": "bun --bun vite preview",
-    "test": "bun test",
+    "dev": "vp dev",
+    "build": "vp build",
+    "deploy": "vp build && cf deploy ./build",
+    "deploy:dev": "vp build && cf deploy ./build --mode dev",
+    "preview": "vp preview",
+    "test": "vp test run --passWithNoTests",
     "prepare": "svelte-kit sync || echo ''",
     "generate": "kubb generate",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
@@ -28,21 +28,21 @@
   "devDependencies": {
     "@iconify-json/hugeicons": "^1.2.36",
     "@iconify-json/logos": "^1.2.21",
-    "@kubb/adapter-oas": "^5.27.0",
-    "@kubb/plugin-barrel": "^5.27.0",
-    "@kubb/plugin-fetch": "^6.6.0",
-    "@kubb/plugin-ts": "^5.7.3",
-    "@kubb/plugin-valibot": "^0.4.0",
-    "@nodero/plugin-svelte-query": "workspace:*",
+    "@iivanpopov/kubb-svelte-query": "^0.1.0",
+    "@kubb/adapter-oas": "^5.42.0",
+    "@kubb/plugin-barrel": "^5.42.0",
+    "@kubb/plugin-fetch": "^6.10.0",
+    "@kubb/plugin-ts": "^6.0.15",
+    "@kubb/plugin-valibot": "^0.4.17",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.2.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "cf": "^1.1.0",
-    "kubb": "^5.27.0",
-    "svelte": "^5.57.3",
+    "kubb": "^5.42.0",
+    "svelte": "catalog:",
     "svelte-check": "^4.7.8",
-    "typescript": "^6.0.3",
+    "typescript": "catalog:",
     "unplugin-icons": "^24.0.1",
-    "vite": "^8.4.4"
+    "vite-plus": "catalog:"
   }
 }

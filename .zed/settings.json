@@ -1,121 +1,65 @@
 {
   "format_on_save": "on",
-  "languages": {
-    "Svelte": {
-      "prettier": { "allowed": false },
-      "formatter": {
-        "external": {
-          "command": "bun",
-          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
+  "prettier": { "allowed": false },
+  "lsp": {
+    "oxlint": {
+      "initialization_options": {
+        "settings": {
+          "run": "onType",
+          "fixKind": "safe_fix"
         }
-      },
-      "language_servers": [
-        "...",
-        "!vtsls",
-        "!stylelint-lsp",
-        "!oxfmt",
-        "!unocss-language-server",
-        "!tailwindcss-language-server",
-        "!oxlint",
-        "!eslint"
-      ]
+      }
     },
-    "TypeScript": {
-      "prettier": { "allowed": false },
-      "formatter": {
-        "external": {
-          "command": "bun",
-          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
+    "oxfmt": {
+      "initialization_options": {
+        "settings": {
+          "fmt.disableNestedConfig": true,
+          "run": "onSave"
         }
-      },
+      }
+    }
+  },
+  "formatter": [{ "language_server": { "name": "oxfmt" } }],
+  "languages": {
+    "JavaScript": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
       "language_servers": [
-        "typescript-ls",
         "...",
         "!vtsls",
         "!typescript-language-server",
-        "!stylelint-lsp",
-        "!oxfmt",
-        "!unocss-language-server",
-        "!tailwindcss-language-server",
-        "!oxlint",
-        "!eslint"
+        "!eslint",
+        "!tailwindcss-language-server"
+      ]
+    },
+    "JSX": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "language_servers": [
+        "...",
+        "!vtsls",
+        "!typescript-language-server",
+        "!eslint",
+        "!tailwindcss-language-server"
+      ]
+    },
+    "TypeScript": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "language_servers": [
+        "...",
+        "!vtsls",
+        "!typescript-language-server",
+        "!eslint",
+        "!tailwindcss-language-server"
       ]
     },
     "TSX": {
-      "prettier": { "allowed": false },
-      "formatter": {
-        "external": {
-          "command": "bun",
-          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
-        }
-      },
-      "language_servers": ["typescript-ls", "...", "!vtsls", "!typescript-language-server"]
-    },
-    "JavaScript": {
-      "prettier": { "allowed": false },
-      "formatter": {
-        "external": {
-          "command": "bun",
-          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
-        }
-      },
-      "language_servers": ["typescript-ls", "...", "!vtsls", "!typescript-language-server"]
-    },
-    "JSON": {
-      "prettier": { "allowed": false },
-      "formatter": {
-        "external": {
-          "command": "bun",
-          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
-        }
-      },
+      "code_actions_on_format": { "source.fixAll.oxc": true },
       "language_servers": [
         "...",
         "!vtsls",
-        "!stylelint-lsp",
-        "!oxfmt",
-        "!unocss-language-server",
-        "!tailwindcss-language-server",
-        "!oxlint",
-        "!eslint"
+        "!typescript-language-server",
+        "!eslint",
+        "!tailwindcss-language-server"
       ]
-    },
-    "JSONC": {
-      "prettier": { "allowed": false },
-      "formatter": {
-        "external": {
-          "command": "bun",
-          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
-        }
-      },
-      "language_servers": [
-        "...",
-        "!vtsls",
-        "!stylelint-lsp",
-        "!oxfmt",
-        "!unocss-language-server",
-        "!tailwindcss-language-server",
-        "!oxlint",
-        "!eslint"
-      ]
-    },
-    "CSS": {
-      "prettier": { "allowed": false },
-      "formatter": {
-        "external": {
-          "command": "bun",
-          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
-        }
-      }
-    },
-    "HTML": {
-      "prettier": { "allowed": false },
-      "formatter": {
-        "external": {
-          "command": "bun",
-          "arguments": ["fmt", "--no-script", "--stdin-filepath", "{buffer_path}"]
-        }
-      }
     }
   }
 }

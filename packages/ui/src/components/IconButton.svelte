@@ -1,25 +1,25 @@
 <script module lang="ts">
-  import type { HTMLButtonAttributes } from 'svelte/elements'
+  import type { HTMLButtonAttributes } from "svelte/elements"
 
-  import type { PolymorphicProps } from '../internal/types'
+  import type { PolymorphicProps } from "../internal/types"
 
   export type IconButtonProps = HTMLButtonAttributes &
     PolymorphicProps & {
-      variant?: 'outline' | 'ghost'
-      size?: 'sm' | 'md' | 'lg'
+      variant?: "outline" | "ghost"
+      size?: "sm" | "md" | "lg"
     }
 </script>
 
 <script lang="ts">
-  import { mergeProps } from '../internal/mergeProps'
+  import { mergeProps } from "../internal/mergeProps"
 
-  let { render, children, variant = 'ghost', size = 'md', ...external }: IconButtonProps = $props()
+  let { render, children, variant = "ghost", size = "md", ...external }: IconButtonProps = $props()
 
   const internal: HTMLButtonAttributes = $derived({
-    type: 'button',
-    class: 'nds-icon-button',
-    'data-variant': variant,
-    'data-size': size,
+    type: "button",
+    class: "nds-icon-button",
+    "data-variant": variant,
+    "data-size": size,
   })
 
   let merged = $derived(mergeProps(internal, external))
@@ -53,19 +53,19 @@
         background-color 0.15s,
         border-color 0.15s;
 
-      &[data-size='sm'] {
+      &[data-size="sm"] {
         width: var(--control-sm);
         height: var(--control-sm);
         font-size: var(--icon-sm);
       }
 
-      &[data-size='lg'] {
+      &[data-size="lg"] {
         width: var(--control-lg);
         height: var(--control-lg);
         font-size: var(--icon-lg);
       }
 
-      &[data-variant='outline'] {
+      &[data-variant="outline"] {
         color: var(--foreground);
         border-color: var(--border);
 
@@ -74,16 +74,16 @@
         }
       }
 
-      &[data-variant='ghost'] {
+      &[data-variant="ghost"] {
         color: var(--muted-foreground);
 
         &:hover,
-        &[aria-current='page'],
+        &[aria-current="page"],
         &[data-active] {
           color: var(--foreground);
         }
 
-        &[aria-current='page'],
+        &[aria-current="page"],
         &[data-active] {
           background-color: var(--surface);
         }

@@ -1,0 +1,25 @@
+packages:
+  - web
+  - desktop
+  - packages/*
+
+catalog:
+  svelte: ^5.57.3
+  typescript: ^6.0.3
+  vite-plus: ^1.11.1
+
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vitest@*: 5.1.2
+
+allowBuilds:
+  esbuild: true
+  lefthook: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - "@iivanpopov/kubb-svelte-query@0.1.0"
+  - "@iivanpopov/lefthook@0.1.0"
+  - "@iivanpopov/oxfmt@0.1.0"
+  - "@kubb/plugin-ts@6.0.15"
+  - "@kubb/plugin-valibot@0.4.17"
