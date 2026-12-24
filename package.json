@@ -13,7 +13,7 @@
     "@iivanpopov/lefthook": "^0.1.0",
     "@iivanpopov/oxfmt": "^0.1.0",
     "@iivanpopov/oxlint": "^0.1.2",
-    "@rofd/lint": "file:../rofd/packages/lint",
+    "@rofd/lint": "^0.4.0",
     "lefthook": "^2.3.3",
     "svelte": "catalog:",
     "typescript": "catalog:",

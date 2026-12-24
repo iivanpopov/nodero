@@ -34,8 +34,8 @@ importers:
         specifier: ^0.1.2
         version: 0.1.2(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1))
       '@rofd/lint':
-        specifier: file:../rofd/packages/lint
-        version: file:../rofd/packages/lint(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))
+        specifier: ^0.4.0
+        version: 0.4.0(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))
       lefthook:
         specifier: ^2.3.3
         version: 2.3.3
@@ -962,8 +962,8 @@ packages:
     resolution: {integrity: sha512-6Ow9rLabv8I8PUJcO/elcRgihux34HpfuJGhPneuHkv2WSoarkqnSRTmnr0K0igkeDcOcpPS2CM3tZnGIIE2tA==}
     engines: {node: '>=22'}
 
-  '@rofd/lint@file:../rofd/packages/lint':
-    resolution: {directory: ../rofd/packages/lint, type: directory}
+  '@rofd/lint@0.4.0':
+    resolution: {integrity: sha512-pXkoURo4TLOr+0/F3tOFtpO8mxUD29W8k8iXxsn3yh3BMDL1mttUiwzjiMRP59dFKiW7hjMvaO4r36SnDSs60Q==}
     peerDependencies:
       oxlint: '>=1.0.0'
     peerDependenciesMeta:
@@ -2844,7 +2844,7 @@ snapshots:
     dependencies:
       '@types/json-schema': 7.0.15
 
-  '@rofd/lint@file:../rofd/packages/lint(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))':
+  '@rofd/lint@0.4.0(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))':
     optionalDependencies:
       oxlint: 1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1))
 
