@@ -15,9 +15,9 @@
 
 <style>
   div {
+    position: absolute;
     top: 50%;
     left: 50%;
-    position: absolute;
     transform: translate(-50%, -50%);
   }
 </style>

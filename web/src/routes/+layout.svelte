@@ -4,7 +4,7 @@
   import type { LayoutProps } from "./$types"
 
   import "@nodero/ui/styles.css"
-  import "../assets/styles/global.css"
+  import "#assets/styles/global.css"
 
   let { children }: LayoutProps = $props()
 

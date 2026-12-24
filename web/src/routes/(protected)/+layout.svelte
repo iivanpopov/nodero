@@ -7,42 +7,31 @@
   import IconLaptop from "~icons/hugeicons/laptop"
   import IconPanelLeft from "~icons/hugeicons/panel-left"
 
-  import { maskEmail } from "#lib/utils"
+  import { maskEmail } from "#common/lib/email.ts"
 
   import type { LayoutProps } from "./$types"
 
   let { children, data }: LayoutProps = $props()
 
-  const navItems = [
+  const NAV_ITEMS = [
     { href: "/", label: "Home", icon: IconHome },
     { href: "/devices", label: "Device groups", icon: IconLaptop },
     { href: "/rules", label: "Rule groups", icon: IconBan },
   ] as const
 
-  let shouldShowEmail = $state(false)
-  let maskedEmail = $derived(maskEmail(data.user.email))
-  let timeout: ReturnType<typeof setTimeout> | undefined
-
-  const handleShowEmail = () => {
-    shouldShowEmail = !shouldShowEmail
-    clearTimeout(timeout)
-
-    timeout = setTimeout(() => {
-      shouldShowEmail = false
-    }, 1000)
-  }
+  let email = $derived(maskEmail(data.user.email))
 </script>
 
-<div class="layout">
+<div class="root">
   <header>
     <a href="/" class="logo" aria-label="Nodero Home">
       <img src="/favicon.svg" alt="Nodero logo" width="20" height="20" />
     </a>
 
-    <div class="right">
-      <Button variant="ghost" onclick={handleShowEmail} title="Toggle email visibility">
+    <div class="actions">
+      <Button variant="ghost" title="Toggle email visibility">
         <Typography muted variant="caption">
-          {shouldShowEmail ? data.user.email : maskedEmail}
+          {email}
         </Typography>
       </Button>
     </div>
@@ -50,7 +39,7 @@
 
   <aside>
     <nav>
-      {#each navItems as item (item.href)}
+      {#each NAV_ITEMS as item (item.href)}
         <IconButton>
           {#snippet render(props)}
             <a
@@ -78,64 +67,63 @@
 </div>
 
 <style>
-  .layout {
+  .root {
     --sidebar-width: 53px;
 
     display: grid;
-    grid-template-columns: var(--sidebar-width) 1fr;
-    grid-template-rows: var(--sidebar-width) minmax(0, 1fr);
-    grid-template-areas:
-      "header header"
-      "aside main";
+    grid-template:
+      "header header" var(--sidebar-width)
+      "aside main" minmax(0, 1fr)
+      / var(--sidebar-width) 1fr;
     height: 100dvh;
     overflow: hidden;
   }
 
   header {
-    grid-area: header;
     display: flex;
+    grid-area: header;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--border);
     padding-right: var(--spacing-sm);
+    border-bottom: 1px solid var(--border);
 
     .logo {
+      display: grid;
+      flex-shrink: 0;
+      place-items: center;
       width: var(--sidebar-width);
       padding-right: 1px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
     }
 
-    .right {
+    .actions {
       display: flex;
-      align-items: center;
       gap: var(--spacing-sm);
+      align-items: center;
     }
   }
 
   aside {
-    grid-area: aside;
-    border-right: 1px solid var(--border);
-    padding-block: var(--spacing-sm);
-    overflow-y: auto;
     display: flex;
+    flex-direction: column;
+    grid-area: aside;
     align-items: center;
     justify-content: space-between;
-    flex-direction: column;
+    padding-block: var(--spacing-sm);
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
 
     nav {
       display: flex;
       flex-direction: column;
-      align-items: center;
       gap: var(--spacing-xs);
+      align-items: center;
     }
   }
 
   main {
     grid-area: main;
+    min-width: 0;
     padding: var(--spacing-lg);
     overflow-y: auto;
-    min-width: 0;
   }
 </style>

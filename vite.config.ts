@@ -1,37 +1,31 @@
 import { oxfmt } from "@iivanpopov/oxfmt"
+import { oxlint } from "@iivanpopov/oxlint"
+import { rofd } from "@rofd/lint"
 import { defineConfig } from "vite-plus"
+
+const IGNORE_PATTERNS = [
+  "web/generated/**",
+  "desktop/src-tauri/**",
+  "server/**",
+  "master/**",
+  "slave/**",
+  "**/build/**",
+]
 
 export default defineConfig({
   fmt: oxfmt({
     svelte: true,
-    ignorePatterns: [
-      "web/generated/**",
-      "desktop/src-tauri/**",
-      "server/**",
-      "master/**",
-      "slave/**",
-      "**/.svelte-kit/**",
-      "**/build/**",
-    ],
+    ignorePatterns: [...IGNORE_PATTERNS, "**/.svelte-kit/**"],
   }),
-  lint: {
-    plugins: ["oxc", "typescript", "unicorn", "import"],
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    ignorePatterns: [
-      "web/generated/**",
-      "desktop/src-tauri/**",
-      "server/**",
-      "master/**",
-      "slave/**",
-      "**/.svelte-kit/**",
-      "**/build/**",
-      "**/dist/**",
-    ],
-    categories: {
-      correctness: "error",
+  lint: oxlint(
+    {
+      vitePlus: true,
+      svelte: true,
+      ignorePatterns: IGNORE_PATTERNS,
     },
-    rules: {
-      "vite-plus/prefer-vite-plus-imports": "error",
-    },
-  },
+    rofd({
+      files: ["{web,desktop}/src/**/*.{ts,js,svelte}"],
+      sveltekit: true,
+    }),
+  ),
 })

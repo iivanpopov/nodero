@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts">
-  import { mergeProps } from "../internal/mergeProps"
+  import { mergeProps } from "../internal/merge-props"
 
   let { render, children, variant = "ghost", size = "md", ...external }: IconButtonProps = $props()
 
@@ -36,18 +36,18 @@
 <style>
   @layer nds {
     :global(.nds-icon-button) {
-      cursor: pointer;
       display: inline-grid;
-      place-items: center;
       flex-shrink: 0;
-      text-decoration: none;
+      place-items: center;
       width: var(--control-md);
       height: var(--control-md);
       font-size: var(--icon-md);
-      border-radius: var(--rounded-md);
-      border: 1px solid transparent;
-      background: transparent;
       color: var(--foreground);
+      text-decoration: none;
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--rounded-md);
       transition:
         color 0.15s,
         background-color 0.15s,

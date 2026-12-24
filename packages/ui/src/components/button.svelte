@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts">
-  import { mergeProps } from "../internal/mergeProps"
+  import { mergeProps } from "../internal/merge-props"
 
   let { render, children, variant = "outline", size = "md", ...external }: ButtonProps = $props()
 
@@ -36,23 +36,23 @@
 <style>
   @layer nds {
     :global(.nds-button) {
-      cursor: pointer;
       display: flex;
-      justify-content: center;
-      align-items: center;
       gap: var(--spacing-sm);
-      text-decoration: none;
-      white-space: nowrap;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 18rem;
       height: var(--control-md);
       padding-inline: var(--spacing-md);
       font-size: 0.875rem;
       line-height: 1;
-      width: 100%;
-      max-width: 18rem;
-      border-radius: var(--rounded-md);
-      border: 1px solid transparent;
-      background: transparent;
       color: var(--foreground);
+      white-space: nowrap;
+      text-decoration: none;
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--rounded-md);
       transition:
         color 0.15s,
         background-color 0.15s,
@@ -63,9 +63,9 @@
       }
 
       &[data-size="sm"] {
+        gap: var(--spacing-xs);
         height: var(--control-sm);
         padding-inline: var(--spacing-sm);
-        gap: var(--spacing-xs);
         font-size: var(--typography-sm);
 
         & :global([data-icon]) {

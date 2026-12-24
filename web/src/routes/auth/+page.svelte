@@ -3,7 +3,7 @@
 
   import IconGoogle from "~icons/logos/google-icon"
 
-  import { GOOGLE_OAUTH_URL } from "./_constants/index.ts"
+  import { GOOGLE_OAUTH_URL } from "./_/lib/oauth.ts"
 </script>
 
 <div class="root">
@@ -25,8 +25,8 @@
 <style>
   .root {
     display: grid;
-    height: 100%;
     grid-template-columns: 3fr 5fr;
+    height: 100%;
 
     > div,
     img {

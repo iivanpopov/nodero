@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#lib/*": "./src/lib/*",
-    "#lib/utils": "./src/lib/utils/index.ts",
     "#routes/*": "./src/routes/*",
+    "#common/*": "./src/common/*",
+    "#assets/*": "./src/assets/*",
     "#api": "./generated/index.ts"
   },
   "scripts": {
@@ -35,7 +35,7 @@
     "@kubb/plugin-ts": "^6.0.15",
     "@kubb/plugin-valibot": "^0.4.17",
     "@sveltejs/adapter-static": "^4.0.1",
-    "@sveltejs/kit": "^3.2.0",
+    "@sveltejs/kit": "^3.7.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "cf": "^1.1.0",
     "kubb": "^5.42.0",
