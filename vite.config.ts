@@ -15,7 +15,7 @@ const IGNORE_PATTERNS = [
 export default defineConfig({
   fmt: oxfmt({
     svelte: true,
-    ignorePatterns: [...IGNORE_PATTERNS, "**/.svelte-kit/**"],
+    ignorePatterns: [...IGNORE_PATTERNS, "**/.svelte-kit/**", ".agents/**"],
   }),
   lint: oxlint(
     {
@@ -26,6 +26,14 @@ export default defineConfig({
     rofd({
       files: ["{web,desktop}/src/**/*.{ts,js,svelte}"],
       sveltekit: true,
+      overrides: [
+        {
+          files: ["**/*.{ts,js,svelte}"],
+          rules: {
+            "rofd/only-why-comments": "error",
+          },
+        },
+      ],
     }),
   ),
 })

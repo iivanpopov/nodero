@@ -10,7 +10,7 @@ export const load: LayoutLoad = async () => {
   if (!token) redirect(302, "/auth")
 
   const session = await getApiV1AuthMe({ throwOnError: false })
-  if (!session.response.ok || !session.data) {
+  if (session.error !== undefined || !session.data) {
     localStorage.removeItem(LOCALSTORAGE_SESSION_TOKEN)
     redirect(302, "/auth")
   }

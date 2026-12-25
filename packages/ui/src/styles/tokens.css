@@ -1,5 +1,8 @@
 :root {
+  color-scheme: dark;
+
   --brand: #34d59a;
+  --danger: #f26569;
 
   --foreground: #fff;
   --background: #131413;
@@ -15,8 +18,11 @@
   --spacing-xl: 1.5rem;
   --spacing-2xl: 2rem;
 
-  --rounded-md: 3px;
+  --rounded-md: 4px;
+  --rounded-lg: 6px;
   --rounded-full: 999px;
+
+  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.3);
 
   --typography-sm: 0.75rem;
   --typography-md: 1rem;

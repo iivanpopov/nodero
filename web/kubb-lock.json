@@ -1,221 +1,25 @@
 {
   "lockfileVersion": 1,
   "files": {
-    "generated/.kubb/auth.ts": {
-      "source": "5a9f613ef5bbef0606396a92a0b95daf125e7f5330a01d3652c9cb2b5dd8a1c9",
-      "output": "5c6028d46a485a3879bfb45bb16a3b9ff98b2a7f59e3fa1917542562a0425b34"
+    "generated/api/client.ts": {
+      "source": "76c78195ff93dac7b29fd7b488a58005a54c43042ad22e248d440bfc876c6610",
+      "output": "918d76eb7ad426fef3ce08c576b6f1b1a31e55020ff22aa5d27bb363d3155128"
     },
-    "generated/.kubb/client.ts": {
-      "source": "e94d08a6119b0e46f91fdb881e9e09b4eba505475e276bcf5a0f1295567c7511",
-      "output": "cdb8197c5012cf819024758ec4bd5dc119d50531d12acc610dea410af3be20a6"
+    "generated/api/index.ts": {
+      "source": "e07e8ff45f53c576686a654c1833d0c7bcb0fe66e62a96bd2f59776baec454b2",
+      "output": "dba65f83304302b4dd46828d8c040163c507ad66b0c7fdc75445e41e77715d65"
     },
-    "generated/.kubb/config.ts": {
-      "source": "1fcc7fb8603315555a7bfc4ddd4739b451f7d41993c9d358b1aed12e13c88432",
-      "output": "27775347d2d3d411cea77464078bc69196c43670f3982161e5a351d235420f3c"
+    "generated/api/queries.ts": {
+      "source": "0bfe4ae7c72b45a755b202ea5cd1b467631546edfc2826ed19ecd2d2560c618e",
+      "output": "e1e55fb7a8e85d8b5725023b939b905a796e6fdba7a4340eae7cb197f918fbef"
     },
-    "generated/.kubb/core.ts": {
-      "source": "e33c9661cda9c73cde7747fcce78c7181dd248db7211dfb9129b6b0152e99017",
-      "output": "a51983a6a922e41f26fd82e4e341748812fb93a1ad4ee091f21811d1e47fc934"
+    "generated/api/schemas.ts": {
+      "source": "12864081605b59e288e173e5ef45f64475d519995e61782175963e414f30c64a",
+      "output": "1a9ffee6abf8d64cb7eb21ed157eb8b27f2c0d78fb8dd718e8f1f23ab85b159d"
     },
-    "generated/.kubb/mediaTypes.ts": {
-      "source": "ed4fdd9e186fd29aec0cc3593907b3078ee272ab2e2359fa541353df5b200fb8",
-      "output": "9f8a79be36149d25306b1826e4d63a286120cd01738df97c9de6a7126e45be1c"
-    },
-    "generated/.kubb/retry.ts": {
-      "source": "be0328b82225593af47ba7bced5f6689b346cdbd3201187c830df6749fafeee0",
-      "output": "d254e8dd621ac53233cb1c41fa0c1b17cc7276e8756437a4d313cc123ba0f2b4"
-    },
-    "generated/.kubb/serializers.ts": {
-      "source": "cadd8471b1434c93978ae30987f3115be4d78b7d33a031cea9a71305b0baf2dd",
-      "output": "5efa7d998d67f19662c72c12fdeff527231133f0cbebdea8050df3de7f1c245e"
-    },
-    "generated/.kubb/serializers/path.ts": {
-      "source": "a4b22f7235c3d86fe456a1c22b9c1bb498a550ee365c7485e4ee5edb950b0a86",
-      "output": "ce589bf98bc43a94632bea3f2f43e8db650ffcda2e6e2fa33d6a1415d677a020"
-    },
-    "generated/.kubb/serializers/queryStyles.ts": {
-      "source": "bc3dc6a3bfaa0fd76acc5cb6c0c83a58ab21ad4ffd9232829b55732d3d13514b",
-      "output": "f3156aebf53f3f835ea89e88a1f6c4d36e7d97cb7de5b25d144a3958e642f2a5"
-    },
-    "generated/.kubb/standardSchema.ts": {
-      "source": "54dc00c98eff1279aae087236d94e8389737176a3b655d0548ca58f90b20ddda",
-      "output": "ad30140d6ca9f564ef43d83ab2a03b797e3b1b173c403b62bd31a0b180123f95"
-    },
-    "generated/.kubb/types.ts": {
-      "source": "327041caaea90170027f100bd7ab000566175ce3a2dd80592beea507807c500d",
-      "output": "4706b48f38a2472b43f6b43d3b1277f1be063dc831e5c0e25b87a264050042cf"
-    },
-    "generated/clients/deleteApiV1WorkspacesId.ts": {
-      "source": "5d6fe7eab67e715d6d1012888257e4261e2b503f1e08d2f5fc227f953d503c7b",
-      "output": "30c3817d2f50aa247499c9ae6a754e5e62d4d238bd04cc413741d051861bffdf"
-    },
-    "generated/clients/getApiV1AuthGoogle.ts": {
-      "source": "27277721366a814a15eb3b3a9ca903674f221494663f45025c67de02345e8b16",
-      "output": "a4cabb2adf5cefabb43bd33de1451ba95739c23b4ba9939ce9295069a0a133c7"
-    },
-    "generated/clients/getApiV1AuthGoogleCallback.ts": {
-      "source": "0e7c1e99465aef3c0fdfe73c1b3c3b1e4bbf88af1543410d936c7e403aba641f",
-      "output": "b083075efc8c349ee90fe9b2437536fada48b15ae778964fc318539d8719c1df"
-    },
-    "generated/clients/getApiV1AuthMe.ts": {
-      "source": "4916df03b209e12597614b505121c22fc980648b04b9da5007549571c8d83ff9",
-      "output": "f4cf942fb2524ab7473cef31499465dd2916fd434c202b7e99b4ea97351bf5b6"
-    },
-    "generated/clients/getApiV1Workspaces.ts": {
-      "source": "89ecaf28c7fcdff50c63af94d22923ac1200a172b6a1a4a0534f7d7a453db71e",
-      "output": "38e96398e5d04bf75ea8ee72ff59433959e7ecd2be3887393ea860d643d7888c"
-    },
-    "generated/clients/index.ts": {
-      "source": "2ded0d367dc965c229184aba6352a58537715df516f7e85a8b08b40179efe305",
-      "output": "c8da5750cf4b9bef95477912cac062d71ae551da49206afb07e03c660484f644"
-    },
-    "generated/clients/postApiV1Workspaces.ts": {
-      "source": "19460c5fb9b61bb1091e2289f429d36b62da96bd3a17e6253b633bf77bf6c1e7",
-      "output": "7a28b6bb9f081fdf796af8a9921cee559ceadf2b3d155b5cc5a28aa3ca62abb1"
-    },
-    "generated/index.ts": {
-      "source": "451a7e4ab6334563bf687b4ed19c70216a4ab0d6aae0b13c5fa76260a04c096e",
-      "output": "ffa82573640b23a09e25c0ba90ac5bcebc62251f8dc90e6a01d0791d7c90f1e4"
-    },
-    "generated/queries/createDeleteApiV1WorkspacesId.ts": {
-      "source": "d91cb34e81131da5b272a4509b69a1d0e6dcaaf4745f2db3d8246d432d9d47b8",
-      "output": "ab5068131c7594f8c1195390d803f0a3e28f3720ab40994bdb3b485145843fb1"
-    },
-    "generated/queries/createGetApiV1AuthGoogle.ts": {
-      "source": "8c1b327872cb9a544e2c0384d717855ea5014115aa700a71f2634e1f9d4e4d96",
-      "output": "e6ff18676f3a7bddb7dd470ec26504a25f9f954bf2106efacfad38801a386380"
-    },
-    "generated/queries/createGetApiV1AuthGoogleCallback.ts": {
-      "source": "191fa93fd83c298cc07a5f48c1990b192e93cd907d8dbd1a25b6ed4e6c5b272c",
-      "output": "ef5f90fa0a98ca6e4eda208654f1ef53877507c6bd5bc3e2b9fe83ecc0c6ab4c"
-    },
-    "generated/queries/createGetApiV1AuthMe.ts": {
-      "source": "f7429cc6449b0ca13025ac5722dc5ac9415e55cfbda8a4fe351aa5de92d65d6a",
-      "output": "496f98655be07b0f30276ff3698c536b210c806dcf210d17c047e40d11996b93"
-    },
-    "generated/queries/createGetApiV1Workspaces.ts": {
-      "source": "e940e15d8cf77d0a81601ef20c6dea86fdf80d9aa409453317a73ab60886be8a",
-      "output": "d567bf83d578b3c5aafec548aa5517daff1be345b36b5a0b8a244fc63f63911a"
-    },
-    "generated/queries/createPostApiV1Workspaces.ts": {
-      "source": "85579519f03c4769dc3deef3351b897825ff33094bfea50a4566d001060cd857",
-      "output": "9a804bc473c2c179875b5a833c246a6f259fa8ea387140bc61e8f3439c599425"
-    },
-    "generated/queries/index.ts": {
-      "source": "c8022432f5e1e42a13e8c85d53304cb75c6ca69bffaf2da29dfd711a6405084a",
-      "output": "8d5db931c8bb744b0b2b802076db55f75987df2bf8e8bad37fe99736602416e6"
-    },
-    "generated/types/CreateWorkspaceBody.ts": {
-      "source": "43846b6ab2121257077107014afb22123f62a28febdd52b875bf1e677cab1142",
-      "output": "b50a6177c4db23a2e54e264f1527df5f890c64a4dac5626cbfb4878b2fa636f2"
-    },
-    "generated/types/CreateWorkspaceRequestBody.ts": {
-      "source": "dee0fa3123d908dff9443131b31c92f18c7b875ea32787351fe78396c32d99f6",
-      "output": "fb3c55a91c221daa52ef928615bc6190f6086adce0c925462f23b56eac2f1eca"
-    },
-    "generated/types/DeleteApiV1WorkspacesId.ts": {
-      "source": "6f917a3d53e815472bc0b0dfa8f6abf78ac3448001c815782d482878244af703",
-      "output": "4ff9fb205bd4ffe053974e6db36578bf5b6a117b6511ff2499f33871cc161f78"
-    },
-    "generated/types/ErrorDetail.ts": {
-      "source": "e2dc9f4779ac3c8d59937fa13f2fabed40c06c365b49478b704fb9b65567c517",
-      "output": "38d44ffeee690c5bf4c260a2e6fafb4badcccf5e9b58055b5787d37709bff8c6"
-    },
-    "generated/types/ErrorModel.ts": {
-      "source": "7fefb5e6da5657ecde9f2a8d43b7d291e20e885b1dff181ed7c04e900e814f57",
-      "output": "9824013c9e26ea0105dab893556433d5eb137652d15afcd0b39c153f0a51a9e5"
-    },
-    "generated/types/GetApiV1AuthGoogle.ts": {
-      "source": "93e21e9947a74ae9753363957e3a0b2105e6c7085511262164cac1ce62321353",
-      "output": "8876c5492ab8e58c0b93971323ff834df0ac5eafac8bf749dd5f236276d0abe3"
-    },
-    "generated/types/GetApiV1AuthGoogleCallback.ts": {
-      "source": "7780d74ad401f9dbad1b26978fdd436279bdd79ce5659f58be473f64397f0564",
-      "output": "0ab6403037ffb4c2fa5449bfbef38dc84b16b6135c6ca17954440a2d228ec158"
-    },
-    "generated/types/GetApiV1AuthMe.ts": {
-      "source": "f0dbf499df60924f30d0448b3872df13ee94c292da3614a0ae9b8d0640edeb2f",
-      "output": "97880d463deb7131e4bf13236e70c0edf0c51bc5ae94e205ae3c00db87fe722c"
-    },
-    "generated/types/GetApiV1Workspaces.ts": {
-      "source": "c59c6bb485514a86220205e57a79221ec9934b1c746dff13b8a7d884c269d3f1",
-      "output": "8c03b54d2dfd1414540bfb308ce31e77778035b1cd69f0fb27d4f587ba50a71b"
-    },
-    "generated/types/GetCurrentUserBody.ts": {
-      "source": "78fb6fa3b876926ec9a2a08330b5f56b22aff7dc9f713060d24a4afcbe75aba3",
-      "output": "2d56b2dc4e8f00a9993fae4fed05b4c0d14d46b3a4d16ecf028acd68caa5562f"
-    },
-    "generated/types/LoginWithGoogleBody.ts": {
-      "source": "7b8b8f95203ba27215b60fab34d0d38dd721e8cb20a4975fa9c931e7715fca7e",
-      "output": "60d3a0fa61197b9a5197dd53945a009f91945db64be70cb32ccd9fb6b0ef2f57"
-    },
-    "generated/types/PostApiV1Workspaces.ts": {
-      "source": "d2ced94038f37c76d8ae7be7d35145208b402e79ea04fc33236a20f3973523e5",
-      "output": "2ee7900287da3f1fa8bed997a3a8aafbd821b185c8126430ea11816a17664ae5"
-    },
-    "generated/types/WorkspaceDTO.ts": {
-      "source": "6a2a581738f9c0614e2ee30b7ad46c72a03193be5679510a157a4c214738beba",
-      "output": "715031b90b7840808c4585982a6275af56aa17310b044e483711dcee957dd697"
-    },
-    "generated/types/index.ts": {
-      "source": "0640cc70f4c1ebd4dfff81d99c41359c479fb51dca7bbf076498ac980a6154b9",
-      "output": "667e517d886cedfbc3597e553ca89ea709080553b754047a43b7624290a3f519"
-    },
-    "generated/valibot/createWorkspaceBodySchema.ts": {
-      "source": "f69dee75a0f4eda310bdc3f1e4a2f0b50342d9290d12f96794843541b05fd6fe",
-      "output": "bc6bf9974f20818398fbe565c8dc4e24dcf3f13e80ffada44a29fa07ebfeeab2"
-    },
-    "generated/valibot/createWorkspaceRequestBodySchema.ts": {
-      "source": "06bae16d14d42dcbf187ef8e4c39d0324b78c731c725822e61d36570f36d2e4e",
-      "output": "8ff69196e4f1116f8bffcd0cad2f98b78ef3ecb2d20e9f3508fccde9f2cbc86f"
-    },
-    "generated/valibot/deleteApiV1WorkspacesIdSchema.ts": {
-      "source": "061dcac0bda06d3565480c404eb4cd4963fdc0a73fcb025028ac87d3d6edffb3",
-      "output": "2c00ad9cc24e6ae6c653d14ecca131d18da6428a1568e69780512ed9a52cdfaa"
-    },
-    "generated/valibot/errorDetailSchema.ts": {
-      "source": "c5b145a4ebd38813566adac0f13a77342af297406203da39b65f90a3930fd7b5",
-      "output": "718a3211ba927da55f967446815d78a31a78166d7e63db53be71777d9c935ec5"
-    },
-    "generated/valibot/errorModelSchema.ts": {
-      "source": "b0dc656cdeba8461ebfe63423ae0382d16b8b19b53c3edfc4163641b483b4471",
-      "output": "e7ec79f6d778d1dc954b4f84a975ef93af0ab3ac34b09ea1ed24d096c5eb3c02"
-    },
-    "generated/valibot/getApiV1AuthGoogleCallbackSchema.ts": {
-      "source": "94ec08e0d31942b0ec8618f50059795387e66a210a88a36956296d85e24db46d",
-      "output": "b267094896af4af535da36c4ae24c9d7bcbed19732191edc3f18cbaac2630427"
-    },
-    "generated/valibot/getApiV1AuthGoogleSchema.ts": {
-      "source": "fbbc60ffdf26a0c7bba0c20bb092a5a3a4bc6f2604a55b5c59fe51b801085918",
-      "output": "8358a539641596bde1821156e45dff8b77335e46a47b61e26ec107fe93f68429"
-    },
-    "generated/valibot/getApiV1AuthMeSchema.ts": {
-      "source": "db8a2caa20ba5532893da1d2ac439d381aee831d5fb8ae586338f644885f497a",
-      "output": "864eeec3adcc52cb9b878391236be9c35e149d36c027d65f46ba59b54ef0ab3c"
-    },
-    "generated/valibot/getApiV1WorkspacesSchema.ts": {
-      "source": "e38dd399fdd41776c837beea2fb55c92bf8372e4ad170a3134dd4aff0ea669ed",
-      "output": "480135e3c849c7997cb199b8b002de3dc508140dc238ee7be081c16cb3279c10"
-    },
-    "generated/valibot/getCurrentUserBodySchema.ts": {
-      "source": "be906c80a61e762278d23af31594eb036844fabdafb9aa1990fa1608d6db27e3",
-      "output": "bffc7bb244ba2be205d7c3f26c477049ffa86fb6959bb236f59ad0ef38b26003"
-    },
-    "generated/valibot/index.ts": {
-      "source": "70849a79fa0e4159aea7668f3252a446c194cb063b6ca2bdf28a8bf0ab74104c",
-      "output": "dbeec5db399312a31ce35d1fcd755277a14193bf7f2896de28d8574d96864ad7"
-    },
-    "generated/valibot/loginWithGoogleBodySchema.ts": {
-      "source": "c855a3c5b39ab3f8e55026f679e183aad536ba4b58568866ac2b82832a6e1fb9",
-      "output": "397aac48b17eabc0933629c0383dd014675d3ceb885be63f4e7869428c236b4f"
-    },
-    "generated/valibot/postApiV1WorkspacesSchema.ts": {
-      "source": "46c1a25afa2180fbeee514382546b3c726819c5b620319bed6a7f1ec55d3a000",
-      "output": "d63d43f646f63e470f45a35a915f19a12f20a7ae4b298ce62f3d416943d61f5e"
-    },
-    "generated/valibot/workspaceDTOSchema.ts": {
-      "source": "21783c72c2480aaebc6f74ecc1b1f31930ef7ee662cd95ef01b2c673cf8b7654",
-      "output": "06091939b78682e1835b0047ddb02b825b3d06594895fd9375373fc847356e2e"
+    "generated/api/types.ts": {
+      "source": "6385384beec4530a1d876fdad059de6e1d6f1e446c3f019691b842b83b5a09fd",
+      "output": "01b12dcdc64cc2dbb6c8d4d6cecc1a07971763ce45f9aee09fe5dc14c34e9deb"
     }
   }
 }

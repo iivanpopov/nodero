@@ -6,9 +6,17 @@
   import { GOOGLE_OAUTH_URL } from "./_/lib/oauth.ts"
 </script>
 
-<div class="root">
+<svelte:head>
+  <title>Sign in | Nodero</title>
+</svelte:head>
+
+<main class="root">
   <div>
-    <Typography variant="title">Welcome back</Typography>
+    <Typography variant="title">
+      {#snippet render(props)}
+        <h1 {...props}>Welcome back</h1>
+      {/snippet}
+    </Typography>
     <Typography muted variant="body">Sign in to your account</Typography>
     <Button size="lg">
       {#snippet render(props)}
@@ -19,14 +27,14 @@
       {/snippet}
     </Button>
   </div>
-  <img src="/favicon.svg" alt="Nodero logo" height="500" />
-</div>
+  <img src="/favicon.svg" alt="Nodero logo" width="517" height="500" />
+</main>
 
 <style>
   .root {
     display: grid;
     grid-template-columns: 3fr 5fr;
-    height: 100%;
+    min-height: 100dvh;
 
     > div,
     img {

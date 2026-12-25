@@ -1,0 +1,56 @@
+<script lang="ts">
+  import type { HTMLButtonAttributes } from "svelte/elements"
+
+  import type { MenuTriggerProps } from "./types"
+  import { mergeProps } from "../../internal/merge-props"
+  import { Trigger as PopoverTrigger } from "../popover"
+  import { getPopoverContext } from "../popover/context"
+
+  let { render, children, ...external }: MenuTriggerProps = $props()
+
+  const ctx = getPopoverContext()
+
+  const handlePointerDown = () => {
+    ctx.openByKeyboard = false
+  }
+
+  const handleKeyDown = (event: KeyboardEvent & { currentTarget: HTMLButtonElement }) => {
+    if (event.key === "Enter" || event.key === " ") {
+      ctx.openByKeyboard = true
+      return
+    }
+
+    if (event.key !== "ArrowDown") return
+
+    event.preventDefault()
+    if (ctx.isOpen) {
+      const popup = document.querySelector(`#${CSS.escape(ctx.id)}`)
+      const first = popup?.querySelector<HTMLElement>(
+        '[role="menuitem"]:not(:disabled):not([aria-disabled="true"])',
+      )
+      first?.focus()
+      return
+    }
+
+    ctx.openByKeyboard = true
+    event.currentTarget.click()
+  }
+
+  const internal: HTMLButtonAttributes = $derived({
+    id: ctx.triggerId,
+    "aria-haspopup": "menu",
+    "aria-expanded": ctx.isOpen ? "true" : "false",
+    onpointerdown: handlePointerDown,
+    onkeydown: handleKeyDown,
+  })
+
+  let merged = $derived(mergeProps(internal, external))
+</script>
+
+{#if render}
+  <PopoverTrigger {render} {...merged} />
+{:else}
+  <PopoverTrigger {...merged}>
+    {@render children?.()}
+  </PopoverTrigger>
+{/if}

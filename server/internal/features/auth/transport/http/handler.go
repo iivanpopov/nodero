@@ -50,4 +50,17 @@ func (h *AuthHTTPHandler) Register(api huma.API, authMiddleware *middleware.Auth
 		Description:   "Exchanges the Google OAuth authorization code for a session token.",
 		DefaultStatus: http.StatusOK,
 	}, h.LoginWithGoogle)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPost,
+		Tags:          []string{"Auth"},
+		Path:          "/auth/logout",
+		Summary:       "Log out",
+		Description:   "Revokes the current session token.",
+		DefaultStatus: http.StatusNoContent,
+		Security: []map[string][]string{
+			{middleware.BearerAuthScheme: {}},
+		},
+		Middlewares: huma.Middlewares{authMiddleware.Handle},
+	}, h.Logout)
 }

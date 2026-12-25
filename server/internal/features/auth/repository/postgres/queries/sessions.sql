@@ -17,6 +17,10 @@ SELECT id, user_id, expires_at, last_used_at, created_at
 FROM sessions
 WHERE token_hash = $1 AND expires_at > NOW();
 
+-- name: DeleteSessionByID :exec
+DELETE FROM sessions
+WHERE id = $1;
+
 -- name: DeleteExpiredSessions :exec
 DELETE FROM sessions
 WHERE expires_at <= NOW();

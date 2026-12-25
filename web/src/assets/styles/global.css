@@ -1,7 +1,8 @@
 @import "./fonts.css";
 
 body {
-  height: 100dvh;
+  min-height: 100dvh;
+  line-height: 1.5;
   color: var(--foreground);
   background: var(--background);
   font-family: "Inter", sans-serif;
@@ -19,4 +20,18 @@ body {
     "cv13" 1,
     "ss01" 1,
     "tnum" 1;
+}
+
+:root[data-motion="reduced"] {
+  &,
+  & *,
+  & *::before,
+  & *::after,
+  & *::backdrop {
+    scroll-behavior: auto !important;
+    transition-delay: 0s !important;
+    transition-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+  }
 }

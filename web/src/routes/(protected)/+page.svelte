@@ -1,4 +1,6 @@
 <script lang="ts">
 </script>
 
-<div>Home</div>
+<svelte:head>
+  <title>Home | Nodero</title>
+</svelte:head>

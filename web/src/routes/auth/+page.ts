@@ -10,7 +10,7 @@ export const load: PageLoad = async () => {
   if (!token) return
 
   const session = await getApiV1AuthMe({ throwOnError: false })
-  if (session.response.ok && session.data) redirect(302, "/")
+  if (session.error === undefined && session.data) redirect(302, "/")
 
   localStorage.removeItem(LOCALSTORAGE_SESSION_TOKEN)
 }

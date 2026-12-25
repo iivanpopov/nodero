@@ -108,3 +108,19 @@ func (q *Queries) GetWorkspacesByUserID(ctx context.Context, userID int64) ([]Wo
 	}
 	return items, nil
 }
+
+const updateWorkspace = `-- name: UpdateWorkspace :exec
+UPDATE workspaces
+SET name = $1
+WHERE id = $2
+`
+
+type UpdateWorkspaceParams struct {
+	Name string `json:"name"`
+	ID   int64  `json:"id"`
+}
+
+func (q *Queries) UpdateWorkspace(ctx context.Context, arg UpdateWorkspaceParams) error {
+	_, err := q.db.Exec(ctx, updateWorkspace, arg.Name, arg.ID)
+	return err
+}

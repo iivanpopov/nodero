@@ -20,6 +20,7 @@ type AuthRepository interface {
 	GetSessionByTokenHash(ctx context.Context, tokenHash []byte) (*domain.Session, error)
 	UpdateSession(ctx context.Context, sessionID int64, expiresAt time.Time) error
 	UpdateSessionLastUsedAt(ctx context.Context, sessionID int64) error
+	DeleteSessionByID(ctx context.Context, sessionID int64) error
 }
 
 type UsersService interface {
