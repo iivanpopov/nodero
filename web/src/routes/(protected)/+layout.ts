@@ -2,20 +2,19 @@ import { resolve } from "$app/paths"
 import { getApiErrorStatus } from "@iivanpopov/kubb/client"
 import { error, redirect } from "@sveltejs/kit"
 
-import { getApiV1Workspaces } from "#api"
+import { getApiV1WorkspacesQueryOptions } from "#api"
 import { formatApiError } from "#common/lib/api-error.ts"
+import { queryClient } from "#common/lib/query-client.ts"
 import { toResult } from "#common/lib/result.ts"
-import { WORKSPACES_DEPENDENCY } from "#routes/(protected)/_/constants/workspaces.ts"
 import { loadSession } from "#routes/_/lib/session.ts"
 
 import type { LayoutLoad } from "./$types"
 
-export const load: LayoutLoad = async ({ depends }) => {
-  depends(WORKSPACES_DEPENDENCY)
+export const load: LayoutLoad = async () => {
   const user = await loadSession()
   if (!user) redirect(302, resolve("/auth"))
 
-  const result = await toResult(getApiV1Workspaces())
+  const result = await toResult(queryClient.query(getApiV1WorkspacesQueryOptions()))
   if (!result.ok) {
     error(
       getApiErrorStatus(result.error) ?? 500,
@@ -23,5 +22,5 @@ export const load: LayoutLoad = async ({ depends }) => {
     )
   }
 
-  return { user, workspaces: result.data ?? [] }
+  return { user }
 }

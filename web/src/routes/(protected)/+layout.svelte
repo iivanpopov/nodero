@@ -3,8 +3,11 @@
   import { resolve } from "$app/paths"
   import { page } from "$app/state"
   import { Drawer, IconButton } from "@nodero/ui"
+  import { createQuery } from "@tanstack/svelte-query"
 
   import IconMenu from "~icons/hugeicons/menu-01"
+
+  import { getApiV1WorkspacesQueryOptions } from "#api"
 
   import type { LayoutProps } from "./$types"
   import CreateWorkspaceDialog from "./_/components/create-workspace-dialog.svelte"
@@ -19,9 +22,11 @@
 
   let createDialog = $state<ReturnType<typeof CreateWorkspaceDialog>>()
 
+  const workspacesQuery = createQuery(() => getApiV1WorkspacesQueryOptions())
+  let workspaces = $derived(workspacesQuery.data ?? [])
   let activeWorkspace = $derived(
-    data.workspaces.find((workspace) => String(workspace.id) === page.params.workspaceId) ??
-      data.workspaces[0],
+    workspaces.find((workspace) => String(workspace.id) === page.params.workspaceId) ??
+      workspaces[0],
   )
   let activeWorkspaceId = $derived(activeWorkspace ? String(activeWorkspace.id) : undefined)
   let activeWorkspaceHref = $derived(
@@ -34,7 +39,7 @@
 
   setWorkspaceContext({
     get workspaces() {
-      return data.workspaces
+      return workspaces
     },
     get activeWorkspace() {
       return activeWorkspace

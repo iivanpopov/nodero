@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { goto, invalidate } from "$app/navigation"
+  import { goto } from "$app/navigation"
   import { resolve } from "$app/paths"
   import { Typography } from "@nodero/ui"
 
-  import { WORKSPACES_DEPENDENCY } from "#routes/(protected)/_/constants/workspaces.ts"
+  import { getApiV1WorkspacesQueryKey } from "#api"
+  import { queryClient } from "#common/lib/query-client.ts"
   import { getWorkspaceContext } from "#routes/(protected)/_/lib/workspace-context.svelte.ts"
 
   import type { PageProps } from "./$types"
@@ -14,17 +15,20 @@
 
   const workspaceCtx = getWorkspaceContext()
 
-  let activeWorkspace = $derived(data.activeWorkspace)
+  let activeWorkspace = $derived(workspaceCtx.activeWorkspace ?? data.activeWorkspace)
 
-  const handleDeleted = () => {
+  const handleRenamed = () =>
+    queryClient.invalidateQueries({ queryKey: getApiV1WorkspacesQueryKey() })
+
+  const handleDeleted = async () => {
     const fallback = workspaceCtx.workspaces.find(
       (workspace) => workspace.id !== activeWorkspace.id,
     )
-    return goto(
+    await queryClient.invalidateQueries({ queryKey: getApiV1WorkspacesQueryKey() })
+    await goto(
       fallback
         ? resolve("/(protected)/[workspaceId]", { workspaceId: String(fallback.id) })
         : resolve("/(protected)"),
-      { invalidate: [WORKSPACES_DEPENDENCY] },
     )
   }
 </script>
@@ -41,10 +45,7 @@
       {/snippet}
     </Typography>
 
-    <RenameWorkspaceForm
-      workspace={activeWorkspace}
-      onRenamed={() => invalidate(WORKSPACES_DEPENDENCY)}
-    />
+    <RenameWorkspaceForm workspace={activeWorkspace} onRenamed={handleRenamed} />
 
     <div class="item">
       <div class="heading">

@@ -6,12 +6,13 @@ import IconHome from "~icons/hugeicons/home-09"
 import IconLaptop from "~icons/hugeicons/laptop"
 import IconSettings from "~icons/hugeicons/settings-01"
 
-import { WORKSPACES_DEPENDENCY } from "../constants/workspaces.ts"
+import { getApiV1WorkspacesQueryKey } from "#api"
+import { queryClient } from "#common/lib/query-client.ts"
 
-export const openCreatedWorkspace = (workspaceId: string) =>
-  goto(resolve("/(protected)/[workspaceId]", { workspaceId }), {
-    invalidate: [WORKSPACES_DEPENDENCY],
-  })
+export const openCreatedWorkspace = async (workspaceId: string) => {
+  await queryClient.invalidateQueries({ queryKey: getApiV1WorkspacesQueryKey() })
+  await goto(resolve("/(protected)/[workspaceId]", { workspaceId }))
+}
 
 export const getWorkspaceNavItems = (workspaceId?: string) => {
   if (!workspaceId) {
