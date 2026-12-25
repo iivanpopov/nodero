@@ -3,7 +3,7 @@
 * Do not edit manually.
 */
 
-import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdResponses, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackResponses, GetApiV1AuthGoogleOptions, GetApiV1AuthGoogleResponses, GetApiV1AuthMeOptions, GetApiV1AuthMeResponses, GetApiV1WorkspacesOptions, GetApiV1WorkspacesResponses, PostApiV1AuthLogoutOptions, PostApiV1AuthLogoutResponses, PostApiV1WorkspacesOptions, PostApiV1WorkspacesResponses } from './types'
+import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdResponses, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackResponses, GetApiV1AuthGoogleOptions, GetApiV1AuthGoogleResponses, GetApiV1AuthMeOptions, GetApiV1AuthMeResponses, GetApiV1WorkspacesOptions, GetApiV1WorkspacesResponses, PatchApiV1WorkspacesIdOptions, PatchApiV1WorkspacesIdResponses, PostApiV1AuthLogoutOptions, PostApiV1AuthLogoutResponses, PostApiV1WorkspacesOptions, PostApiV1WorkspacesResponses } from './types'
 import type { Options, UnwrappedResult } from '@iivanpopov/kubb/client'
 import { client, unwrapResult, resolveThrowOnError } from '@iivanpopov/kubb/client'
 
@@ -79,4 +79,14 @@ export function deleteApiV1WorkspacesId<ThrowOnError extends boolean = true>(opt
   const { client: apiClient = client, ...config } = options
 
   return unwrapResult(apiClient<DeleteApiV1WorkspacesIdResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/workspaces/{id}', security: [{ type: 'http', scheme: 'bearer' }], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `PATCH /api/v1/workspaces/{id}`
+ * @summary Update workspace
+ */
+export function patchApiV1WorkspacesId<ThrowOnError extends boolean = true>(options: Options<PatchApiV1WorkspacesIdOptions, ThrowOnError>): Promise<UnwrappedResult<PatchApiV1WorkspacesIdResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<PatchApiV1WorkspacesIdResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/workspaces/{id}', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

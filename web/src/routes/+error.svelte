@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths"
   import { page } from "$app/state"
   import { Typography } from "@nodero/ui"
 </script>
@@ -7,7 +8,7 @@
   <title>{page.status} | Nodero</title>
 </svelte:head>
 
-<main>
+<main class="root">
   <div>
     {#if page.status === 404}
       <Typography variant="title">
@@ -24,7 +25,7 @@
 </main>
 
 <style>
-  main {
+  .root {
     display: grid;
     place-items: center;
     min-height: 100dvh;

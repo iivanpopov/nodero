@@ -15,12 +15,14 @@
     "deploy": "vp build && cf deploy ./build",
     "deploy:dev": "vp build && cf deploy ./build --mode dev",
     "preview": "vp preview",
-    "test": "vp test run --passWithNoTests",
+    "test": "vp test run --passWithNoTests && pnpm test:e2e",
+    "test:e2e": "playwright test",
     "prepare": "svelte-kit sync || echo ''",
     "generate": "kubb generate",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
+    "@iivanpopov/arcana": "^0.1.2",
     "@iivanpopov/kubb": "^0.2.0",
     "@nodero/ui": "workspace:*",
     "@tanstack/svelte-query": "^6.4.7",
@@ -29,10 +31,12 @@
   "devDependencies": {
     "@iconify-json/hugeicons": "^1.2.36",
     "@iconify-json/logos": "^1.2.21",
+    "@playwright/test": "1.65.0",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.7.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "cf": "^1.1.0",
+    "es-toolkit": "^1.54.0",
     "kubb": "^5.42.0",
     "svelte": "catalog:",
     "svelte-check": "^4.7.8",

@@ -3,6 +3,11 @@ extends:
 
 pre-commit:
   jobs:
+    - name: stylelint
+      glob: "{web,desktop}/src/**/*.{css,svelte}"
+      run: ./node_modules/.bin/stylelint --allow-empty-input --fix {staged_files}
+      stage_fixed: true
+
     - name: go
       group:
         piped: true

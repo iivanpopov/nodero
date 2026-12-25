@@ -13,8 +13,6 @@
     id: ctx.id,
     class: "nds-dialog-popup",
     closedby: ctx.closedby,
-    "aria-labelledby": ctx.hasTitle ? ctx.titleId : undefined,
-    "aria-describedby": ctx.hasDescription ? ctx.descriptionId : undefined,
   })
 
   let merged = $derived(mergeProps(internal, external))
@@ -46,7 +44,7 @@
       box-shadow: var(--shadow-overlay);
       opacity: 0;
       transition-timing-function: ease-out;
-      transition-duration: 0.15s;
+      transition-duration: var(--transition-fast);
       transition-property: opacity, translate, scale, overlay, display;
       transition-behavior: allow-discrete;
 
@@ -82,18 +80,18 @@
       &::backdrop {
         overflow: hidden;
         overscroll-behavior: contain;
-        background-color: rgb(0 0 0 / 0);
+        background-color: transparent;
         transition-timing-function: ease-out;
-        transition-duration: 0.15s;
+        transition-duration: var(--transition-fast);
         transition-property: background-color, overlay, display;
         transition-behavior: allow-discrete;
       }
 
       &:modal::backdrop {
-        background-color: rgb(0 0 0 / 0.5);
+        background-color: var(--backdrop);
 
         @starting-style {
-          background-color: rgb(0 0 0 / 0);
+          background-color: transparent;
         }
       }
     }

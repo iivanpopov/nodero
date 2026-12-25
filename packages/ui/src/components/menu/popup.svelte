@@ -41,17 +41,11 @@
     event.currentTarget.hidePopover()
   }
 
-  const labelledBy = $derived.by(() => {
-    if (external["aria-label"]) return
-    if (ctx.hasTitle) return ctx.titleId
-    return ctx.triggerId
-  })
-
   const internal: HTMLAttributes<HTMLDivElement> = $derived({
     role: "menu",
     tabindex: -1,
     class: "nds-menu-popup",
-    "aria-labelledby": labelledBy,
+    "aria-labelledby": external["aria-label"] ? undefined : ctx.triggerId,
     ontoggle: handleToggle,
     onkeydown: handleKeyDown,
     onclick: handleClick,
@@ -71,7 +65,7 @@
 <style>
   @layer nds {
     :global(.nds-popover-popup.nds-menu-popup) {
-      gap: 2px;
+      gap: var(--spacing-xs);
       min-width: 12rem;
       padding: var(--spacing-xs);
 

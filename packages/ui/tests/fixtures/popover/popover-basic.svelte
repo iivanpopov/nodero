@@ -11,6 +11,9 @@
   }
 
   let { mode, action, side, align, sideOffset, triggerStyle }: Props = $props()
+
+  const titleId = $props.id()
+  const descriptionId = `${titleId}-description`
 </script>
 
 <div style="display: grid; place-items: center; min-height: 100dvh; padding: 24px;">
@@ -19,9 +22,16 @@
       Open popover
     </Popover.Trigger>
 
-    <Popover.Popup {side} {align} {sideOffset} data-testid="popup">
-      <Popover.Title data-testid="title">Popover title</Popover.Title>
-      <Popover.Description data-testid="description">
+    <Popover.Popup
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      {side}
+      {align}
+      {sideOffset}
+      data-testid="popup"
+    >
+      <Popover.Title id={titleId} data-testid="title">Popover title</Popover.Title>
+      <Popover.Description id={descriptionId} data-testid="description">
         Popover content with enough width to test alignment cleanly.
       </Popover.Description>
       <Popover.Close data-testid="close">Close popover</Popover.Close>

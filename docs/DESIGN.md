@@ -16,7 +16,7 @@ Rules for UI design and frontend components across `packages/ui` and `web`.
   - `--rounded-lg: 6px` for overlays (`Popover.Popup`, `Menu.Popup`, `Dialog.Popup`).
   - `--rounded-full: 999px` for pills and switches.
 - Keep `outline` buttons transparent at rest and on hover; only highlight the border to `--border-highlight`.
-- Keep destructive actions neutral at rest; highlight with `--danger` on hover and focus.
+- Keep destructive actions (`Button` and `Menu.Item` with `variant="danger"`) in `--danger` color by default, with a `--danger` border and subtle tint on hover and focus.
 - Use `color-mix(in oklab, ...)` rather than `in oklch` when mixing neutral colors to avoid Chromium powerless-hue tinting.
 - Keep `--danger` and text tokens at WCAG AA contrast (`>= 4.5:1`) against `--surface` and `--background`.
 

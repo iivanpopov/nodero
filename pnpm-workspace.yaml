@@ -26,3 +26,4 @@ minimumReleaseAgeExclude:
   - "@kubb/plugin-ts@6.0.15"
   - "@kubb/plugin-valibot@0.4.17"
   - "@rofd/lint@0.4.0"
+  - "@iivanpopov/arcana@0.1.2"

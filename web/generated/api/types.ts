@@ -133,6 +133,41 @@ export type LoginWithGoogleBody = {
   token: string;
 }
 
+export type UpdateWorkspaceBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/UpdateWorkspaceBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  /**
+   * Format: `int64`
+   */
+  id: bigint;
+  name: string;
+}
+
+export type UpdateWorkspaceRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/UpdateWorkspaceRequestBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   * @example My Team
+   */
+  name: string;
+}
+
 export type WorkspaceDTO = {
   /**
    * Format: `date-time`
@@ -311,3 +346,36 @@ export type DeleteApiV1WorkspacesIdResponses = {
  * @description Union of all possible responses
  */
 export type DeleteApiV1WorkspacesIdResponse = DeleteApiV1WorkspacesIdStatus204
+
+export type PatchApiV1WorkspacesIdPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: bigint;
+}
+
+export type PatchApiV1WorkspacesIdStatus200 = UpdateWorkspaceBody
+
+export type PatchApiV1WorkspacesIdStatusDefault = ErrorModel
+
+export type PatchApiV1WorkspacesIdBody = Omit<NonNullable<UpdateWorkspaceRequestBody>, '$schema'>
+
+export type PatchApiV1WorkspacesIdOptions = {
+  body: PatchApiV1WorkspacesIdBody;
+  path: PatchApiV1WorkspacesIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PatchApiV1WorkspacesIdResponses = {
+  '200': PatchApiV1WorkspacesIdStatus200;
+  default: PatchApiV1WorkspacesIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PatchApiV1WorkspacesIdResponse = PatchApiV1WorkspacesIdStatus200

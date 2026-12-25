@@ -3,5 +3,5 @@
   "compilerOptions": {
     "strict": true
   },
-  "include": ["src", "vite.config.ts", "cloudflare.config.ts"]
+  "include": ["src", "test", "playwright.config.ts", "vite.config.ts", "cloudflare.config.ts"]
 }

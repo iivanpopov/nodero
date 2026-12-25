@@ -3,23 +3,22 @@ export interface ListNavigationOptions {
   loop?: boolean
 }
 
-export const moveListFocus = (
+export const getNextListIndex = (
   event: KeyboardEvent,
-  items: readonly HTMLElement[],
+  currentIndex: number,
+  length: number,
   { orientation = "vertical", loop = true }: ListNavigationOptions = {},
-): boolean => {
-  if (items.length === 0) return false
+): number | undefined => {
+  if (length === 0) return
 
   if (event.key === "Home") {
     event.preventDefault()
-    items[0]?.focus()
-    return true
+    return 0
   }
 
   if (event.key === "End") {
     event.preventDefault()
-    items.at(-1)?.focus()
-    return true
+    return length - 1
   }
 
   let forwardKey = "ArrowDown"
@@ -33,21 +32,30 @@ export const moveListFocus = (
   let delta = 0
   if (event.key === forwardKey) delta = 1
   else if (event.key === backwardKey) delta = -1
-  else return false
+  else return
 
   event.preventDefault()
 
+  if (currentIndex === -1) {
+    return delta === 1 ? 0 : length - 1
+  }
+
+  if (loop) {
+    return (currentIndex + delta + length) % length
+  }
+
+  return Math.min(Math.max(currentIndex + delta, 0), length - 1)
+}
+
+export const moveListFocus = (
+  event: KeyboardEvent,
+  items: readonly HTMLElement[],
+  options: ListNavigationOptions = {},
+): boolean => {
   const active = document.activeElement
   const currentIndex = active instanceof HTMLElement ? items.indexOf(active) : -1
-
-  let nextIndex: number
-  if (currentIndex === -1) {
-    nextIndex = delta === 1 ? 0 : items.length - 1
-  } else if (loop) {
-    nextIndex = (currentIndex + delta + items.length) % items.length
-  } else {
-    nextIndex = Math.min(Math.max(currentIndex + delta, 0), items.length - 1)
-  }
+  const nextIndex = getNextListIndex(event, currentIndex, items.length, options)
+  if (nextIndex === undefined) return false
 
   items[nextIndex]?.focus()
   return true

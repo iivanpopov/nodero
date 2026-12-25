@@ -2,6 +2,7 @@
   import type { HTMLButtonAttributes } from "svelte/elements"
 
   import type { MenuItemProps } from "./types"
+  import { isActivationKey, isAriaDisabled } from "../../internal/aria"
   import { mergeProps } from "../../internal/merge-props"
 
   let {
@@ -13,12 +14,10 @@
     ...external
   }: MenuItemProps = $props()
 
-  let isAriaDisabled = $derived(
-    external["aria-disabled"] === true || external["aria-disabled"] === "true",
-  )
+  let ariaDisabled = $derived(isAriaDisabled(external["aria-disabled"]))
 
   const handleClick: NonNullable<MenuItemProps["onclick"]> = (event) => {
-    if (isAriaDisabled) {
+    if (ariaDisabled) {
       event.preventDefault()
       return
     }
@@ -26,7 +25,7 @@
   }
 
   const handleKeyDown: NonNullable<MenuItemProps["onkeydown"]> = (event) => {
-    if (isAriaDisabled && (event.key === "Enter" || event.key === " ")) {
+    if (ariaDisabled && isActivationKey(event.key)) {
       event.preventDefault()
       return
     }
@@ -74,9 +73,9 @@
       border: 1px solid transparent;
       border-radius: var(--rounded-md);
       transition:
-        color 0.15s,
-        background-color 0.15s,
-        border-color 0.15s;
+        color var(--transition-fast),
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
 
       & :global([data-icon]) {
         font-size: var(--icon-sm);
@@ -85,11 +84,11 @@
       &:hover:not(:disabled, [aria-disabled="true"]),
       &:focus-visible {
         color: var(--foreground);
-        background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+        background-color: var(--hover-item);
       }
 
       &:active:not(:disabled, [aria-disabled="true"]) {
-        background-color: color-mix(in oklab, var(--foreground) 14%, transparent);
+        background-color: var(--active-item);
       }
 
       &:focus-visible {
@@ -104,14 +103,16 @@
       }
 
       &[data-variant="danger"] {
+        color: var(--danger);
+
         &:hover:not(:disabled, [aria-disabled="true"]),
         &:focus-visible {
           color: var(--danger);
-          background-color: color-mix(in oklab, var(--danger) 12%, transparent);
+          background-color: var(--danger-hover);
         }
 
         &:active:not(:disabled, [aria-disabled="true"]) {
-          background-color: color-mix(in oklab, var(--danger) 18%, transparent);
+          background-color: var(--danger-active);
         }
       }
     }

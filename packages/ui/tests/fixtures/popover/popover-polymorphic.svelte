@@ -1,5 +1,7 @@
 <script lang="ts">
   import { Button, Popover } from "../../../src/index"
+
+  const titleId = $props.id()
 </script>
 
 <Popover.Root>
@@ -9,8 +11,8 @@
     {/snippet}
   </Popover.Trigger>
 
-  <Popover.Popup data-testid="popup">
-    <Popover.Title data-testid="title">Popover title</Popover.Title>
+  <Popover.Popup aria-labelledby={titleId} data-testid="popup">
+    <Popover.Title id={titleId} data-testid="title">Popover title</Popover.Title>
     <Popover.Close class="custom-close" data-testid="close">
       {#snippet render(props)}
         <Button {...props} variant="ghost">Close popover</Button>

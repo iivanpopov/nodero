@@ -109,18 +109,26 @@ func (q *Queries) GetWorkspacesByUserID(ctx context.Context, userID int64) ([]Wo
 	return items, nil
 }
 
-const updateWorkspace = `-- name: UpdateWorkspace :exec
-UPDATE workspaces
+const updateWorkspace = `-- name: UpdateWorkspace :one
+UPDATE workspaces w
 SET name = $1
-WHERE id = $2
+FROM workspace_members m
+WHERE w.id = m.workspace_id
+  AND w.id = $2
+  AND m.user_id = $3
+  AND m.role = 'owner'
+RETURNING w.id, w.name, w.created_at
 `
 
 type UpdateWorkspaceParams struct {
-	Name string `json:"name"`
-	ID   int64  `json:"id"`
+	Name   string `json:"name"`
+	ID     int64  `json:"id"`
+	UserID int64  `json:"user_id"`
 }
 
-func (q *Queries) UpdateWorkspace(ctx context.Context, arg UpdateWorkspaceParams) error {
-	_, err := q.db.Exec(ctx, updateWorkspace, arg.Name, arg.ID)
-	return err
+func (q *Queries) UpdateWorkspace(ctx context.Context, arg UpdateWorkspaceParams) (Workspace, error) {
+	row := q.db.QueryRow(ctx, updateWorkspace, arg.Name, arg.ID, arg.UserID)
+	var i Workspace
+	err := row.Scan(&i.ID, &i.Name, &i.CreatedAt)
+	return i, err
 }

@@ -2,6 +2,7 @@
   import type { HTMLButtonAttributes } from "svelte/elements"
 
   import type { MenuTriggerProps } from "./types"
+  import { isActivationKey } from "../../internal/aria"
   import { mergeProps } from "../../internal/merge-props"
   import { Trigger as PopoverTrigger } from "../popover"
   import { getPopoverContext } from "../popover/context"
@@ -15,7 +16,7 @@
   }
 
   const handleKeyDown = (event: KeyboardEvent & { currentTarget: HTMLButtonElement }) => {
-    if (event.key === "Enter" || event.key === " ") {
+    if (isActivationKey(event.key)) {
       ctx.openByKeyboard = true
       return
     }

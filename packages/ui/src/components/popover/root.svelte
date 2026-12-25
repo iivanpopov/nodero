@@ -6,8 +6,6 @@
 
   let { id, mode = "auto", children }: PopoverRootProps = $props()
 
-  let hasTitle = $state(false)
-  let hasDescription = $state(false)
   let isOpen = $state(false)
   let openByKeyboard = false
 
@@ -18,26 +16,8 @@
     get triggerId() {
       return `${id ?? generatedId}-trigger`
     },
-    get titleId() {
-      return `${id ?? generatedId}-title`
-    },
-    get descriptionId() {
-      return `${id ?? generatedId}-description`
-    },
     get mode() {
       return mode
-    },
-    get hasTitle() {
-      return hasTitle
-    },
-    set hasTitle(value: boolean) {
-      hasTitle = value
-    },
-    get hasDescription() {
-      return hasDescription
-    },
-    set hasDescription(value: boolean) {
-      hasDescription = value
     },
     get isOpen() {
       return isOpen

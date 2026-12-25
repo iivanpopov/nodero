@@ -2,13 +2,7 @@
 
 body {
   min-height: 100dvh;
-  line-height: 1.5;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: "Inter", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  font-family: Inter, sans-serif;
   font-optical-sizing: auto;
   font-feature-settings:
     "calt" 1,
@@ -20,6 +14,12 @@ body {
     "cv13" 1,
     "ss01" 1,
     "tnum" 1;
+  line-height: 1.5;
+  color: var(--foreground);
+  background: var(--background);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 :root[data-motion="reduced"] {
@@ -31,7 +31,7 @@ body {
     scroll-behavior: auto !important;
     transition-delay: 0s !important;
     transition-duration: 0s !important;
-    animation-delay: 0s !important;
     animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

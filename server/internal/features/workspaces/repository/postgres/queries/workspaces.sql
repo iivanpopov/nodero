@@ -27,7 +27,12 @@ WHERE w.id = m.workspace_id
   AND m.user_id = $2
   AND m.role = 'owner';
 
--- name: UpdateWorkspace :exec
-UPDATE workspaces
+-- name: UpdateWorkspace :one
+UPDATE workspaces w
 SET name = $1
-WHERE id = $2;
+FROM workspace_members m
+WHERE w.id = m.workspace_id
+  AND w.id = $2
+  AND m.user_id = $3
+  AND m.role = 'owner'
+RETURNING w.id, w.name, w.created_at;

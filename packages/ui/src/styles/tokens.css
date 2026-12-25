@@ -10,6 +10,15 @@
   --surface: #1e1f1e;
   --border-highlight: #8a8c8b;
   --muted-foreground: #bcbdbc;
+  --backdrop: rgb(0 0 0 / 0.5);
+
+  --hover-subtle: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --hover-item: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --active-item: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --danger-border: color-mix(in oklab, var(--danger) 40%, transparent);
+  --danger-hover: color-mix(in oklab, var(--danger) 12%, transparent);
+  --danger-active: color-mix(in oklab, var(--danger) 18%, transparent);
+  --focus-ring: color-mix(in oklab, var(--border-highlight) 35%, transparent);
 
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -24,6 +33,8 @@
 
   --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.3);
 
+  --transition-fast: 0.15s;
+
   --typography-sm: 0.75rem;
   --typography-md: 1rem;
   --typography-lg: 1.5rem;
@@ -32,6 +43,7 @@
   --control-sm: 28px;
   --control-md: 36px;
   --control-lg: 40px;
+  --control-font: 0.875rem;
 
   --icon-sm: 14px;
   --icon-md: 18px;

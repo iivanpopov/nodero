@@ -46,6 +46,18 @@ export const loginWithGoogleBodySchema = v.strictObject({
   token: v.string(),
 })
 
+export const updateWorkspaceBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateWorkspaceBody.json'] }))),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+  id: v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('-9223372036854775808')), v.maxValue(BigInt('9223372036854775807'))),
+  name: v.string(),
+})
+
+export const updateWorkspaceRequestBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateWorkspaceRequestBody.json'] }))),
+  name: v.pipe(v.pipe(v.string(), v.minLength(1), v.maxLength(128)), v.metadata({ examples: ['My Team'] })),
+})
+
 export const workspaceDTOSchema = v.strictObject({
   created_at: v.pipe(v.string(), v.isoTimestamp()),
   id: v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('-9223372036854775808')), v.maxValue(BigInt('9223372036854775807'))),
@@ -127,4 +139,23 @@ export const deleteApiV1WorkspacesIdErrorSchema = deleteApiV1WorkspacesIdStatusD
 
 export const deleteApiV1WorkspacesIdPathSchema = v.object({
   id: deleteApiV1WorkspacesIdPathIdSchema,
+})
+
+/**
+ * Workspace ID
+ */
+export const patchApiV1WorkspacesIdPathIdSchema = v.pipe(v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('1')), v.maxValue(BigInt('9223372036854775807'))), v.description('Workspace ID'))
+
+export const patchApiV1WorkspacesIdStatus200Schema = updateWorkspaceBodySchema
+
+export const patchApiV1WorkspacesIdStatusDefaultSchema = errorModelSchema
+
+export const patchApiV1WorkspacesIdResponseSchema = patchApiV1WorkspacesIdStatus200Schema
+
+export const patchApiV1WorkspacesIdErrorSchema = patchApiV1WorkspacesIdStatusDefaultSchema
+
+export const patchApiV1WorkspacesIdBodySchema = v.omit(updateWorkspaceRequestBodySchema, ['$schema'])
+
+export const patchApiV1WorkspacesIdPathSchema = v.object({
+  id: patchApiV1WorkspacesIdPathIdSchema,
 })

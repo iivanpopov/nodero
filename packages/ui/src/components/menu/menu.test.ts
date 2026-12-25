@@ -89,7 +89,7 @@ const resolveTokenColor = (token: string) => {
   return color
 }
 
-it("Should invoke the item click handler and highlight danger items on hover", async () => {
+it("Should invoke the item click handler and render danger items in danger color", async () => {
   const onLogout = vi.fn()
   const dangerColor = resolveTokenColor("--danger")
   render(MenuBasic, { onLogout })
@@ -98,10 +98,12 @@ it("Should invoke the item click handler and highlight danger items on hover", a
   const logout = page.getByTestId("logout")
   await expect.element(logout).toBeVisible()
 
-  expect(getComputedStyle(logout.element()).color).not.toBe(dangerColor)
+  expect(getComputedStyle(logout.element()).color).toBe(dangerColor)
 
   await logout.hover()
-  await expect.poll(() => getComputedStyle(logout.element()).color).toBe(dangerColor)
+  await expect
+    .poll(() => getComputedStyle(logout.element()).backgroundColor)
+    .not.toBe("rgba(0, 0, 0, 0)")
 
   await logout.click()
   expect(onLogout).toHaveBeenCalledTimes(1)

@@ -6,6 +6,7 @@ node_modules/
 .wrangler/
 .cloudflare/
 .svelte-kit/
+.vitest/
 desktop/src-tauri/gen/schemas/
 .env
 .env.*

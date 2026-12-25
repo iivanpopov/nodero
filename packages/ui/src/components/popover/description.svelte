@@ -3,23 +3,12 @@
 
   import type { PopoverDescriptionProps } from "./types"
   import { mergeProps } from "../../internal/merge-props"
-  import { getPopoverContext } from "./context"
 
   let { render, children, ...external }: PopoverDescriptionProps = $props()
 
-  const ctx = getPopoverContext()
-
-  $effect(() => {
-    ctx.hasDescription = true
-    return () => {
-      ctx.hasDescription = false
-    }
-  })
-
-  const internal: SvelteHTMLElements["p"] = $derived({
-    id: ctx.descriptionId,
+  const internal: SvelteHTMLElements["p"] = {
     class: "nds-popover-description",
-  })
+  }
 
   let merged = $derived(mergeProps(internal, external))
 </script>

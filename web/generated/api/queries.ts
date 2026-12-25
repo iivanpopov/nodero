@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdStatus204, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackStatus200, GetApiV1AuthGoogleResponse, GetApiV1AuthMeStatus200, GetApiV1WorkspacesStatus200, PostApiV1AuthLogoutStatus204, PostApiV1WorkspacesOptions, PostApiV1WorkspacesStatus201 } from './types'
+import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdStatus204, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackStatus200, GetApiV1AuthGoogleResponse, GetApiV1AuthMeStatus200, GetApiV1WorkspacesStatus200, PatchApiV1WorkspacesIdOptions, PatchApiV1WorkspacesIdStatus200, PostApiV1AuthLogoutStatus204, PostApiV1WorkspacesOptions, PostApiV1WorkspacesStatus201 } from './types'
 import type { RequestConfig, ResponseErrorConfig } from '@iivanpopov/kubb/client'
-import { deleteApiV1WorkspacesId, getApiV1AuthGoogle, getApiV1AuthGoogleCallback, getApiV1AuthMe, getApiV1Workspaces, postApiV1AuthLogout, postApiV1Workspaces } from './client'
+import { deleteApiV1WorkspacesId, getApiV1AuthGoogle, getApiV1AuthGoogleCallback, getApiV1AuthMe, getApiV1Workspaces, patchApiV1WorkspacesId, postApiV1AuthLogout, postApiV1Workspaces } from './client'
 import { mutationOptions, queryOptions } from '@tanstack/svelte-query'
 
 type ClientRequestConfig = Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
@@ -65,4 +65,11 @@ export const deleteApiV1WorkspacesIdMutationKey = () => [{ url: '/api/v1/workspa
 export const deleteApiV1WorkspacesIdMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<DeleteApiV1WorkspacesIdStatus204, ResponseErrorConfig<Error>, DeleteApiV1WorkspacesIdOptions, TContext>({
   mutationKey: deleteApiV1WorkspacesIdMutationKey(),
   mutationFn: (variables) => deleteApiV1WorkspacesId({ ...config, ...variables, throwOnError: true }),
+})
+
+export const patchApiV1WorkspacesIdMutationKey = () => [{ url: '/api/v1/workspaces/:id' }] as const
+
+export const patchApiV1WorkspacesIdMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<PatchApiV1WorkspacesIdStatus200, ResponseErrorConfig<Error>, PatchApiV1WorkspacesIdOptions, TContext>({
+  mutationKey: patchApiV1WorkspacesIdMutationKey(),
+  mutationFn: (variables) => patchApiV1WorkspacesId({ ...config, ...variables, throwOnError: true }),
 })

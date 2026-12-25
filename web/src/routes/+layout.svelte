@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { QueryClient, QueryClientProvider } from "@tanstack/svelte-query"
+  import { QueryClientProvider } from "@tanstack/svelte-query"
+
+  import { queryClient } from "#common/lib/query-client.ts"
 
   import type { LayoutProps } from "./$types"
 
@@ -7,10 +9,8 @@
   import "#assets/styles/global.css"
 
   let { children }: LayoutProps = $props()
-
-  const client = new QueryClient()
 </script>
 
-<QueryClientProvider {client}>
+<QueryClientProvider client={queryClient}>
   {@render children()}
 </QueryClientProvider>

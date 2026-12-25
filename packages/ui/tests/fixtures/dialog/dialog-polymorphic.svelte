@@ -1,5 +1,7 @@
 <script lang="ts">
   import { Button, Dialog } from "../../../src/index"
+
+  const titleId = $props.id()
 </script>
 
 <Dialog.Root>
@@ -9,8 +11,8 @@
     {/snippet}
   </Dialog.Trigger>
 
-  <Dialog.Popup data-testid="popup">
-    <Dialog.Title data-testid="title">Dialog title</Dialog.Title>
+  <Dialog.Popup aria-labelledby={titleId} data-testid="popup">
+    <Dialog.Title id={titleId} data-testid="title">Dialog title</Dialog.Title>
     <Dialog.Close class="custom-close" data-testid="close">
       {#snippet render(props)}
         <Button {...props} variant="ghost">Close dialog</Button>

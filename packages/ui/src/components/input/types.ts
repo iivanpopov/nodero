@@ -1,0 +1,10 @@
+import type { Snippet } from "svelte"
+import type { HTMLInputAttributes } from "svelte/elements"
+
+export type InputSize = "sm" | "md" | "lg"
+
+export type InputProps = Omit<HTMLInputAttributes, "size" | "value" | "children"> & {
+  value?: string
+  size?: InputSize
+  render?: Snippet<[Record<string, unknown>]>
+}

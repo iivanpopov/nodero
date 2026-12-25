@@ -2,6 +2,7 @@
   import type { HTMLButtonAttributes } from "svelte/elements"
 
   import type { IconButtonProps } from "./types"
+  import { isActivationKey, isAriaDisabled } from "../../internal/aria"
   import { mergeProps } from "../../internal/merge-props"
 
   let {
@@ -14,12 +15,10 @@
     ...external
   }: IconButtonProps = $props()
 
-  let isAriaDisabled = $derived(
-    external["aria-disabled"] === true || external["aria-disabled"] === "true",
-  )
+  let ariaDisabled = $derived(isAriaDisabled(external["aria-disabled"]))
 
   const handleClick: NonNullable<IconButtonProps["onclick"]> = (event) => {
-    if (isAriaDisabled) {
+    if (ariaDisabled) {
       event.preventDefault()
       return
     }
@@ -27,7 +26,7 @@
   }
 
   const handleKeyDown: NonNullable<IconButtonProps["onkeydown"]> = (event) => {
-    if (isAriaDisabled && (event.key === "Enter" || event.key === " ")) {
+    if (ariaDisabled && isActivationKey(event.key)) {
       event.preventDefault()
       return
     }
@@ -70,10 +69,10 @@
       border: 1px solid transparent;
       border-radius: var(--rounded-md);
       transition:
-        color 0.15s,
-        background-color 0.15s,
-        border-color 0.15s,
-        scale 0.15s;
+        color var(--transition-fast),
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        scale var(--transition-fast);
 
       &[data-size="sm"] {
         min-inline-size: var(--control-sm);
@@ -85,6 +84,11 @@
         min-inline-size: var(--control-lg);
         min-block-size: var(--control-lg);
         font-size: var(--icon-lg);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--border-highlight);
+        outline-offset: 2px;
       }
 
       &:disabled,
@@ -118,7 +122,7 @@
         }
 
         &:hover:not(:disabled, [aria-disabled="true"]) {
-          background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+          background-color: var(--hover-subtle);
         }
 
         &[aria-current="page"],

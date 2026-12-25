@@ -44,6 +44,18 @@ func (h *WorkspacesHTTPHandler) Register(api huma.API, authMiddleware *middlewar
 	}, h.GetMyWorkspaces)
 
 	huma.Register(api, huma.Operation{
+		Method:        http.MethodPatch,
+		Tags:          []string{"Workspace"},
+		Path:          "/workspaces/{id}",
+		Summary:       "Update workspace",
+		DefaultStatus: http.StatusOK,
+		Security: []map[string][]string{
+			{middleware.BearerAuthScheme: {}},
+		},
+		Middlewares: huma.Middlewares{authMiddleware.Handle},
+	}, h.UpdateWorkspace)
+
+	huma.Register(api, huma.Operation{
 		Method:        http.MethodDelete,
 		Tags:          []string{"Workspace"},
 		Path:          "/workspaces/{id}",

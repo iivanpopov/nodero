@@ -3,23 +3,12 @@
 
   import type { DialogTitleProps } from "./types"
   import { mergeProps } from "../../internal/merge-props"
-  import { getDialogContext } from "./context"
 
   let { render, children, ...external }: DialogTitleProps = $props()
 
-  const ctx = getDialogContext()
-
-  $effect(() => {
-    ctx.hasTitle = true
-    return () => {
-      ctx.hasTitle = false
-    }
-  })
-
-  const internal: SvelteHTMLElements["h1"] = $derived({
-    id: ctx.titleId,
+  const internal: SvelteHTMLElements["h1"] = {
     class: "nds-dialog-title",
-  })
+  }
 
   let merged = $derived(mergeProps(internal, external))
 </script>

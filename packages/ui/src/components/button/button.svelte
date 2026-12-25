@@ -2,24 +2,26 @@
   import type { HTMLButtonAttributes } from "svelte/elements"
 
   import type { ButtonProps } from "./types"
+  import { isActivationKey, isAriaDisabled } from "../../internal/aria"
   import { mergeProps } from "../../internal/merge-props"
+  import { Spinner } from "../spinner"
 
   let {
     render,
     children,
     variant = "outline",
     size = "md",
+    loading = false,
+    disabled,
     onclick: externalClick,
     onkeydown: externalKeyDown,
     ...external
   }: ButtonProps = $props()
 
-  let isAriaDisabled = $derived(
-    external["aria-disabled"] === true || external["aria-disabled"] === "true",
-  )
+  let ariaDisabled = $derived(isAriaDisabled(external["aria-disabled"]))
 
   const handleClick: NonNullable<ButtonProps["onclick"]> = (event) => {
-    if (isAriaDisabled) {
+    if (ariaDisabled || loading) {
       event.preventDefault()
       return
     }
@@ -27,7 +29,7 @@
   }
 
   const handleKeyDown: NonNullable<ButtonProps["onkeydown"]> = (event) => {
-    if (isAriaDisabled && (event.key === "Enter" || event.key === " ")) {
+    if ((ariaDisabled || loading) && isActivationKey(event.key)) {
       event.preventDefault()
       return
     }
@@ -37,8 +39,11 @@
   const internal: HTMLButtonAttributes = $derived({
     type: "button",
     class: "nds-button",
+    disabled: disabled || loading || undefined,
+    "aria-busy": loading ? "true" : undefined,
     "data-variant": variant,
     "data-size": size,
+    "data-loading": loading ? "" : undefined,
     onclick: handleClick,
     onkeydown: handleKeyDown,
   })
@@ -50,6 +55,11 @@
   {@render render(merged)}
 {:else}
   <button {...merged}>
+    {#if loading}
+      <span class="nds-button-spinner">
+        <Spinner size={size === "lg" ? "md" : "sm"} />
+      </span>
+    {/if}
     {@render children?.()}
   </button>
 {/if}
@@ -65,7 +75,7 @@
       max-width: 18rem;
       min-block-size: var(--control-md);
       padding-inline: var(--spacing-md);
-      font-size: 0.875rem;
+      font-size: var(--control-font);
       line-height: 1;
       color: var(--foreground);
       white-space: nowrap;
@@ -75,10 +85,10 @@
       border: 1px solid transparent;
       border-radius: var(--rounded-md);
       transition:
-        color 0.15s,
-        background-color 0.15s,
-        border-color 0.15s,
-        scale 0.15s;
+        color var(--transition-fast),
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        scale var(--transition-fast);
 
       & :global([data-icon]) {
         font-size: 1rem;
@@ -109,10 +119,19 @@
         }
       }
 
+      &:focus-visible {
+        outline: 2px solid var(--border-highlight);
+        outline-offset: 2px;
+      }
+
       &:disabled,
       &[aria-disabled="true"] {
         pointer-events: none;
         opacity: 0.5;
+      }
+
+      &[data-loading] {
+        opacity: 0.8;
       }
 
       &:active:not(:disabled, [aria-disabled="true"]) {
@@ -130,6 +149,22 @@
         }
       }
 
+      &[data-variant="danger"] {
+        color: var(--danger);
+        border-color: var(--danger-border);
+
+        &:hover:not(:disabled, [aria-disabled="true"]),
+        &:focus-visible {
+          color: var(--danger);
+          background-color: var(--danger-hover);
+          border-color: var(--danger);
+        }
+
+        &:active:not(:disabled, [aria-disabled="true"]) {
+          background-color: var(--danger-active);
+        }
+      }
+
       &[data-variant="ghost"] {
         color: var(--muted-foreground);
 
@@ -140,13 +175,34 @@
         }
 
         &:hover:not(:disabled, [aria-disabled="true"]) {
-          background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+          background-color: var(--hover-subtle);
         }
 
         &[aria-current="page"],
         &[data-active] {
           background-color: var(--surface);
         }
+      }
+    }
+
+    .nds-button-spinner {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      opacity: 1;
+      transition:
+        opacity var(--transition-fast) ease,
+        scale var(--transition-fast) ease;
+
+      @starting-style {
+        opacity: 0;
+        scale: 0.7;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nds-button-spinner {
+        transition: none;
       }
     }
   }

@@ -14,6 +14,7 @@ type WorkspacesRepository interface {
 	CreateWorkspaceMember(ctx context.Context, workspaceID int64, userID int64, role string) (*domain.WorkspaceMember, error)
 	GetWorkspacesByUserID(ctx context.Context, userID int64) ([]domain.Workspace, error)
 	CountWorkspacesByUserID(ctx context.Context, userID int64) (int64, error)
+	UpdateWorkspace(ctx context.Context, workspaceID int64, userID int64, name string) (*domain.Workspace, error)
 	DeleteWorkspace(ctx context.Context, workspaceID int64, userID int64) error
 }
 

@@ -1,143 +1,99 @@
 <script lang="ts">
+  import { goto } from "$app/navigation"
+  import { resolve } from "$app/paths"
   import { page } from "$app/state"
-  import { Button, Menu, Typography } from "@nodero/ui"
+  import { Drawer, IconButton } from "@nodero/ui"
 
-  import IconBan from "~icons/hugeicons/ban"
-  import IconHome from "~icons/hugeicons/home-09"
-  import IconLaptop from "~icons/hugeicons/laptop"
-  import IconLogout from "~icons/hugeicons/logout-01"
-  import IconPanelLeft from "~icons/hugeicons/panel-left"
-  import IconSettings from "~icons/hugeicons/settings-01"
-
-  import { postApiV1AuthLogout } from "#api"
-  import { maskEmail } from "#common/lib/email.ts"
-  import { LOCALSTORAGE_SESSION_TOKEN } from "#routes/_/constants/session.ts"
+  import IconMenu from "~icons/hugeicons/menu-01"
 
   import type { LayoutProps } from "./$types"
+  import CreateWorkspaceDialog from "./_/components/create-workspace-dialog.svelte"
+  import NavDrawer from "./_/components/nav-drawer.svelte"
+  import NavSidebar from "./_/components/nav-sidebar.svelte"
+  import UserMenu from "./_/components/user-menu.svelte"
+  import WorkspaceSwitcher from "./_/components/workspace-switcher.svelte"
+  import { openCreatedWorkspace } from "./_/lib/navigation.ts"
+  import { setWorkspaceContext } from "./_/lib/workspace-context.svelte.ts"
 
   let { children, data }: LayoutProps = $props()
 
-  const NAV_ITEMS = [
-    { href: "/", label: "Home", icon: IconHome },
-    { href: "/devices", label: "Device groups", icon: IconLaptop },
-    { href: "/rules", label: "Rule groups", icon: IconBan },
-  ] as const
+  let createDialog = $state<ReturnType<typeof CreateWorkspaceDialog>>()
 
-  let email = $derived(maskEmail(data.user.email))
-  let isExpanded = $state(false)
-  let isLoggingOut = $state(false)
+  let activeWorkspace = $derived(
+    data.workspaces.find((workspace) => String(workspace.id) === page.params.workspaceId) ??
+      data.workspaces[0],
+  )
+  let activeWorkspaceId = $derived(activeWorkspace ? String(activeWorkspace.id) : undefined)
+  let activeWorkspaceHref = $derived(
+    activeWorkspaceId
+      ? resolve("/(protected)/[workspaceId]", { workspaceId: activeWorkspaceId })
+      : resolve("/(protected)"),
+  )
 
-  const handleLogout = async () => {
-    isLoggingOut = true
-    try {
-      await postApiV1AuthLogout({ throwOnError: false })
-    } finally {
-      localStorage.removeItem(LOCALSTORAGE_SESSION_TOKEN)
-      window.location.assign("/auth")
-    }
+  const openCreateDialog = () => createDialog?.open()
+
+  setWorkspaceContext({
+    get workspaces() {
+      return data.workspaces
+    },
+    get activeWorkspace() {
+      return activeWorkspace
+    },
+    get activeWorkspaceId() {
+      return activeWorkspaceId
+    },
+  })
+
+  const handleWorkspaceSelect = (nextId: string) => {
+    const currentId = page.params.workspaceId
+    const suffix = currentId
+      ? page.url.pathname.slice(
+          resolve("/(protected)/[workspaceId]", { workspaceId: currentId }).length,
+        )
+      : ""
+    void goto(`${resolve("/(protected)/[workspaceId]", { workspaceId: nextId })}${suffix}`)
   }
 </script>
 
-<div class="root" data-expanded={isExpanded || undefined}>
-  <header>
-    <a href="/" class="logo">
-      <img src="/favicon.svg" alt="Nodero home" width="20" height="20" />
-    </a>
-
-    <div class="actions">
-      <Menu.Root>
-        <Menu.Trigger>
-          {#snippet render(props)}
-            <Button {...props} variant="ghost">
-              <Typography muted variant="caption">
-                {email}
-              </Typography>
-            </Button>
+<Drawer.Root side="left">
+  <div class="root">
+    <header class="header">
+      <div class="group">
+        <Drawer.Trigger class="menu" aria-label="Open menu">
+          {#snippet render(triggerProps)}
+            <IconButton {...triggerProps} variant="ghost" size="sm">
+              <IconMenu />
+            </IconButton>
           {/snippet}
-        </Menu.Trigger>
+        </Drawer.Trigger>
 
-        <Menu.Popup side="bottom" align="end">
-          <Menu.Label>
-            <Typography muted variant="caption">Signed in as</Typography>
-            <Typography variant="caption" class="menu-email">{data.user.email}</Typography>
-          </Menu.Label>
-          <Menu.Separator />
-          <Menu.Item>
-            {#snippet render(props)}
-              <a {...props} href="/settings">
-                <IconSettings />
-                Settings
-              </a>
-            {/snippet}
-          </Menu.Item>
-          <Menu.Item variant="danger" disabled={isLoggingOut} onclick={handleLogout}>
-            <IconLogout />
-            Log out
-          </Menu.Item>
-        </Menu.Popup>
-      </Menu.Root>
-    </div>
-  </header>
+        <a href={activeWorkspaceHref} class="logo">
+          <img src="/favicon.svg" alt="Nodero home" width="20" height="20" />
+        </a>
+        <WorkspaceSwitcher
+          activeHref={activeWorkspaceHref}
+          onSelect={handleWorkspaceSelect}
+          onCreate={openCreateDialog}
+        />
+      </div>
 
-  <aside>
-    <nav aria-label="Primary">
-      <ul>
-        {#each NAV_ITEMS as item (item.href)}
-          <li>
-            <Button variant="ghost" class="nav-item">
-              {#snippet render(props)}
-                <a
-                  {...props}
-                  href={item.href}
-                  aria-label={isExpanded ? null : item.label}
-                  aria-current={page.url.pathname === item.href ? "page" : null}
-                >
-                  <item.icon />
-                  <span class="nav-label" aria-hidden={!isExpanded || undefined}>{item.label}</span>
-                </a>
-              {/snippet}
-            </Button>
-          </li>
-        {/each}
-      </ul>
-    </nav>
+      <div class="actions">
+        <UserMenu email={data.user.email} />
+      </div>
+    </header>
 
-    <div class="aside-footer">
-      <Button variant="ghost" class="nav-item">
-        {#snippet render(props)}
-          <a
-            {...props}
-            href="/settings"
-            aria-label={isExpanded ? null : "Settings"}
-            aria-current={page.url.pathname === "/settings" ? "page" : null}
-          >
-            <IconSettings />
-            <span class="nav-label" aria-hidden={!isExpanded || undefined}>Settings</span>
-          </a>
-        {/snippet}
-      </Button>
+    <NavSidebar />
+    <NavDrawer />
 
-      <Button
-        variant="ghost"
-        class="nav-item"
-        aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
-        aria-expanded={isExpanded}
-        onclick={() => (isExpanded = !isExpanded)}
-      >
-        <IconPanelLeft />
-        <span class="nav-label" aria-hidden={!isExpanded || undefined}>
-          {isExpanded ? "Collapse" : "Expand"}
-        </span>
-      </Button>
-    </div>
-  </aside>
+    <main class="main">
+      <div class="content">
+        {@render children()}
+      </div>
+    </main>
 
-  <main>
-    <div class="content">
-      {@render children()}
-    </div>
-  </main>
-</div>
+    <CreateWorkspaceDialog bind:this={createDialog} onCreated={openCreatedWorkspace} />
+  </div>
+</Drawer.Root>
 
 <style>
   .root {
@@ -154,22 +110,26 @@
     overflow: hidden;
     transition: grid-template-columns 0.18s ease;
 
-    &[data-expanded] {
+    &:has(:global(aside[data-expanded])) {
       --sidebar-width: var(--sidebar-expanded);
-
-      .nav-label {
-        opacity: 1;
-      }
     }
   }
 
-  header {
+  .header {
     display: flex;
     grid-area: header;
+    gap: var(--spacing-sm);
     align-items: center;
     justify-content: space-between;
     padding-inline-end: var(--spacing-sm);
     border-bottom: 1px solid var(--border);
+
+    .group {
+      display: flex;
+      gap: var(--spacing-md);
+      align-items: center;
+      min-width: 0;
+    }
 
     .logo {
       display: grid;
@@ -181,41 +141,18 @@
 
     .actions {
       display: flex;
+      flex-shrink: 0;
       gap: var(--spacing-sm);
       align-items: center;
     }
-  }
 
-  aside {
-    display: flex;
-    flex-direction: column;
-    grid-area: aside;
-    justify-content: space-between;
-    padding: var(--spacing-sm);
-    overflow: hidden auto;
-    border-inline-end: 1px solid var(--border);
-
-    nav ul,
-    .aside-footer {
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-xs);
-    }
-
-    nav ul {
-      list-style: none;
+    :global(.menu) {
+      display: none;
+      color: var(--muted-foreground);
     }
   }
 
-  .nav-label {
-    overflow: hidden;
-    line-height: 1.5;
-    text-overflow: ellipsis;
-    opacity: 0;
-    transition: opacity 0.12s ease;
-  }
-
-  main {
+  .main {
     grid-area: main;
     min-width: 0;
     padding: var(--spacing-xl) var(--spacing-lg);
@@ -228,24 +165,33 @@
     margin-inline: auto;
   }
 
-  :global(.nav-item) {
-    justify-content: flex-start;
-    padding-inline: 8px;
-    overflow: hidden;
+  @media (width < 48rem) {
+    .root {
+      grid-template:
+        "header" var(--sidebar-collapsed)
+        "main" minmax(0, 1fr)
+        / minmax(0, 1fr);
+    }
 
-    :global([data-icon]) {
-      flex-shrink: 0;
-      font-size: var(--icon-md);
+    .header {
+      padding-inline: var(--spacing-sm);
+
+      .logo {
+        display: none;
+      }
+
+      :global(.menu) {
+        display: inline-grid;
+      }
+    }
+
+    .main {
+      padding: var(--spacing-lg) var(--spacing-xl);
     }
   }
 
-  :global(.menu-email) {
-    font-weight: 500;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .root,
-    .nav-label {
+    .root {
       transition: none;
     }
   }

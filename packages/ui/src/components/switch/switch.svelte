@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SwitchProps } from "./types"
+  import { isActivationKey, isAriaDisabled } from "../../internal/aria"
 
   let {
     checked = $bindable(false),
@@ -10,12 +11,10 @@
     ...external
   }: SwitchProps = $props()
 
-  let isAriaDisabled = $derived(
-    external["aria-disabled"] === true || external["aria-disabled"] === "true",
-  )
+  let ariaDisabled = $derived(isAriaDisabled(external["aria-disabled"]))
 
   const handleClick: NonNullable<SwitchProps["onclick"]> = (event) => {
-    if (isAriaDisabled) {
+    if (ariaDisabled) {
       event.preventDefault()
       return
     }
@@ -23,7 +22,7 @@
   }
 
   const handleKeyDown: NonNullable<SwitchProps["onkeydown"]> = (event) => {
-    if (isAriaDisabled && (event.key === "Enter" || event.key === " ")) {
+    if (ariaDisabled && isActivationKey(event.key)) {
       event.preventDefault()
       return
     }
@@ -31,7 +30,7 @@
   }
 
   const handleKeyUp: NonNullable<SwitchProps["onkeyup"]> = (event) => {
-    if (isAriaDisabled && event.key === " ") {
+    if (ariaDisabled && event.key === " ") {
       event.preventDefault()
       return
     }
@@ -39,7 +38,7 @@
   }
 
   const handleChange: NonNullable<SwitchProps["onchange"]> = (event) => {
-    if (isAriaDisabled) {
+    if (ariaDisabled) {
       event.currentTarget.checked = Boolean(checked)
       return
     }
@@ -72,8 +71,8 @@
       border: 1px solid var(--border-highlight);
       border-radius: var(--rounded-full);
       transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease;
+        background-color var(--transition-fast) ease,
+        border-color var(--transition-fast) ease;
 
       &::before {
         position: absolute;
@@ -85,8 +84,8 @@
         background-color: var(--muted-foreground);
         border-radius: var(--rounded-full);
         transition:
-          translate 0.15s ease,
-          background-color 0.15s ease;
+          translate var(--transition-fast) ease,
+          background-color var(--transition-fast) ease;
       }
 
       &:hover:not(:disabled, [aria-disabled="true"]) {

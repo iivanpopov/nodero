@@ -22,8 +22,6 @@
     popover: ctx.mode,
     "data-side": side,
     "data-align": align,
-    "aria-labelledby": ctx.hasTitle ? ctx.titleId : undefined,
-    "aria-describedby": ctx.hasDescription ? ctx.descriptionId : undefined,
     style: sideOffset === undefined ? undefined : `--nds-popover-offset: ${sideOffset}px;`,
     ontoggle: (event: ToggleEvent) => {
       ctx.isOpen = event.newState === "open"
@@ -60,7 +58,7 @@
       box-shadow: var(--shadow-overlay);
       opacity: 0;
       transition-timing-function: ease-out;
-      transition-duration: 0.15s;
+      transition-duration: var(--transition-fast);
       transition-property: opacity, scale, overlay, display;
       transition-behavior: allow-discrete;
 

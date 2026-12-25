@@ -8,6 +8,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     envDir: "..",
+    optimizeDeps: {
+      // WHY: @iivanpopov/arcana@0.1.2 ships raw .svelte.ts; remove after updating to >=0.1.3.
+      exclude: ["@iivanpopov/arcana"],
+    },
     server: {
       port: +env.WEB_PORT,
       proxy: {

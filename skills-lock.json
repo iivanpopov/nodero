@@ -1,10 +1,38 @@
 {
   "skills": {
+    "arcana": {
+      "commit": "ebe565dbebbce9aa6aff6bad13686d1cd8651bda",
+      "computedHash": "66f479c7f2137eadfe6674b3cc8a3305b729cb91fbd1a801ac7f9f942bf70ed8",
+      "skillPath": "skills/arcana/SKILL.md",
+      "source": "iivanpopov/arcana",
+      "sourceType": "github"
+    },
     "modern-web-guidance": {
       "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
       "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "rofd": {
+      "commit": "e1ffae41cd3b429757efd97ac7a6df68f36f35f2",
+      "computedHash": "d67f168609386e34f476ed221d69beccb25d5bbeb00fc80b7813ff9b011466c0",
+      "skillPath": "skills/rofd/SKILL.md",
+      "source": "iivanpopov/rofd",
+      "sourceType": "github"
+    },
+    "rofd-styles": {
+      "commit": "e1ffae41cd3b429757efd97ac7a6df68f36f35f2",
+      "computedHash": "32b5c45ed7daa35009280856adeb328808ba633ebe198e89481169455d6f6bf2",
+      "skillPath": "skills/rofd-styles/SKILL.md",
+      "source": "iivanpopov/rofd",
+      "sourceType": "github"
+    },
+    "rofd-sveltekit": {
+      "commit": "e1ffae41cd3b429757efd97ac7a6df68f36f35f2",
+      "computedHash": "07bc9668ca26e45a3adf5d46b3e2db12839fcb72e110d6821dde0ad2e5a58285",
+      "skillPath": "skills/rofd-sveltekit/SKILL.md",
+      "source": "iivanpopov/rofd",
       "sourceType": "github"
     }
   },
