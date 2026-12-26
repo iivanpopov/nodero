@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as a from "@iivanpopov/arcana"
-  import { Button, Field } from "@nodero/ui"
+  import { Button, Field, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
 
   import type { WorkspaceDTO } from "#api"
@@ -17,7 +17,7 @@
   let { workspace, onRenamed }: Props = $props()
 
   const nameField = new a.Field({ schema: workspaceNameSchema })
-  const updateWorkspace = createMutation(() => patchApiV1WorkspacesIdMutationOptions())
+  const updateWorkspaceMutation = createMutation(() => patchApiV1WorkspacesIdMutationOptions())
 
   $effect(() => nameField.reset(workspace.name))
 
@@ -27,7 +27,7 @@
     if (!result.valid) return
 
     const updated = await toResult(
-      updateWorkspace.mutateAsync({
+      updateWorkspaceMutation.mutateAsync({
         path: { id: workspace.id },
         body: { name: result.value },
       }),
@@ -66,9 +66,12 @@
           type="submit"
           size="md"
           class="action"
-          loading={updateWorkspace.isPending}
-          disabled={!nameField.isDirty}
+          disabled={!nameField.isDirty || updateWorkspaceMutation.isPending}
+          aria-busy={updateWorkspaceMutation.isPending ? "true" : undefined}
         >
+          {#if updateWorkspaceMutation.isPending}
+            <Spinner size="sm" />
+          {/if}
           Save
         </Button>
       </div>

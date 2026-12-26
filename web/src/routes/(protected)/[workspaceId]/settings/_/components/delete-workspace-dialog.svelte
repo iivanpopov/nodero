@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AlertDialog, Button } from "@nodero/ui"
+  import { AlertDialog, Button, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
 
   import type { WorkspaceDTO } from "#api"
@@ -15,14 +15,16 @@
   let { workspace, onDeleted }: Props = $props()
 
   let deleteError = $state("")
-  const deleteWorkspace = createMutation(() => deleteApiV1WorkspacesIdMutationOptions())
+  const deleteWorkspaceMutation = createMutation(() => deleteApiV1WorkspacesIdMutationOptions())
 
   const handleConfirm = async (event: MouseEvent & { currentTarget: HTMLButtonElement }) => {
     // WHY: event.currentTarget is reset to null after awaiting the mutation.
     const dialog = event.currentTarget.closest("dialog")
     deleteError = ""
 
-    const deleted = await toResult(deleteWorkspace.mutateAsync({ path: { id: workspace.id } }))
+    const deleted = await toResult(
+      deleteWorkspaceMutation.mutateAsync({ path: { id: workspace.id } }),
+    )
     if (!deleted.ok) {
       deleteError = formatApiError(deleted.error, "Failed to delete workspace.")
       return
@@ -63,9 +65,13 @@
         <Button
           variant="danger"
           class="action"
-          loading={deleteWorkspace.isPending}
+          disabled={deleteWorkspaceMutation.isPending}
+          aria-busy={deleteWorkspaceMutation.isPending ? "true" : undefined}
           onclick={handleConfirm}
         >
+          {#if deleteWorkspaceMutation.isPending}
+            <Spinner size="sm" />
+          {/if}
           Delete
         </Button>
       </div>

@@ -22,7 +22,8 @@ Rules for UI design and frontend components across `packages/ui` and `web`.
 
 ## Components
 
-- Standardize reusable UI primitives in `packages/ui/src/components/<name>/` (`<name>.svelte`, `types.ts`, `index.ts`, `<name>.test.ts`). Do not duplicate one-off styled controls in `web`.
+- Standardize reusable UI components in `packages/ui/src/components/{atoms,molecules,organisms}/<name>/` (`<name>.svelte`, `types.ts`, `index.ts`, `<name>.test.ts`). Do not duplicate one-off styled controls in `web`.
+- Keep imports unidirectional (`atoms → molecules → organisms`, enforced in `vite.config.ts`), keep `packages/ui/src/index.ts` flat, and keep domain logic out of `packages/ui`.
 - Use native HTML elements and platform APIs (`<dialog>`, `popover`, `commandfor`, `role="switch"`, `<hr aria-hidden="true">`). Target fresh Chromium; do not add legacy polyfills unless requested.
 - For `aria-disabled="true"`, block pointer and keyboard activation in JS (including `keyup` for Space on checkboxes).
 - Use `min-block-size` instead of fixed `height` on controls that contain text.

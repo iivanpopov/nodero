@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as a from "@iivanpopov/arcana"
-  import { Button, Dialog, Field } from "@nodero/ui"
+  import { Button, Dialog, Field, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
 
   import { postApiV1WorkspacesMutationOptions } from "#api"
@@ -72,7 +72,15 @@
                 <Button {...closeProps} variant="ghost" class="action">Cancel</Button>
               {/snippet}
             </Dialog.Close>
-            <Button type="submit" loading={createWorkspace.isPending} class="action">
+            <Button
+              type="submit"
+              class="action"
+              disabled={createWorkspace.isPending}
+              aria-busy={createWorkspace.isPending ? "true" : undefined}
+            >
+              {#if createWorkspace.isPending}
+                <Spinner size="sm" />
+              {/if}
               Create workspace
             </Button>
           </div>

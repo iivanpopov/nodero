@@ -35,5 +35,52 @@ export default defineConfig({
         },
       ],
     }),
+    {
+      overrides: [
+        {
+          files: ["packages/ui/src/components/atoms/**/*.{ts,js,svelte}"],
+          rules: {
+            "no-restricted-imports": [
+              "error",
+              {
+                patterns: [
+                  {
+                    group: [
+                      "**/atoms",
+                      "**/atoms/**",
+                      "**/molecules",
+                      "**/molecules/**",
+                      "**/organisms",
+                      "**/organisms/**",
+                    ],
+                    message: "Atoms must not import other components.",
+                  },
+                  {
+                    regex: "^\\.\\./[^.]",
+                    message: "Atoms must not import other atoms.",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          files: ["packages/ui/src/components/molecules/**/*.{ts,js,svelte}"],
+          rules: {
+            "no-restricted-imports": [
+              "error",
+              {
+                patterns: [
+                  {
+                    group: ["**/organisms", "**/organisms/**"],
+                    message: "Molecules must not import from organisms.",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    },
   ),
 })
