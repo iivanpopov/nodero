@@ -1,8 +1,23 @@
+assert_lefthook_installed: true
+glob_matcher: doublestar
+
 extends:
-  - node_modules/@iivanpopov/lefthook/lefthook.yml
+  - node_modules/@iivanpopov/lefthook/commit-emoji.yml
+  - node_modules/@iivanpopov/lefthook/conventional-commits.yml
 
 pre-commit:
+  piped: true
   jobs:
+    - name: vp-fmt
+      glob: "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,md,mdx,css,scss,yaml,yml,html,svelte,astro}"
+      run: vp fmt --write --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+    - name: vp-lint
+      glob: "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
+      run: vp lint --fix --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
     - name: stylelint
       glob: "{web,desktop,packages/*}/src/**/*.{css,svelte}"
       run: ./node_modules/.bin/stylelint --allow-empty-input --fix {staged_files}
