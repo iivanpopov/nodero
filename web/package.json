@@ -22,8 +22,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@iivanpopov/arcana": "^0.1.2",
-    "@iivanpopov/kubb": "^0.2.0",
+    "@iivanpopov/arcana": "link:../../arcana",
+    "@iivanpopov/kubb": "link:../../kubb",
     "@nodero/ui": "workspace:*",
     "@tanstack/svelte-query": "^6.4.7",
     "valibot": "^1.5.0"

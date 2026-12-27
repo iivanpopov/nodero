@@ -20,7 +20,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@iivanpopov/kubb-svelte-query@0.2.0"
   - "@iivanpopov/kubb@0.2.0"
-  - "@iivanpopov/lefthook@0.1.0"
+  - "@iivanpopov/lefthook@0.1.1"
   - "@iivanpopov/oxfmt@0.1.0"
   - "@iivanpopov/oxlint@0.3.0"
   - "@kubb/plugin-ts@6.0.15"
