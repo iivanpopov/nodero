@@ -20,7 +20,7 @@ impl Rule {
                   <FilePathCondition Path="{}" />
               </Conditions>
             </FilePathRule>"#,
-            &self.id, &self.name, &self.pattern
+            self.id, self.name, self.pattern
         )
     }
 }

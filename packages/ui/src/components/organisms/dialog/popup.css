@@ -1,0 +1,77 @@
+@layer nds {
+  .nds-dialog-popup {
+    flex-direction: column;
+    gap: var(--spacing-md);
+    width: min(calc(100% - var(--spacing-2xl)), 28rem);
+    max-height: calc(100dvh - var(--spacing-2xl));
+    padding: var(--spacing-lg);
+    margin: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--foreground);
+    text-align: start;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--rounded-lg);
+    box-shadow: var(--shadow-overlay);
+    opacity: 0;
+    transition-timing-function: ease-out;
+    transition-duration: var(--transition-fast);
+    transition-property: opacity, translate, scale, overlay, display;
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.98;
+      translate: 0 var(--spacing-sm);
+    }
+
+    &[open] {
+      display: flex;
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        scale: 1;
+        translate: 0 0;
+
+        @starting-style {
+          scale: 0.98;
+          translate: 0 var(--spacing-sm);
+        }
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      border-color: var(--foreground);
+    }
+
+    &::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: transparent;
+      transition-timing-function: ease-out;
+      transition-duration: var(--transition-fast);
+      transition-property: background-color, overlay, display;
+      transition-behavior: allow-discrete;
+    }
+
+    &:modal::backdrop {
+      background-color: var(--backdrop);
+
+      @starting-style {
+        background-color: transparent;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nds-dialog-popup,
+    .nds-dialog-popup::backdrop {
+      transition-duration: 0.1s;
+    }
+  }
+}

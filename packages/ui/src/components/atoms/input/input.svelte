@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { HTMLInputAttributes } from "svelte/elements"
+  import { mergeProps } from "@iivanpopov/vessel"
 
   import type { InputProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
 
   let {
     value = $bindable(""),
@@ -40,7 +40,9 @@
       background-color: var(--background);
       border: 1px solid var(--border);
       border-radius: var(--rounded-md);
-      transition: border-color var(--transition-fast);
+      transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast);
 
       &::placeholder {
         color: var(--muted-foreground);
@@ -63,9 +65,9 @@
       }
 
       &:focus-visible {
-        border-color: var(--border-highlight);
-        outline: 2px solid var(--focus-ring);
-        outline-offset: 0;
+        outline: 2px solid transparent;
+        background-color: var(--hover-subtle);
+        border-color: var(--foreground);
       }
 
       &:user-invalid,
@@ -73,9 +75,13 @@
         border-color: var(--danger);
       }
 
-      &:disabled,
-      &[aria-disabled="true"] {
+      &:disabled {
         pointer-events: none;
+        opacity: 0.5;
+      }
+
+      &[aria-disabled="true"] {
+        cursor: auto;
         opacity: 0.5;
       }
 

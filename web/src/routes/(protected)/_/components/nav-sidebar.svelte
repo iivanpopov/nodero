@@ -4,7 +4,7 @@
 
   import IconPanelLeft from "~icons/hugeicons/panel-left"
 
-  import { getWorkspaceNavItems } from "../lib/navigation.ts"
+  import { getWorkspaceNavItems, isNavItemActive } from "../lib/navigation.ts"
   import { getWorkspaceContext } from "../lib/workspace-context.svelte.ts"
 
   let isExpanded = $state(false)
@@ -24,7 +24,9 @@
               <a
                 {...props}
                 href={item.href}
-                aria-current={page.url.pathname === item.href ? "page" : null}
+                aria-current={isNavItemActive(page.url.pathname, item.href, item.isHome)
+                  ? "page"
+                  : null}
               >
                 <item.icon class="icon" />
                 <span class="label">{item.label}</span>

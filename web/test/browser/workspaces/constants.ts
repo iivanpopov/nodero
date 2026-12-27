@@ -21,6 +21,7 @@ export const REDIRECT_ENTRY_URLS = [HOME_URL, "/999"]
 
 export const SWITCH_BUTTON_NAME = "Switch workspace"
 export const CREATE_BUTTON_NAME = "Create workspace"
+export const CONFIRM_CREATE_BUTTON_NAME = "Create"
 export const DELETE_BUTTON_NAME = "Delete workspace"
 export const CONFIRM_DELETE_BUTTON_NAME = "Delete"
 export const SAVE_BUTTON_NAME = "Save"

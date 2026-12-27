@@ -1,60 +1,18 @@
-import type { Snippet } from "svelte"
-import type { HTMLAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements"
+import type { Combobox } from "@iivanpopov/vessel"
 
-import type { PolymorphicProps } from "../../../internal/types"
-import type { PopoverAlign, PopoverMode, PopoverSide } from "../popover/types"
-
-export type {
-  PopoverAlign as ComboboxAlign,
-  PopoverMode as ComboboxMode,
-  PopoverSide as ComboboxSide,
-} from "../popover/types"
-
-export interface ComboboxRootProps {
-  id?: string
-  mode?: PopoverMode
-  value?: string
-  open?: boolean
-  onValueChange?: (value: string) => void
-  onOpenChange?: (open: boolean) => void
-  children?: Snippet
-}
-
-export type ComboboxTriggerProps = HTMLButtonAttributes & PolymorphicProps
-
-export type ComboboxValueProps = HTMLAttributes<HTMLSpanElement> &
-  PolymorphicProps & {
-    placeholder?: string
-  }
-
-export type ComboboxPopupProps = HTMLAttributes<HTMLDivElement> &
-  PolymorphicProps & {
-    side?: PopoverSide
-    align?: PopoverAlign
-    sideOffset?: number
-  }
-
-export type ComboboxInputProps = Omit<HTMLInputAttributes, "value"> & PolymorphicProps
-
-export type ComboboxClearProps = HTMLButtonAttributes & PolymorphicProps
-
-export type ComboboxListProps = HTMLAttributes<HTMLDivElement> & PolymorphicProps
-
-export type ComboboxItemProps = HTMLAttributes<HTMLDivElement> &
-  PolymorphicProps & {
-    value: string
-    label?: string
-    keywords?: readonly string[]
-    disabled?: boolean
-    onSelect?: (value: string) => void
-  }
-
-export type ComboboxItemIndicatorProps = HTMLAttributes<HTMLSpanElement> & PolymorphicProps
-
-export type ComboboxGroupProps = HTMLAttributes<HTMLDivElement> & PolymorphicProps
-
-export type ComboboxGroupLabelProps = HTMLAttributes<HTMLDivElement> & PolymorphicProps
-
-export type ComboboxEmptyProps = HTMLAttributes<HTMLDivElement> & PolymorphicProps
-
-export type ComboboxSeparatorProps = HTMLAttributes<HTMLHRElement> & PolymorphicProps
+export type ComboboxAlign = Combobox.Align
+export type ComboboxClearProps = Combobox.ClearProps
+export type ComboboxEmptyProps = Combobox.EmptyProps
+export type ComboboxGroupLabelProps = Combobox.GroupLabelProps
+export type ComboboxGroupProps = Combobox.GroupProps
+export type ComboboxInputProps = Combobox.InputProps
+export type ComboboxItemIndicatorProps = Combobox.ItemIndicatorProps
+export type ComboboxItemProps = Combobox.ItemProps
+export type ComboboxListProps = Combobox.ListProps
+export type ComboboxMode = Combobox.Mode
+export type ComboboxPopupProps = Combobox.PopupProps
+export type ComboboxRootProps = Combobox.RootProps
+export type ComboboxSeparatorProps = Combobox.SeparatorProps
+export type ComboboxSide = Combobox.Side
+export type ComboboxTriggerProps = Combobox.TriggerProps
+export type ComboboxValueProps = Combobox.ValueProps

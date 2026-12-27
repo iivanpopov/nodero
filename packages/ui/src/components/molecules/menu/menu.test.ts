@@ -1,111 +1,62 @@
-import { expect, it, vi } from "vite-plus/test"
-import { page, userEvent } from "vite-plus/test/browser"
+import { expect, it } from "vite-plus/test"
+import { page } from "vite-plus/test/browser"
 
-import MenuBasic from "../../../../tests/fixtures/menu/menu-basic.svelte"
+import type { AttachmentLog } from "../../../../tests/contract"
+import {
+  describeContract,
+  expectAttachmentsCleared,
+  expectSvelteApi,
+  resolveToken,
+} from "../../../../tests/contract"
+import MenuDefault from "../../../../tests/fixtures/menu/default.svelte"
+import MenuPolymorphic from "../../../../tests/fixtures/menu/polymorphic.svelte"
 import { render } from "../../../../tests/render"
 
-it("Should expose menu semantics and toggle open state", async () => {
-  render(MenuBasic)
-  const trigger = page.getByTestId("trigger")
-  const popup = page.getByTestId("popup")
+const MENU_PARTS = ["popup", "label", "separator", "settings"] as const
 
-  expect(trigger.element().getAttribute("aria-haspopup")).toBe("menu")
-  expect(trigger.element().getAttribute("aria-expanded")).toBe("false")
-  await expect.element(popup).not.toBeVisible()
+describeContract({ default: MenuDefault, polymorphic: MenuPolymorphic }, ({ component }) => {
+  it("Should render danger menu items in danger color and tint on hover", async () => {
+    const dangerColor = resolveToken("color", "--danger")
+    render(component)
 
-  await trigger.click()
-  await expect.element(popup).toBeVisible()
-  expect(trigger.element().getAttribute("aria-expanded")).toBe("true")
-  expect(popup.element().getAttribute("role")).toBe("menu")
-  expect(popup.element().getAttribute("aria-labelledby")).toBe(trigger.element().id)
-  expect(page.getByTestId("separator").element().tagName).toBe("HR")
-  expect(page.getByTestId("separator").element().getAttribute("aria-hidden")).toBe("true")
-  expect(page.getByTestId("logout").element().getAttribute("role")).toBe("menuitem")
+    await page.getByTestId("trigger").click()
+    const logout = page.getByTestId("logout")
+    await expect.element(logout).toBeVisible()
 
-  await userEvent.keyboard("{Escape}")
-  await expect.element(popup).not.toBeVisible()
-  expect(trigger.element().getAttribute("aria-expanded")).toBe("false")
+    expect(page.getByTestId("popup").element().classList.contains("nds-menu-popup")).toBe(true)
+    expect(page.getByTestId("label").element().classList.contains("nds-menu-label")).toBe(true)
+    expect(page.getByTestId("separator").element().classList.contains("nds-menu-separator")).toBe(
+      true,
+    )
+    expect(page.getByTestId("settings").element().classList.contains("nds-menu-item")).toBe(true)
+    expect(getComputedStyle(logout.element()).color).toBe(dangerColor)
 
-  await trigger.click()
-  await expect.element(popup).toBeVisible()
+    await logout.hover()
+    await expect
+      .poll(() => getComputedStyle(logout.element()).backgroundColor)
+      .not.toBe("rgba(0, 0, 0, 0)")
+  })
 
-  await userEvent.click(document.body, { position: { x: 4, y: 4 } })
-  await expect.element(popup).not.toBeVisible()
+  it("Should support class, style, --style-props, and @attach on every part", async () => {
+    const attachments: AttachmentLog = {}
+    const mounted = render(component, { attachments })
+
+    await page.getByTestId("trigger").click()
+    await expect.element(page.getByTestId("popup")).toBeVisible()
+
+    MENU_PARTS.forEach((part) => {
+      expectSvelteApi(page.getByTestId(part).element(), part, attachments)
+    })
+
+    mounted.unmount()
+    expectAttachmentsCleared(MENU_PARTS, attachments)
+  })
 })
 
-it("Should keep focus on trigger on pointer open and enter first item on keyboard open", async () => {
-  render(MenuBasic)
-  const trigger = page.getByTestId("trigger")
-  const popup = page.getByTestId("popup")
-  const settings = page.getByTestId("settings").element()
-
-  await trigger.click()
-  await expect.element(popup).toBeVisible()
-  expect(document.activeElement).toBe(trigger.element())
-
-  await userEvent.keyboard("{Escape}")
-  await expect.element(popup).not.toBeVisible()
-
-  await userEvent.keyboard("{ArrowDown}")
-  await expect.element(popup).toBeVisible()
-  expect(document.activeElement).toBe(settings)
-})
-
-it("Should move focus across enabled menu items with arrow, Home, and End keys", async () => {
-  render(MenuBasic)
-  const trigger = page.getByTestId("trigger")
-  const popup = page.getByTestId("popup")
-  const settings = page.getByTestId("settings").element()
-  const logout = page.getByTestId("logout").element()
-
-  await trigger.click()
-  await expect.element(popup).toBeVisible()
-
-  await userEvent.keyboard("{ArrowDown}")
-  expect(document.activeElement).toBe(settings)
-
-  await userEvent.keyboard("{ArrowDown}")
-  expect(document.activeElement).toBe(logout)
-
-  await userEvent.keyboard("{ArrowDown}")
-  expect(document.activeElement).toBe(settings)
-
-  await userEvent.keyboard("{ArrowUp}")
-  expect(document.activeElement).toBe(logout)
-
-  await userEvent.keyboard("{Home}")
-  expect(document.activeElement).toBe(settings)
-
-  await userEvent.keyboard("{End}")
-  expect(document.activeElement).toBe(logout)
-})
-
-const resolveTokenColor = (token: string) => {
-  const probe = document.createElement("span")
-  probe.style.color = `var(${token})`
-  document.body.append(probe)
-  const color = getComputedStyle(probe).color
-  probe.remove()
-  return color
-}
-
-it("Should invoke the item click handler and render danger items in danger color", async () => {
-  const onLogout = vi.fn()
-  const dangerColor = resolveTokenColor("--danger")
-  render(MenuBasic, { onLogout })
+it("Should render custom elements through render", async () => {
+  render(MenuPolymorphic)
 
   await page.getByTestId("trigger").click()
-  const logout = page.getByTestId("logout")
-  await expect.element(logout).toBeVisible()
-
-  expect(getComputedStyle(logout.element()).color).toBe(dangerColor)
-
-  await logout.hover()
-  await expect
-    .poll(() => getComputedStyle(logout.element()).backgroundColor)
-    .not.toBe("rgba(0, 0, 0, 0)")
-
-  await logout.click()
-  expect(onLogout).toHaveBeenCalledTimes(1)
-  await expect.element(page.getByTestId("popup")).not.toBeVisible()
+  expect(page.getByTestId("popup").element().tagName).toBe("SECTION")
+  expect(page.getByTestId("settings").element().tagName).toBe("A")
 })

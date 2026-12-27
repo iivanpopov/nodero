@@ -1,195 +1,80 @@
-import { expect, it, vi } from "vite-plus/test"
-import { page, userEvent } from "vite-plus/test/browser"
+import { expect, it } from "vite-plus/test"
+import { page } from "vite-plus/test/browser"
 
-import ComboboxBasic from "../../../../tests/fixtures/combobox/combobox-basic.svelte"
-import ComboboxPolymorphic from "../../../../tests/fixtures/combobox/combobox-polymorphic.svelte"
+import type { AttachmentLog } from "../../../../tests/contract"
+import {
+  describeContract,
+  expectAttachmentsCleared,
+  expectSvelteApi,
+} from "../../../../tests/contract"
+import ComboboxDefault from "../../../../tests/fixtures/combobox/default.svelte"
+import ComboboxPolymorphic from "../../../../tests/fixtures/combobox/polymorphic.svelte"
 import { render } from "../../../../tests/render"
-import { Combobox } from "../../../index"
 
-const TRIGGER_TEST_ID = "trigger"
-const VALUE_TEST_ID = "value"
-const CHEVRON_TEST_ID = "chevron"
-const POPUP_TEST_ID = "popup"
-const INPUT_TEST_ID = "input"
-const CLEAR_TEST_ID = "clear"
-const LIST_TEST_ID = "list"
-const EMPTY_TEST_ID = "empty"
-const GROUP_TEST_ID = "group"
-const GROUP_LABEL_TEST_ID = "group-label"
-const SEPARATOR_TEST_ID = "separator"
+const ALWAYS_MOUNTED_PARTS = [
+  ["trigger", "trigger", "nds-combobox-trigger"],
+  ["value", "value", "nds-combobox-value"],
+  ["popup", "popup", "nds-combobox-popup"],
+  ["input", "input", "nds-combobox-input"],
+  ["list", "list", "nds-combobox-list"],
+  ["empty", "empty", "nds-combobox-empty"],
+  ["group", "group", "nds-combobox-group"],
+  ["group-label", "group-label", "nds-combobox-group-label"],
+  ["item-alpha", "item", "nds-combobox-item"],
+  ["check-alpha", "item-indicator", "nds-combobox-item-indicator"],
+  ["separator", "separator", "nds-combobox-separator"],
+] as const
 
-const getItemTestId = (value: string) => `item-${value}`
-const getCheckTestId = (value: string) => `check-${value}`
+describeContract(
+  { default: ComboboxDefault, polymorphic: ComboboxPolymorphic },
+  ({ component }) => {
+    it("Should apply design-system classes and rotate chevron when open", async () => {
+      render(component)
+      const trigger = page.getByTestId("trigger")
+      const chevron = page.getByTestId("chevron")
 
-it("Should render placeholder when no value is selected", () => {
-  render(ComboboxBasic, { value: "" })
-  const value = page.getByTestId(VALUE_TEST_ID).element()
+      ALWAYS_MOUNTED_PARTS.forEach(([testId, , className]) => {
+        expect(page.getByTestId(testId).element().classList.contains(className), className).toBe(
+          true,
+        )
+      })
 
-  expect(value.textContent?.trim()).toBe("Select workspace")
-  expect(Object.hasOwn(value.dataset, "placeholder")).toBe(true)
-})
+      await trigger.click()
+      await expect.element(page.getByTestId("popup")).toBeVisible()
+      await expect.poll(() => getComputedStyle(chevron.element()).rotate).toBe("-180deg")
+    })
 
-it("Should expose combobox semantics, group label relationship, and toggle open state", async () => {
-  render(ComboboxBasic)
-  const trigger = page.getByTestId(TRIGGER_TEST_ID)
-  const popup = page.getByTestId(POPUP_TEST_ID)
-  const value = page.getByTestId(VALUE_TEST_ID)
-  const chevron = page.getByTestId(CHEVRON_TEST_ID)
-  const list = page.getByTestId(LIST_TEST_ID).element()
-  const group = page.getByTestId(GROUP_TEST_ID).element()
-  const groupLabel = page.getByTestId(GROUP_LABEL_TEST_ID).element()
+    it("Should support class, style, --style-props, and @attach on every part", async () => {
+      const attachments: AttachmentLog = {}
+      const mounted = render(component, { attachments })
 
-  expect(trigger.element().getAttribute("aria-haspopup")).toBe("listbox")
-  expect(trigger.element().getAttribute("aria-expanded")).toBe("false")
-  expect(trigger.element().getAttribute("aria-controls")).toBe(list.id)
-  expect(value.element().textContent?.trim()).toBe("Alpha Team")
-  expect(Object.hasOwn(value.element().dataset, "placeholder")).toBe(false)
-  await expect.element(popup).not.toBeVisible()
+      await page.getByTestId("trigger").click()
+      await expect.element(page.getByTestId("popup")).toBeVisible()
 
-  await trigger.click()
-  await expect.element(popup).toBeVisible()
-  expect(trigger.element().getAttribute("aria-expanded")).toBe("true")
-  expect(document.activeElement).toBe(page.getByTestId(INPUT_TEST_ID).element())
-  expect(list.getAttribute("role")).toBe("listbox")
-  expect(list.getAttribute("aria-labelledby")).toBe(trigger.element().id)
-  expect(group.getAttribute("role")).toBe("group")
-  expect(group.getAttribute("aria-labelledby")).toBe(groupLabel.id)
-  expect(page.getByTestId(SEPARATOR_TEST_ID).element().tagName).toBe("HR")
-  expect(page.getByTestId(SEPARATOR_TEST_ID).element().getAttribute("aria-hidden")).toBe("true")
-  await expect.element(page.getByTestId(getCheckTestId("alpha"))).toBeVisible()
-  await expect.element(page.getByTestId(getCheckTestId("beta"))).not.toBeInTheDocument()
-  await expect.poll(() => getComputedStyle(chevron.element()).rotate).toBe("-180deg")
+      ALWAYS_MOUNTED_PARTS.forEach(([testId, part]) => {
+        expectSvelteApi(page.getByTestId(testId).element(), part, attachments)
+      })
 
-  await userEvent.keyboard("{Escape}")
-  await expect.element(popup).not.toBeVisible()
-  expect(trigger.element().getAttribute("aria-expanded")).toBe("false")
+      await page.getByTestId("input").fill("alpha")
+      await expect.element(page.getByTestId("clear")).toBeVisible()
+      expect(page.getByTestId("clear").element().classList.contains("nds-combobox-clear")).toBe(
+        true,
+      )
+      expectSvelteApi(page.getByTestId("clear").element(), "clear", attachments)
 
-  await trigger.click()
-  await expect.element(popup).toBeVisible()
-  await userEvent.click(document.body, { position: { x: 4, y: 4 } })
-  await expect.element(popup).not.toBeVisible()
-})
+      mounted.unmount()
+      expectAttachmentsCleared(
+        [...ALWAYS_MOUNTED_PARTS.map(([, part]) => part), "clear"],
+        attachments,
+      )
+    })
+  },
+)
 
-it("Should filter items by label and keywords, show empty state, clear, and reset on close", async () => {
-  render(ComboboxBasic)
-  const trigger = page.getByTestId(TRIGGER_TEST_ID)
-  const input = page.getByTestId(INPUT_TEST_ID)
-
-  await trigger.click()
-  await input.fill("staging")
-
-  await expect.element(page.getByTestId(getItemTestId("alpha"))).not.toBeVisible()
-  await expect.element(page.getByTestId(getItemTestId("beta"))).toBeVisible()
-  await expect.element(page.getByTestId(CLEAR_TEST_ID)).toBeVisible()
-  await expect.element(page.getByTestId(EMPTY_TEST_ID)).not.toBeVisible()
-  expect(page.getByTestId(EMPTY_TEST_ID).element().textContent?.trim()).toBe("")
-
-  await input.fill("zzzz")
-  await expect.element(page.getByTestId(EMPTY_TEST_ID)).toBeVisible()
-
-  await page.getByTestId(CLEAR_TEST_ID).click()
-  await expect.element(page.getByTestId(getItemTestId("alpha"))).toBeVisible()
-  await expect.element(page.getByTestId(getItemTestId("beta"))).toBeVisible()
-  expect(document.activeElement).toBe(input.element())
-
-  await input.fill("beta")
-  await userEvent.keyboard("{Escape}")
-  await expect.element(page.getByTestId(POPUP_TEST_ID)).not.toBeVisible()
-
-  await trigger.click()
-  expect((input.element() as HTMLInputElement).value).toBe("")
-  await expect.element(page.getByTestId(getItemTestId("alpha"))).toBeVisible()
-})
-
-it("Should navigate enabled options via aria-activedescendant and select with Enter", async () => {
-  const onValueChange = vi.fn()
-  const onSelectItem = vi.fn()
-  render(ComboboxBasic, { onValueChange, onSelectItem })
-
-  await page.getByTestId(TRIGGER_TEST_ID).click()
-  const input = page.getByTestId(INPUT_TEST_ID).element()
-  const alphaId = page.getByTestId(getItemTestId("alpha")).element().id
-  const betaId = page.getByTestId(getItemTestId("beta")).element().id
-
-  expect(input.getAttribute("aria-activedescendant")).toBe(alphaId)
-
-  await userEvent.keyboard("{ArrowDown}")
-  expect(input.getAttribute("aria-activedescendant")).toBe(betaId)
-  expect(document.activeElement).toBe(input)
-
-  await userEvent.keyboard("{ArrowDown}")
-  expect(input.getAttribute("aria-activedescendant")).toBe(alphaId)
-
-  await userEvent.keyboard("{ArrowUp}")
-  expect(input.getAttribute("aria-activedescendant")).toBe(betaId)
-
-  await userEvent.keyboard("{Home}")
-  expect(input.getAttribute("aria-activedescendant")).toBe(alphaId)
-
-  await userEvent.keyboard("{End}")
-  expect(input.getAttribute("aria-activedescendant")).toBe(betaId)
-
-  input.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }),
-  )
-  expect(onValueChange).not.toHaveBeenCalled()
-  await expect.element(page.getByTestId(POPUP_TEST_ID)).toBeVisible()
-
-  await userEvent.keyboard("{Enter}")
-  expect(onSelectItem).toHaveBeenCalledWith("beta")
-  expect(onValueChange).toHaveBeenCalledWith("beta")
-  await expect.element(page.getByTestId(POPUP_TEST_ID)).not.toBeVisible()
-  expect(page.getByTestId(VALUE_TEST_ID).element().textContent?.trim()).toBe("Beta Labs")
-  expect(document.activeElement).toBe(page.getByTestId(TRIGGER_TEST_ID).element())
-})
-
-it("Should select on click, move indicator, and ignore disabled items", async () => {
-  const onValueChange = vi.fn()
-  const onSelectItem = vi.fn()
-  render(ComboboxBasic, { onValueChange, onSelectItem })
-
-  await page.getByTestId(TRIGGER_TEST_ID).click()
-  await page.getByTestId(getItemTestId("gamma")).click({ force: true })
-  expect(onValueChange).not.toHaveBeenCalled()
-  expect(onSelectItem).not.toHaveBeenCalled()
-  await expect.element(page.getByTestId(POPUP_TEST_ID)).toBeVisible()
-
-  await page.getByTestId(getItemTestId("beta")).click()
-  expect(onSelectItem).toHaveBeenCalledWith("beta")
-  expect(onValueChange).toHaveBeenCalledWith("beta")
-  await expect.element(page.getByTestId(POPUP_TEST_ID)).not.toBeVisible()
-
-  await page.getByTestId(TRIGGER_TEST_ID).click()
-  await expect.element(page.getByTestId(getCheckTestId("alpha"))).not.toBeInTheDocument()
-  await expect.element(page.getByTestId(getCheckTestId("beta"))).toBeVisible()
-})
-
-it("Should render through the render snippet and merge props", async () => {
+it("Should render custom elements through render", () => {
   render(ComboboxPolymorphic)
-  const trigger = page.getByTestId(TRIGGER_TEST_ID)
-  const triggerEl = trigger.element() as HTMLButtonElement
-  const popupEl = page.getByTestId(POPUP_TEST_ID).element()
-  const inputEl = page.getByTestId(INPUT_TEST_ID).element()
-  const itemEl = page.getByTestId(getItemTestId("alpha")).element()
 
-  expect(triggerEl.classList.contains("nds-button")).toBe(true)
-  expect(triggerEl.classList.contains("nds-combobox-trigger")).toBe(true)
-  expect(triggerEl.classList.contains("custom-trigger")).toBe(true)
-  expect(triggerEl.style.letterSpacing).toBe("0.02em")
-  expect(popupEl.classList.contains("nds-combobox-popup")).toBe(true)
-  expect(popupEl.classList.contains("custom-popup")).toBe(true)
-  expect(inputEl.classList.contains("nds-combobox-input")).toBe(true)
-  expect(inputEl.classList.contains("custom-input")).toBe(true)
-  expect(itemEl.classList.contains("nds-combobox-item")).toBe(true)
-  expect(itemEl.classList.contains("custom-item")).toBe(true)
-
-  await trigger.click()
-  await expect.element(page.getByTestId(POPUP_TEST_ID)).toBeVisible()
-})
-
-it("Should require Combobox context", () => {
-  expect(() => render(Combobox.Trigger)).toThrow()
-  expect(() => render(Combobox.Popup)).toThrow()
-  expect(() => render(Combobox.Input)).toThrow()
-  expect(() => render(Combobox.Item, { value: "alpha" })).toThrow()
+  expect(page.getByTestId("popup").element().tagName).toBe("SECTION")
+  expect(page.getByTestId("list").element().tagName).toBe("UL")
+  expect(page.getByTestId("item-alpha").element().tagName).toBe("LI")
 })

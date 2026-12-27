@@ -18,6 +18,7 @@
   const deleteWorkspaceMutation = createMutation(() => deleteApiV1WorkspacesIdMutationOptions())
 
   const handleConfirm = async (event: MouseEvent & { currentTarget: HTMLButtonElement }) => {
+    if (deleteWorkspaceMutation.isPending) return
     // WHY: event.currentTarget is reset to null after awaiting the mutation.
     const dialog = event.currentTarget.closest("dialog")
     deleteError = ""
@@ -34,8 +35,9 @@
     await onDeleted()
   }
 
-  const titleId = $props.id()
-  const descriptionId = `${titleId}-description`
+  const uid = $props.id()
+  const titleId = `${uid}-title`
+  const descriptionId = `${uid}-description`
 </script>
 
 <div class="root">
@@ -46,10 +48,14 @@
       {/snippet}
     </AlertDialog.Trigger>
 
-    <AlertDialog.Popup aria-labelledby={titleId} aria-describedby={descriptionId}>
+    <AlertDialog.Popup
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      closedby={deleteWorkspaceMutation.isPending ? "none" : "closerequest"}
+    >
       <AlertDialog.Title id={titleId}>Delete workspace?</AlertDialog.Title>
       <AlertDialog.Description id={descriptionId}>
-        <strong>{workspace.name}</strong> and all associated data will be permanently removed.
+        <strong class="name">{workspace.name}</strong> and all associated data will be permanently removed.
       </AlertDialog.Description>
 
       {#if deleteError}
@@ -59,13 +65,21 @@
       <div class="footer">
         <AlertDialog.Close>
           {#snippet render(closeProps)}
-            <Button {...closeProps} variant="ghost" class="action" autofocus>Cancel</Button>
+            <Button
+              {...closeProps}
+              variant="ghost"
+              class="action"
+              autofocus
+              aria-disabled={deleteWorkspaceMutation.isPending ? "true" : undefined}
+            >
+              Cancel
+            </Button>
           {/snippet}
         </AlertDialog.Close>
         <Button
           variant="danger"
           class="action"
-          disabled={deleteWorkspaceMutation.isPending}
+          aria-disabled={deleteWorkspaceMutation.isPending ? "true" : undefined}
           aria-busy={deleteWorkspaceMutation.isPending ? "true" : undefined}
           onclick={handleConfirm}
         >
@@ -84,6 +98,10 @@
     :global(.action) {
       width: auto;
     }
+  }
+
+  .name {
+    overflow-wrap: anywhere;
   }
 
   .notice {

@@ -117,8 +117,10 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--border-highlight);
-      outline-offset: 2px;
+      text-decoration: underline;
+      text-decoration-color: var(--foreground);
+      text-underline-offset: 4px;
+      outline: 2px solid transparent;
     }
   }
 

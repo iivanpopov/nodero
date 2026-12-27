@@ -1,3 +1,7 @@
+import { Combobox as VesselCombobox } from "@iivanpopov/vessel"
+
+export const { Root } = VesselCombobox
+
 export { default as Clear } from "./clear.svelte"
 export { default as Empty } from "./empty.svelte"
 export { default as Group } from "./group.svelte"
@@ -7,7 +11,6 @@ export { default as Item } from "./item.svelte"
 export { default as ItemIndicator } from "./item-indicator.svelte"
 export { default as List } from "./list.svelte"
 export { default as Popup } from "./popup.svelte"
-export { default as Root } from "./root.svelte"
 export { default as Separator } from "./separator.svelte"
 export { default as Trigger } from "./trigger.svelte"
 export { default as Value } from "./value.svelte"

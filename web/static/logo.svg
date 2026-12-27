@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 303 293" fill="none">
+  <defs>
+    <clipPath id="p1" clipPathUnits="userSpaceOnUse">
+      <path d="M0 46 69 0 210 94v74L69 74v140L0 260Z" />
+    </clipPath>
+    <clipPath id="p2" clipPathUnits="userSpaceOnUse">
+      <path d="M303 247 234 293 93 199v-74l141 94V79l69-46Z" />
+    </clipPath>
+    <linearGradient id="stem-top" x1="0" y1="0" x2="69" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#45e5ab" />
+      <stop offset="100%" stop-color="#30cc93" />
+    </linearGradient>
+    <linearGradient id="stem-bot" x1="303" y1="293" x2="234" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#45e5ab" />
+      <stop offset="100%" stop-color="#30cc93" />
+    </linearGradient>
+    <linearGradient id="arm-top" x1="69" y1="37" x2="210" y2="131" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1d8559" />
+      <stop offset="45%" stop-color="#29b17a" />
+      <stop offset="100%" stop-color="#34d59a" />
+    </linearGradient>
+    <linearGradient id="arm-bot" x1="234" y1="256" x2="93" y2="162" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1d8559" />
+      <stop offset="45%" stop-color="#29b17a" />
+      <stop offset="100%" stop-color="#34d59a" />
+    </linearGradient>
+    <linearGradient id="ao-top" x1="69" y1="37" x2="122" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#000" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#000" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="ao-bot" x1="234" y1="256" x2="181" y2="221" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#000" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#000" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#p1)">
+    <path d="M0 46 69 0 210 94v74L69 74v140L0 260Z" fill="url(#stem-top)" />
+    <path d="M69 -1 210 94v74L69 74Z" fill="url(#arm-top)" />
+    <path d="M69 -1 210 94v74L69 74Z" fill="url(#ao-top)" />
+  </g>
+  <g clip-path="url(#p2)">
+    <path d="M303 247 234 293 93 199v-74l141 94V79l69-46Z" fill="url(#stem-bot)" />
+    <path d="M234 294 93 199v-74l141 94Z" fill="url(#arm-bot)" />
+    <path d="M234 294 93 199v-74l141 94Z" fill="url(#ao-bot)" />
+  </g>
+</svg>

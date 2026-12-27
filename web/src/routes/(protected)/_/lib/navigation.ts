@@ -14,9 +14,12 @@ export const openCreatedWorkspace = async (workspaceId: string) => {
   await goto(resolve("/(protected)/[workspaceId]", { workspaceId }))
 }
 
+export const isNavItemActive = (pathname: string, href: string, isHome = false) =>
+  pathname === href || (!isHome && pathname.startsWith(`${href}/`))
+
 export const getWorkspaceNavItems = (workspaceId?: string) => {
   if (!workspaceId) {
-    return [{ href: resolve("/(protected)"), label: "Home", icon: IconHome }]
+    return [{ href: resolve("/(protected)"), label: "Home", icon: IconHome, isHome: true }]
   }
 
   return [
@@ -24,21 +27,25 @@ export const getWorkspaceNavItems = (workspaceId?: string) => {
       href: resolve("/(protected)/[workspaceId]", { workspaceId }),
       label: "Home",
       icon: IconHome,
+      isHome: true,
     },
     {
       href: resolve("/(protected)/[workspaceId]/devices", { workspaceId }),
       label: "Device groups",
       icon: IconLaptop,
+      isHome: false,
     },
     {
       href: resolve("/(protected)/[workspaceId]/rules", { workspaceId }),
       label: "Rule groups",
       icon: IconBan,
+      isHome: false,
     },
     {
       href: resolve("/(protected)/[workspaceId]/settings", { workspaceId }),
       label: "Workspace settings",
       icon: IconSettings,
+      isHome: false,
     },
   ]
 }

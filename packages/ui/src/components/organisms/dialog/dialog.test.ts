@@ -1,169 +1,56 @@
-import { expect, it, vi } from "vite-plus/test"
-import { page, userEvent } from "vite-plus/test/browser"
+import { expect, it } from "vite-plus/test"
+import { page } from "vite-plus/test/browser"
 
-import DialogBare from "../../../../tests/fixtures/dialog/dialog-bare.svelte"
-import DialogBasic from "../../../../tests/fixtures/dialog/dialog-basic.svelte"
-import DialogForm from "../../../../tests/fixtures/dialog/dialog-form.svelte"
-import DialogPolymorphic from "../../../../tests/fixtures/dialog/dialog-polymorphic.svelte"
+import type { AttachmentLog } from "../../../../tests/contract"
+import {
+  describeContract,
+  expectAttachmentsCleared,
+  expectSvelteApi,
+} from "../../../../tests/contract"
+import DialogDefault from "../../../../tests/fixtures/dialog/default.svelte"
+import DialogPolymorphic from "../../../../tests/fixtures/dialog/polymorphic.svelte"
 import { render } from "../../../../tests/render"
-import { Dialog } from "../../../index"
 
-const getDialog = () => {
-  const el = document.querySelector<HTMLDialogElement>('[data-testid="popup"]')
-  if (!el) throw new Error("Dialog popup element not found")
-  return el
-}
+const DIALOG_PARTS = ["popup", "title", "description"] as const
 
-it("Should open as a modal and close with the close button", async () => {
-  render(DialogBasic)
-  const trigger = page.getByTestId("trigger")
-  const popup = page.getByTestId("popup")
+describeContract({ default: DialogDefault, polymorphic: DialogPolymorphic }, ({ component }) => {
+  it("Should apply design-system classes on wrapped dialog parts", async () => {
+    render(component)
 
-  await expect.element(popup).not.toBeVisible()
+    const trigger = page.getByTestId("trigger")
+    const popup = page.getByTestId("popup")
 
-  await trigger.click()
-  await expect.element(popup).toBeVisible()
-  expect(getDialog().matches(":modal")).toBe(true)
+    expect(popup.element().classList.contains("nds-dialog-popup")).toBe(true)
+    expect(page.getByTestId("title").element().classList.contains("nds-dialog-title")).toBe(true)
+    expect(
+      page.getByTestId("description").element().classList.contains("nds-dialog-description"),
+    ).toBe(true)
 
-  await page.getByTestId("close").click()
-  await expect.element(popup).not.toBeVisible()
-  expect(getDialog().open).toBe(false)
-})
-
-it("Should dismiss on Escape and backdrop click by default", async () => {
-  render(DialogBasic)
-  const trigger = page.getByTestId("trigger")
-  const popup = page.getByTestId("popup")
-
-  await trigger.click()
-  await expect.element(popup).toBeVisible()
-
-  await userEvent.keyboard("{Escape}")
-  await expect.element(popup).not.toBeVisible()
-
-  await trigger.click()
-  await expect.element(popup).toBeVisible()
-
-  await popup.click()
-  await expect.element(popup).toBeVisible()
-
-  await userEvent.click(document.body, { position: { x: 4, y: 4 } })
-  await expect.element(popup).not.toBeVisible()
-})
-
-it("Should dismiss on Escape but stay open on backdrop click for close requests only", async () => {
-  render(DialogBasic, { closedby: "closerequest" })
-  const popup = page.getByTestId("popup")
-
-  await page.getByTestId("trigger").click()
-  await expect.element(popup).toBeVisible()
-
-  await userEvent.click(document.body, { position: { x: 4, y: 4 } })
-  await expect.element(popup).toBeVisible()
-
-  await userEvent.keyboard("{Escape}")
-  await expect.element(popup).not.toBeVisible()
-})
-
-it("Should stay open on Escape and backdrop click when dismissal is disabled", async () => {
-  render(DialogBasic, { closedby: "none" })
-  const popup = page.getByTestId("popup")
-
-  await page.getByTestId("trigger").click()
-  await expect.element(popup).toBeVisible()
-
-  await userEvent.click(document.body, { position: { x: 4, y: 4 } })
-  await expect.element(popup).toBeVisible()
-
-  await userEvent.keyboard("{Escape}")
-  await expect.element(popup).toBeVisible()
-
-  await page.getByTestId("close").click()
-  await expect.element(popup).not.toBeVisible()
-})
-
-it("Should allow cancelling a close request and pass the return value on close", async () => {
-  let shouldCancel = true
-  const onCancel = vi.fn((event: Event) => {
-    if (shouldCancel) event.preventDefault()
-  })
-  const onClose = vi.fn()
-
-  render(DialogBasic, {
-    closeCommand: "request-close",
-    closeValue: "dismissed",
-    onCancel,
-    onClose,
+    await trigger.click()
+    await expect.element(popup).toBeVisible()
+    await page.getByTestId("close").click()
+    await expect.element(popup).not.toBeVisible()
   })
 
-  const popup = page.getByTestId("popup")
-  await page.getByTestId("trigger").click()
-  await expect.element(popup).toBeVisible()
+  it("Should support class, style, --style-props, and @attach on every part", async () => {
+    const attachments: AttachmentLog = {}
+    const mounted = render(component, { attachments })
 
-  await page.getByTestId("close").click()
-  expect(onCancel).toHaveBeenCalledTimes(1)
-  await expect.element(popup).toBeVisible()
+    await page.getByTestId("trigger").click()
+    await expect.element(page.getByTestId("popup")).toBeVisible()
 
-  shouldCancel = false
-  await page.getByTestId("close").click()
-  await expect.element(popup).not.toBeVisible()
-  expect(onClose).toHaveBeenCalledWith("dismissed")
+    DIALOG_PARTS.forEach((part) => {
+      expectSvelteApi(page.getByTestId(part).element(), part, attachments)
+    })
+
+    mounted.unmount()
+    expectAttachmentsCleared(DIALOG_PARTS, attachments)
+  })
 })
 
-it("Should close on dialog form submit and pass the return value", async () => {
-  const onClose = vi.fn()
-  render(DialogForm, { onClose })
-
-  const popup = page.getByTestId("popup")
-  await page.getByTestId("trigger").click()
-  await expect.element(popup).toBeVisible()
-
-  await page.getByTestId("form-submit").click()
-  await expect.element(popup).not.toBeVisible()
-  expect(onClose).toHaveBeenCalledWith("confirmed")
-})
-
-it("Should link title and description only when they are rendered", () => {
-  const withAll = render(DialogBasic)
-  const dialogWithAll = getDialog()
-  const title = page.getByTestId("title").element()
-  const description = page.getByTestId("description").element()
-
-  expect(dialogWithAll.getAttribute("aria-labelledby")).toBe(title.id)
-  expect(dialogWithAll.getAttribute("aria-describedby")).toBe(description.id)
-  withAll.unmount()
-
-  render(DialogBare)
-  const dialogWithout = getDialog()
-  expect(dialogWithout.getAttribute("aria-labelledby")).toBeNull()
-  expect(dialogWithout.getAttribute("aria-describedby")).toBeNull()
-})
-
-it("Should render through the render snippet and merge props", async () => {
+it("Should render custom elements through render", () => {
   render(DialogPolymorphic)
-  const trigger = page.getByTestId("trigger")
-  const triggerEl = trigger.element() as HTMLButtonElement
-  const closeEl = page.getByTestId("close").element() as HTMLButtonElement
-  const dialogEl = getDialog()
 
-  expect(triggerEl.classList.contains("nds-button")).toBe(true)
-  expect(triggerEl.classList.contains("custom-trigger")).toBe(true)
-  expect(triggerEl.style.letterSpacing).toBe("0.02em")
-  expect(triggerEl.getAttribute("commandfor")).toBe(dialogEl.id)
-  expect(triggerEl.getAttribute("command")).toBe("show-modal")
-
-  expect(closeEl.classList.contains("nds-button")).toBe(true)
-  expect(closeEl.classList.contains("custom-close")).toBe(true)
-  expect(closeEl.getAttribute("commandfor")).toBe(dialogEl.id)
-
-  await trigger.click()
-  await expect.element(page.getByTestId("popup")).toBeVisible()
-
-  await page.getByTestId("close").click()
-  await expect.element(page.getByTestId("popup")).not.toBeVisible()
-})
-
-it("Should require Dialog context", () => {
-  expect(() => render(Dialog.Trigger)).toThrow()
-  expect(() => render(Dialog.Popup)).toThrow()
+  expect(page.getByTestId("title").element().tagName).toBe("H2")
+  expect(page.getByTestId("description").element().tagName).toBe("DIV")
 })

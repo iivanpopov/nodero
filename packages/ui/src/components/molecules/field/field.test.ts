@@ -1,66 +1,47 @@
 import { expect, it } from "vite-plus/test"
-import { page, userEvent } from "vite-plus/test/browser"
+import { page } from "vite-plus/test/browser"
 
-import FieldBasic from "../../../../tests/fixtures/field/field-basic.svelte"
+import type { AttachmentLog } from "../../../../tests/contract"
+import {
+  describeContract,
+  expectAttachmentsCleared,
+  expectSvelteApi,
+} from "../../../../tests/contract"
+import FieldDefault from "../../../../tests/fixtures/field/default.svelte"
+import FieldPolymorphic from "../../../../tests/fixtures/field/polymorphic.svelte"
 import { render } from "../../../../tests/render"
-import { Field } from "../../../index"
 
-const ROOT_TEST_ID = "root"
-const LABEL_TEST_ID = "label"
-const CONTROL_TEST_ID = "control"
-const DESCRIPTION_TEST_ID = "description"
-const ERROR_TEST_ID = "error"
+const FIELD_PARTS = ["root", "label", "control", "description", "error"] as const
 
-it("Should wire label, description, and control relationships", () => {
-  render(FieldBasic)
-  const label = page.getByTestId(LABEL_TEST_ID).element() as HTMLLabelElement
-  const control = page.getByTestId(CONTROL_TEST_ID).element() as HTMLInputElement
-  const description = page.getByTestId(DESCRIPTION_TEST_ID).element()
-  const error = page.getByTestId(ERROR_TEST_ID).element()
+describeContract({ default: FieldDefault, polymorphic: FieldPolymorphic }, ({ component }) => {
+  it("Should apply design-system classes on every field part", () => {
+    render(component, { errors: ["Required"] })
 
-  expect(label.htmlFor).toBe(control.id)
-  expect(control.getAttribute("aria-describedby")).toBe(description.id)
-  expect(control.getAttribute("aria-invalid")).toBeNull()
-  expect(error.getAttribute("role")).toBe("status")
-  expect(error.textContent?.trim()).toBe("")
+    expect(page.getByTestId("root").element().classList.contains("nds-field")).toBe(true)
+    expect(page.getByTestId("label").element().classList.contains("nds-field-label")).toBe(true)
+    expect(page.getByTestId("control").element().classList.contains("nds-input")).toBe(true)
+    expect(
+      page.getByTestId("description").element().classList.contains("nds-field-description"),
+    ).toBe(true)
+    expect(page.getByTestId("error").element().classList.contains("nds-field-error")).toBe(true)
+  })
+
+  it("Should support class, style, --style-props, and @attach on every part", () => {
+    const attachments: AttachmentLog = {}
+    const mounted = render(component, { errors: ["Required"], attachments })
+
+    FIELD_PARTS.forEach((part) => {
+      expectSvelteApi(page.getByTestId(part).element(), part, attachments)
+    })
+
+    mounted.unmount()
+    expectAttachmentsCleared(FIELD_PARTS, attachments)
+  })
 })
 
-it("Should display error message, mark field invalid, and link error in aria-describedby", async () => {
-  render(FieldBasic, { errors: [{ message: "Enter a workspace name." }] })
-  const root = page.getByTestId(ROOT_TEST_ID).element() as HTMLElement
-  const control = page.getByTestId(CONTROL_TEST_ID).element() as HTMLInputElement
-  const description = page.getByTestId(DESCRIPTION_TEST_ID).element()
-  const error = page.getByTestId(ERROR_TEST_ID)
+it("Should render custom elements through render", () => {
+  render(FieldPolymorphic, { errors: ["Required"] })
 
-  await expect.element(error).toBeVisible()
-  expect(error.element().textContent?.trim()).toBe("Enter a workspace name.")
-  expect(Object.hasOwn(root.dataset, "invalid")).toBe(true)
-  expect(control.getAttribute("aria-invalid")).toBe("true")
-  expect(control.getAttribute("aria-describedby")).toBe(`${description.id} ${error.element().id}`)
-})
-
-it("Should propagate disabled state to control and root", () => {
-  render(FieldBasic, { disabled: true })
-  const root = page.getByTestId(ROOT_TEST_ID).element() as HTMLElement
-  const control = page.getByTestId(CONTROL_TEST_ID).element() as HTMLInputElement
-
-  expect(Object.hasOwn(root.dataset, "disabled")).toBe(true)
-  expect(control.disabled).toBe(true)
-})
-
-it("Should focus control when clicking label and allow typing", async () => {
-  render(FieldBasic)
-  const control = page.getByTestId(CONTROL_TEST_ID).element() as HTMLInputElement
-
-  await page.getByTestId(LABEL_TEST_ID).click()
-  expect(document.activeElement).toBe(control)
-
-  await userEvent.keyboard("Nodero")
-  expect(control.value).toBe("Nodero")
-})
-
-it("Should require Field context", () => {
-  expect(() => render(Field.Label)).toThrow()
-  expect(() => render(Field.Control)).toThrow()
-  expect(() => render(Field.Error)).toThrow()
+  expect(page.getByTestId("root").element().tagName).toBe("SECTION")
+  expect(page.getByTestId("control").element().tagName).toBe("TEXTAREA")
 })

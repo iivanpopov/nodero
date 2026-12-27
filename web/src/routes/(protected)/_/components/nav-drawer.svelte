@@ -5,7 +5,7 @@
 
   import IconCancel from "~icons/hugeicons/cancel-01"
 
-  import { getWorkspaceNavItems } from "../lib/navigation.ts"
+  import { getWorkspaceNavItems, isNavItemActive } from "../lib/navigation.ts"
   import { getWorkspaceContext } from "../lib/workspace-context.svelte.ts"
 
   const workspaceCtx = getWorkspaceContext()
@@ -23,7 +23,7 @@
     <Drawer.Close>
       {#snippet render(closeProps)}
         <a {...closeProps} href={homeHref} class="logo">
-          <img src="/favicon.svg" alt="" width="20" height="20" />
+          <img src="/logo.svg" alt="" width="20" height="20" />
           <span>Nodero</span>
         </a>
       {/snippet}
@@ -49,7 +49,9 @@
                   <a
                     {...linkProps}
                     href={item.href}
-                    aria-current={page.url.pathname === item.href ? "page" : null}
+                    aria-current={isNavItemActive(page.url.pathname, item.href, item.isHome)
+                      ? "page"
+                      : null}
                   >
                     <item.icon class="icon" />
                     <span>{item.label}</span>
@@ -85,8 +87,10 @@
     border-radius: var(--rounded-md);
 
     &:focus-visible {
-      outline: 2px solid var(--border-highlight);
-      outline-offset: 2px;
+      text-decoration: underline;
+      text-decoration-color: var(--foreground);
+      text-underline-offset: 4px;
+      outline: 2px solid transparent;
     }
   }
 

@@ -22,10 +22,10 @@ pub fn get_device_id() -> io::Result<String> {
 
     match fs::read_to_string(&path) {
         Ok(data) => {
-            if let Ok(uuid) = Uuid::parse_str(data.trim()) {
-                if uuid.get_variant() == Variant::RFC4122 {
-                    return Ok(uuid.to_string());
-                }
+            if let Ok(uuid) = Uuid::parse_str(data.trim())
+                && uuid.get_variant() == Variant::RFC4122
+            {
+                return Ok(uuid.to_string());
             }
         }
         Err(error) if error.kind() == io::ErrorKind::NotFound => {}

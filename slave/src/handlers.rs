@@ -35,6 +35,7 @@ pub async fn handle_udp_payload(payload: Payload, source_addr: SocketAddr, ctx: 
 pub async fn handle_tcp_connection(stream: TcpStream, addr: SocketAddr, ctx: &Context) {
     let (reader, mut writer) = stream.into_split();
     let (tx, mut rx) = mpsc::channel(8);
+    let weak_tx = tx.downgrade();
 
     *ctx.tx.lock().await = Some(tx);
 
@@ -52,7 +53,14 @@ pub async fn handle_tcp_connection(stream: TcpStream, addr: SocketAddr, ctx: &Co
         () = write => {},
     }
 
-    *ctx.tx.lock().await = None;
+    let mut current_tx = ctx.tx.lock().await;
+    if current_tx.as_ref().is_some_and(|current| {
+        weak_tx
+            .upgrade()
+            .is_some_and(|own| current.same_channel(&own))
+    }) {
+        *current_tx = None;
+    }
 }
 
 async fn read_tcp(mut reader: OwnedReadHalf, ctx: &Context) {
@@ -75,10 +83,6 @@ async fn read_tcp(mut reader: OwnedReadHalf, ctx: &Context) {
     }
 }
 
-pub async fn handle_tcp_payload(payload: Payload, _ctx: &Context) {
-    match payload {
-        _ => {
-            warn!("unexpected payload");
-        }
-    }
+pub async fn handle_tcp_payload(_payload: Payload, _ctx: &Context) {
+    warn!("unexpected payload");
 }

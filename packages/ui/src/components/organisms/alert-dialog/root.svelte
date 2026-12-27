@@ -1,11 +1,9 @@
 <script lang="ts">
-  import type { AlertDialogRootProps } from "./types"
-  import { Root as DialogRoot } from "../dialog"
+  import { AlertDialog as VesselAlertDialog } from "@iivanpopov/vessel"
 
-  // WHY: Alert dialogs require explicit dismissal or Escape, never accidental backdrop clicks.
-  let { id, closedby = "closerequest", children }: AlertDialogRootProps = $props()
+  import type { AlertDialogRootProps } from "./types"
+
+  let { ...external }: AlertDialogRootProps = $props()
 </script>
 
-<DialogRoot {id} {closedby}>
-  {@render children?.()}
-</DialogRoot>
+<VesselAlertDialog.Root {...external} />

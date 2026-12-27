@@ -9,6 +9,7 @@ vp = "1.11.1"
 
 [env]
 _.file = ".env"
+PLAYWRIGHT_BROWSERS_PATH = "{{config_root}}/.local/playwright"
 
 [tasks.master-build]
 description = "Build master"

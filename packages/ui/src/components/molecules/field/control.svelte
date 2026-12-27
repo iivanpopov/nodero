@@ -1,25 +1,23 @@
 <script lang="ts">
+  import { Field as VesselField } from "@iivanpopov/vessel"
+
   import type { FieldControlProps } from "./types"
   import { Input } from "../../atoms/input"
-  import { getFieldContext } from "./context"
 
-  let { value = $bindable(""), render, ...external }: FieldControlProps = $props()
-
-  const ctx = getFieldContext()
-
-  const controlProps = $derived({
-    id: ctx.controlId,
-    disabled: ctx.disabled || undefined,
-    "aria-invalid": ctx.invalid ? ("true" as const) : undefined,
-    "aria-describedby":
-      [external["aria-describedby"], ctx.hasError ? ctx.errorId : undefined]
-        .filter(Boolean)
-        .join(" ") || undefined,
-  })
+  let {
+    value = $bindable(""),
+    render: externalRender,
+    size,
+    ...external
+  }: FieldControlProps = $props()
 </script>
 
-{#if render}
-  <Input {...external} {...controlProps} {render} />
-{:else}
-  <Input {...external} {...controlProps} bind:value />
-{/if}
+<VesselField.Control {...external}>
+  {#snippet render(controlProps)}
+    {#if externalRender}
+      <Input {...controlProps} {size} render={externalRender} />
+    {:else}
+      <Input {...controlProps} {size} bind:value />
+    {/if}
+  {/snippet}
+</VesselField.Control>

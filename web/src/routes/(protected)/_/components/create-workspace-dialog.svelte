@@ -17,7 +17,7 @@
 
   let dialog = $state<HTMLDialogElement>()
   const nameField = new a.Field({ schema: workspaceNameSchema })
-  const createWorkspace = createMutation(() => postApiV1WorkspacesMutationOptions())
+  const createWorkspaceMutation = createMutation(() => postApiV1WorkspacesMutationOptions())
 
   export const open = () => {
     nameField.reset("")
@@ -27,10 +27,13 @@
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
+    if (createWorkspaceMutation.isPending) return
     const result = await nameField.validate({ focus: true })
     if (!result.valid) return
 
-    const created = await toResult(createWorkspace.mutateAsync({ body: { name: result.value } }))
+    const created = await toResult(
+      createWorkspaceMutation.mutateAsync({ body: { name: result.value } }),
+    )
     if (!created.ok) {
       nameField.setError(formatApiError(created.error, "Failed to create workspace."), {
         focus: true,
@@ -42,12 +45,17 @@
     await onCreated(String(created.data.id))
   }
 
-  const titleId = $props.id()
-  const descriptionId = `${titleId}-description`
+  const uid = $props.id()
+  const titleId = `${uid}-title`
+  const descriptionId = `${uid}-description`
 </script>
 
 <Dialog.Root>
-  <Dialog.Popup aria-labelledby={titleId} aria-describedby={descriptionId}>
+  <Dialog.Popup
+    aria-labelledby={titleId}
+    aria-describedby={descriptionId}
+    closedby={createWorkspaceMutation.isPending ? "none" : "any"}
+  >
     {#snippet render(dialogProps)}
       <dialog {...dialogProps} bind:this={dialog}>
         <Dialog.Title id={titleId}>Create workspace</Dialog.Title>
@@ -69,19 +77,27 @@
           <div class="footer">
             <Dialog.Close>
               {#snippet render(closeProps)}
-                <Button {...closeProps} variant="ghost" class="action">Cancel</Button>
+                <Button
+                  {...closeProps}
+                  variant="ghost"
+                  class="action"
+                  aria-disabled={createWorkspaceMutation.isPending ? "true" : undefined}
+                >
+                  Cancel
+                </Button>
               {/snippet}
             </Dialog.Close>
             <Button
               type="submit"
+              variant="brand"
               class="action"
-              disabled={createWorkspace.isPending}
-              aria-busy={createWorkspace.isPending ? "true" : undefined}
+              aria-disabled={createWorkspaceMutation.isPending ? "true" : undefined}
+              aria-busy={createWorkspaceMutation.isPending ? "true" : undefined}
             >
-              {#if createWorkspace.isPending}
+              {#if createWorkspaceMutation.isPending}
                 <Spinner size="sm" />
               {/if}
-              Create workspace
+              Create
             </Button>
           </div>
         </form>

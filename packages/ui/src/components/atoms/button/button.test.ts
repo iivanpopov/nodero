@@ -1,20 +1,56 @@
-import { expect, it } from "vite-plus/test"
+import { expect, it, vi } from "vite-plus/test"
 import { page } from "vite-plus/test/browser"
 
+import type { AttachmentLog } from "../../../../tests/contract"
+import {
+  describeContract,
+  expectAttachmentsCleared,
+  expectSvelteApi,
+  resolveToken,
+} from "../../../../tests/contract"
 import ButtonTypography from "../../../../tests/fixtures/button/button-typography.svelte"
+import ButtonDefault from "../../../../tests/fixtures/button/default.svelte"
+import ButtonPolymorphic from "../../../../tests/fixtures/button/polymorphic.svelte"
 import { render } from "../../../../tests/render"
-import { Button } from "../../../index"
 
 const BUTTON_TEST_ID = "button"
 
-const resolveTokenColor = (token: string) => {
-  const probe = document.createElement("span")
-  probe.style.color = `var(${token})`
-  document.body.append(probe)
-  const color = getComputedStyle(probe).color
-  probe.remove()
-  return color
-}
+describeContract({ default: ButtonDefault, polymorphic: ButtonPolymorphic }, ({ component }) => {
+  it("Should render brand variant with brand background and dark foreground", () => {
+    const brandColor = resolveToken("color", "--brand")
+    const backgroundColor = resolveToken("color", "--background")
+    render(component, { variant: "brand" })
+    const button = page.getByTestId(BUTTON_TEST_ID).element()
+
+    expect(button.classList.contains("nds-button")).toBe(true)
+    expect(getComputedStyle(button).backgroundColor).toBe(brandColor)
+    expect(getComputedStyle(button).color).toBe(backgroundColor)
+  })
+
+  it("Should render danger variant in danger color and tint on hover", async () => {
+    const dangerColor = resolveToken("color", "--danger")
+    render(component, { variant: "danger" })
+    const button = page.getByTestId(BUTTON_TEST_ID)
+
+    expect(getComputedStyle(button.element()).color).toBe(dangerColor)
+
+    await button.hover()
+    await expect.poll(() => getComputedStyle(button.element()).borderColor).toBe(dangerColor)
+    await expect
+      .poll(() => getComputedStyle(button.element()).backgroundColor)
+      .not.toBe("rgba(0, 0, 0, 0)")
+  })
+
+  it("Should support class, style, --style-props, and @attach", () => {
+    const attachments: AttachmentLog = {}
+    const mounted = render(component, { attachments })
+
+    expectSvelteApi(page.getByTestId(BUTTON_TEST_ID).element(), "button", attachments)
+
+    mounted.unmount()
+    expectAttachmentsCleared(["button"], attachments)
+  })
+})
 
 it("Should inherit the button text color across rest and hover states", async () => {
   render(ButtonTypography)
@@ -31,31 +67,13 @@ it("Should inherit the button text color across rest and hover states", async ()
     .toBe(getComputedStyle(button.element()).color)
 })
 
-it("Should render danger variant in danger color and tint on hover", async () => {
-  const dangerColor = resolveTokenColor("--danger")
-  render(Button, { variant: "danger", "data-testid": BUTTON_TEST_ID })
-  const button = page.getByTestId(BUTTON_TEST_ID)
+it("Should render custom element without type=button and preserve disabled guard", () => {
+  const onClick = vi.fn()
+  render(ButtonPolymorphic, { ariaDisabled: true, onClick })
 
-  expect(getComputedStyle(button.element()).color).toBe(dangerColor)
-
-  await button.hover()
-  await expect.poll(() => getComputedStyle(button.element()).borderColor).toBe(dangerColor)
-  await expect
-    .poll(() => getComputedStyle(button.element()).backgroundColor)
-    .not.toBe("rgba(0, 0, 0, 0)")
-})
-
-it("Should block activation when aria-disabled", () => {
-  let clicks = 0
-  render(Button, {
-    "aria-disabled": "true",
-    "data-testid": BUTTON_TEST_ID,
-    onclick: () => {
-      clicks += 1
-    },
-  })
-  const button = page.getByTestId(BUTTON_TEST_ID).element() as HTMLButtonElement
-
-  button.click()
-  expect(clicks).toBe(0)
+  const link = page.getByTestId(BUTTON_TEST_ID).element() as HTMLAnchorElement
+  expect(link.tagName).toBe("A")
+  expect(link.getAttribute("type")).toBeNull()
+  link.click()
+  expect(onClick).not.toHaveBeenCalled()
 })

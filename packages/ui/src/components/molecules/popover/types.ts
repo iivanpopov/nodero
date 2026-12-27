@@ -1,32 +1,11 @@
-import type { Snippet } from "svelte"
-import type { HTMLAttributes, HTMLButtonAttributes, SvelteHTMLElements } from "svelte/elements"
+import type { Popover } from "@iivanpopov/vessel"
 
-import type { PolymorphicProps } from "../../../internal/types"
-
-export type PopoverMode = "auto" | "manual" | "hint"
-export type PopoverSide = "top" | "bottom" | "left" | "right"
-export type PopoverAlign = "start" | "center" | "end"
-
-export interface PopoverRootProps {
-  id?: string
-  mode?: PopoverMode
-  children?: Snippet
-}
-
-export type PopoverTriggerProps = Omit<HTMLButtonAttributes, "popovertargetaction"> &
-  PolymorphicProps & {
-    action?: "toggle" | "show" | "hide"
-  }
-
-export type PopoverPopupProps = HTMLAttributes<HTMLDivElement> &
-  PolymorphicProps & {
-    side?: PopoverSide
-    align?: PopoverAlign
-    sideOffset?: number
-  }
-
-export type PopoverTitleProps = SvelteHTMLElements["h2"] & PolymorphicProps
-
-export type PopoverDescriptionProps = SvelteHTMLElements["p"] & PolymorphicProps
-
-export type PopoverCloseProps = HTMLButtonAttributes & PolymorphicProps
+export type PopoverAlign = Popover.Align
+export type PopoverCloseProps = Popover.CloseProps
+export type PopoverDescriptionProps = Popover.DescriptionProps
+export type PopoverMode = Popover.Mode
+export type PopoverPopupProps = Popover.PopupProps
+export type PopoverRootProps = Popover.RootProps
+export type PopoverSide = Popover.Side
+export type PopoverTitleProps = Popover.TitleProps
+export type PopoverTriggerProps = Popover.TriggerProps

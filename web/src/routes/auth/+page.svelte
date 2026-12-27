@@ -27,7 +27,7 @@
       {/snippet}
     </Button>
   </div>
-  <img src="/favicon.svg" alt="Nodero logo" width="517" height="500" class="logo" />
+  <img src="/logo.svg" alt="Nodero logo" width="517" height="500" class="logo" />
 </main>
 
 <style>

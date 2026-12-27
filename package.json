@@ -6,14 +6,15 @@
     "prepare": "lefthook install --reset-hooks-path",
     "fmt": "vp fmt",
     "lint": "vp lint",
-    "lint:css": "stylelint --allow-empty-input '{web,desktop}/src/**/*.{css,svelte}'",
+    "lint:css": "stylelint --allow-empty-input '{web,desktop,packages/*}/src/**/*.{css,svelte}'",
     "check": "vp check && pnpm lint:css",
+    "setup:local": "bash scripts/setup-local.sh",
     "test": "pnpm --filter web test"
   },
   "devDependencies": {
     "@iivanpopov/lefthook": "^0.1.0",
     "@iivanpopov/oxfmt": "^0.1.0",
-    "@iivanpopov/oxlint": "^0.1.2",
+    "@iivanpopov/oxlint": "^0.3.0",
     "@rofd/lint": "^0.4.0",
     "@rofd/stylelint": "^0.2.0",
     "lefthook": "^2.3.3",

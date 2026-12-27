@@ -6,6 +6,7 @@ import { mockSession, mockWorkspaces, WORKSPACES_PATH } from "../../playwright/s
 import { mockResponse, trackRequests, waitRequest, waitResponse } from "../../playwright/utils"
 import {
   CONFIRM_DELETE_BUTTON_NAME,
+  CONFIRM_CREATE_BUTTON_NAME,
   CREATE_BUTTON_NAME,
   DELETE_BUTTON_NAME,
   DESIGN,
@@ -45,7 +46,7 @@ test("Should open the newly created workspace from the switcher", async ({ page 
   await Promise.all([
     waitRequest(page, { ...CREATE, body: { name: ENGINEERING.name } }),
     waitResponse(page, CREATE),
-    dialog.getByRole("button", { name: CREATE_BUTTON_NAME }).click(),
+    dialog.getByRole("button", { name: CONFIRM_CREATE_BUTTON_NAME }).click(),
   ])
 
   await expect(page).toHaveURL(ENGINEERING_URL)
@@ -69,7 +70,7 @@ test("Should open empty home for an empty account and create the first workspace
   await Promise.all([
     waitRequest(page, { ...CREATE, body: { name: DESIGN.name } }),
     waitResponse(page, CREATE),
-    dialog.getByRole("button", { name: CREATE_BUTTON_NAME }).click(),
+    dialog.getByRole("button", { name: CONFIRM_CREATE_BUTTON_NAME }).click(),
   ])
 
   await expect(page).toHaveURL(DESIGN_URL)

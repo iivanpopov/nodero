@@ -1,25 +1,12 @@
 <script lang="ts">
-  import type { SvelteHTMLElements } from "svelte/elements"
+  import { Dialog as VesselDialog } from "@iivanpopov/vessel"
 
   import type { DialogTitleProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
 
-  let { render, children, ...external }: DialogTitleProps = $props()
-
-  const internal: SvelteHTMLElements["h1"] = {
-    class: "nds-dialog-title",
-  }
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: DialogTitleProps = $props()
 </script>
 
-{#if render}
-  {@render render(merged)}
-{:else}
-  <h1 {...merged}>
-    {@render children?.()}
-  </h1>
-{/if}
+<VesselDialog.Title {...external} class={["nds-dialog-title", className]} />
 
 <style>
   @layer nds {
@@ -27,8 +14,8 @@
       font-size: var(--typography-md);
       font-weight: 500;
       line-height: 1.5;
-      letter-spacing: -0.01em;
       color: var(--foreground);
+      letter-spacing: -0.01em;
       text-wrap: balance;
     }
   }

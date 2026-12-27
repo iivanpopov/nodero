@@ -1,23 +1,11 @@
 <script lang="ts">
-  import type { HTMLDialogAttributes } from "svelte/elements"
+  import { AlertDialog as VesselAlertDialog } from "@iivanpopov/vessel"
 
   import type { AlertDialogPopupProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
-  import { Popup as DialogPopup } from "../dialog"
 
-  let { render, children, ...external }: AlertDialogPopupProps = $props()
+  import "../dialog/popup.css"
 
-  const internal: HTMLDialogAttributes = {
-    role: "alertdialog",
-  }
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: AlertDialogPopupProps = $props()
 </script>
 
-{#if render}
-  <DialogPopup {render} {...merged} />
-{:else}
-  <DialogPopup {...merged}>
-    {@render children?.()}
-  </DialogPopup>
-{/if}
+<VesselAlertDialog.Popup {...external} class={["nds-dialog-popup", className]} />

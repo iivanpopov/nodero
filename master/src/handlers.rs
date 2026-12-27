@@ -109,10 +109,6 @@ async fn read_tcp(mut reader: OwnedReadHalf, device_id: &str, ctx: &Arc<Context>
     }
 }
 
-async fn handle_tcp_payload(payload: Payload, _device_id: &str, _ctx: &Arc<Context>) {
-    match payload {
-        _ => {
-            warn!("unexpected payload");
-        }
-    }
+async fn handle_tcp_payload(_payload: Payload, _device_id: &str, _ctx: &Arc<Context>) {
+    warn!("unexpected payload");
 }

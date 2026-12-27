@@ -1,25 +1,12 @@
 <script lang="ts">
-  import type { SvelteHTMLElements } from "svelte/elements"
+  import { Popover as VesselPopover } from "@iivanpopov/vessel"
 
   import type { PopoverDescriptionProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
 
-  let { render, children, ...external }: PopoverDescriptionProps = $props()
-
-  const internal: SvelteHTMLElements["p"] = {
-    class: "nds-popover-description",
-  }
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: PopoverDescriptionProps = $props()
 </script>
 
-{#if render}
-  {@render render(merged)}
-{:else}
-  <p {...merged}>
-    {@render children?.()}
-  </p>
-{/if}
+<VesselPopover.Description {...external} class={["nds-popover-description", className]} />
 
 <style>
   @layer nds {
@@ -27,8 +14,8 @@
       font-size: var(--typography-sm);
       font-weight: 400;
       line-height: 1.5;
-      letter-spacing: 0.01em;
       color: var(--muted-foreground);
+      letter-spacing: 0.01em;
       text-wrap: pretty;
     }
   }

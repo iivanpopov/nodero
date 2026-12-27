@@ -3,6 +3,110 @@
 * Do not edit manually.
 */
 
+export type APIKeyDTO = {
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  /**
+   * Format: `int64`
+   */
+  device_group_id: number;
+  /**
+   * Format: `int64`
+   */
+  id: number;
+  key_prefix: string;
+  note: string;
+}
+
+export type CreateAPIKeyBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/CreateAPIKeyBody.json
+   */
+  readonly $schema?: string;
+  api_key: string;
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  /**
+   * Format: `int64`
+   */
+  device_group_id: number;
+  /**
+   * Format: `int64`
+   */
+  id: number;
+  key_prefix: string;
+  note: string;
+}
+
+export type CreateAPIKeyRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/CreateAPIKeyRequestBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * @maxLength 255
+   * @example Main router master agent
+   */
+  note?: string;
+}
+
+export type CreateDeviceGroupBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/CreateDeviceGroupBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * Format: `int64`
+   */
+  api_key_count: number;
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  /**
+   * Format: `int64`
+   */
+  device_count: number;
+  /**
+   * Format: `int64`
+   */
+  id: number;
+  name: string;
+  /**
+   * Format: `int64`
+   */
+  workspace_id: number;
+}
+
+export type CreateDeviceGroupRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/CreateDeviceGroupRequestBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   * @example Home lab
+   */
+  name: string;
+}
+
 export type CreateWorkspaceBody = {
   /**
    * @description A URL to the JSON Schema for this object.
@@ -18,7 +122,7 @@ export type CreateWorkspaceBody = {
   /**
    * Format: `int64`
    */
-  id: bigint;
+  id: number;
   name: string;
 }
 
@@ -36,6 +140,30 @@ export type CreateWorkspaceRequestBody = {
    * @example My Team
    */
   name: string;
+}
+
+export type DeviceGroupDTO = {
+  /**
+   * Format: `int64`
+   */
+  api_key_count: number;
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  /**
+   * Format: `int64`
+   */
+  device_count: number;
+  /**
+   * Format: `int64`
+   */
+  id: number;
+  name: string;
+  /**
+   * Format: `int64`
+   */
+  workspace_id: number;
 }
 
 export type ErrorDetail = {
@@ -83,7 +211,7 @@ export type ErrorModel = {
    * Format: `int64`
    * @example 400
    */
-  status?: bigint;
+  status?: number;
   /**
    * @description A short, human-readable summary of the problem type. This value should not change between occurrences of the error.
    * @example Bad Request
@@ -115,7 +243,7 @@ export type GetCurrentUserBody = {
   /**
    * Format: `int64`
    */
-  id: bigint;
+  id: number;
 }
 
 export type LoginWithGoogleBody = {
@@ -133,6 +261,53 @@ export type LoginWithGoogleBody = {
   token: string;
 }
 
+export type UpdateDeviceGroupBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/UpdateDeviceGroupBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * Format: `int64`
+   */
+  api_key_count: number;
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  /**
+   * Format: `int64`
+   */
+  device_count: number;
+  /**
+   * Format: `int64`
+   */
+  id: number;
+  name: string;
+  /**
+   * Format: `int64`
+   */
+  workspace_id: number;
+}
+
+export type UpdateDeviceGroupRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/UpdateDeviceGroupRequestBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   * @example Office
+   */
+  name: string;
+}
+
 export type UpdateWorkspaceBody = {
   /**
    * @description A URL to the JSON Schema for this object.
@@ -148,7 +323,7 @@ export type UpdateWorkspaceBody = {
   /**
    * Format: `int64`
    */
-  id: bigint;
+  id: number;
   name: string;
 }
 
@@ -176,7 +351,7 @@ export type WorkspaceDTO = {
   /**
    * Format: `int64`
    */
-  id: bigint;
+  id: number;
   name: string;
 }
 
@@ -323,7 +498,7 @@ export type DeleteApiV1WorkspacesIdPath = {
    * Format: `int64`
    * @minimum 1
    */
-  id: bigint;
+  id: number;
 }
 
 export type DeleteApiV1WorkspacesIdStatus204 = unknown
@@ -354,7 +529,7 @@ export type PatchApiV1WorkspacesIdPath = {
    * Format: `int64`
    * @minimum 1
    */
-  id: bigint;
+  id: number;
 }
 
 export type PatchApiV1WorkspacesIdStatus200 = UpdateWorkspaceBody
@@ -379,3 +554,268 @@ export type PatchApiV1WorkspacesIdResponses = {
  * @description Union of all possible responses
  */
 export type PatchApiV1WorkspacesIdResponse = PatchApiV1WorkspacesIdStatus200
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsStatus200 = DeviceGroupDTO[] | null
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsStatusDefault = ErrorModel
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsOptions = {
+  body?: never;
+  path: GetApiV1WorkspacesWorkspaceIdDeviceGroupsPath;
+  query?: never;
+  headers?: never;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsResponses = {
+  '200': GetApiV1WorkspacesWorkspaceIdDeviceGroupsStatus200;
+  default: GetApiV1WorkspacesWorkspaceIdDeviceGroupsStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsResponse = GetApiV1WorkspacesWorkspaceIdDeviceGroupsStatus200
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsStatus201 = CreateDeviceGroupBody
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsStatusDefault = ErrorModel
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsBody = Omit<NonNullable<CreateDeviceGroupRequestBody>, '$schema'>
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsOptions = {
+  body: PostApiV1WorkspacesWorkspaceIdDeviceGroupsBody;
+  path: PostApiV1WorkspacesWorkspaceIdDeviceGroupsPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsResponses = {
+  '201': PostApiV1WorkspacesWorkspaceIdDeviceGroupsStatus201;
+  default: PostApiV1WorkspacesWorkspaceIdDeviceGroupsStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsResponse = PostApiV1WorkspacesWorkspaceIdDeviceGroupsStatus201
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * @description Device group ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  group_id: number;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus200 = APIKeyDTO[] | null
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatusDefault = ErrorModel
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions = {
+  body?: never;
+  path: GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPath;
+  query?: never;
+  headers?: never;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses = {
+  '200': GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus200;
+  default: GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponse = GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus200
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * @description Device group ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  group_id: number;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus201 = CreateAPIKeyBody
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatusDefault = ErrorModel
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysBody = Omit<NonNullable<CreateAPIKeyRequestBody>, '$schema'>
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions = {
+  body: PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysBody;
+  path: PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses = {
+  '201': PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus201;
+  default: PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponse = PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus201
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * @description Device group ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  group_id: number;
+  /**
+   * @description API key ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  key_id: number;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatus204 = unknown
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatusDefault = ErrorModel
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdOptions = {
+  body?: never;
+  path: DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdResponses = {
+  '204': DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatus204;
+  default: DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdResponse = DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatus204
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * @description Device group ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus204 = unknown
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatusDefault = ErrorModel
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions = {
+  body?: never;
+  path: DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses = {
+  '204': DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus204;
+  default: DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponse = DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus204
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * @description Device group ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200 = UpdateDeviceGroupBody
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatusDefault = ErrorModel
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdBody = Omit<NonNullable<UpdateDeviceGroupRequestBody>, '$schema'>
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions = {
+  body: PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdBody;
+  path: PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses = {
+  '200': PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200;
+  default: PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponse = PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200

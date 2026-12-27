@@ -17,6 +17,9 @@ import (
 	authpostgres "server/internal/features/auth/repository/postgres"
 	authservice "server/internal/features/auth/service"
 	authhttp "server/internal/features/auth/transport/http"
+	devicegroupspostgres "server/internal/features/devicegroups/repository/postgres"
+	devicegroupsservice "server/internal/features/devicegroups/service"
+	devicegroupshttp "server/internal/features/devicegroups/transport/http"
 	userspostgres "server/internal/features/users/repository/postgres"
 	usersservice "server/internal/features/users/service"
 	usershttp "server/internal/features/users/transport/http"
@@ -103,6 +106,11 @@ func run() error {
 	workspacesSvc := workspacesservice.NewWorkspacesService(dbPool, workspacesRepo)
 	workspacesHandler := workspaceshttp.NewWorkspacesHTTPHandler(workspacesSvc)
 	workspacesHandler.Register(v1, authMiddleware)
+
+	deviceGroupsRepo := devicegroupspostgres.NewDeviceGroupsRepository(dbPool)
+	deviceGroupsSvc := devicegroupsservice.NewDeviceGroupsService(deviceGroupsRepo)
+	deviceGroupsHandler := devicegroupshttp.NewDeviceGroupsHTTPHandler(deviceGroupsSvc)
+	deviceGroupsHandler.Register(v1, authMiddleware)
 
 	return srv.Run(ctx)
 }

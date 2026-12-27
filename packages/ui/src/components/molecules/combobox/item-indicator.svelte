@@ -1,31 +1,12 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements"
+  import { Combobox as VesselCombobox } from "@iivanpopov/vessel"
 
   import type { ComboboxItemIndicatorProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
-  import { getComboboxItemContext } from "./context"
 
-  let { render, children, ...external }: ComboboxItemIndicatorProps = $props()
-
-  const itemCtx = getComboboxItemContext()
-
-  const internal: HTMLAttributes<HTMLSpanElement> = $derived({
-    class: "nds-combobox-item-indicator",
-    "aria-hidden": "true",
-  })
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: ComboboxItemIndicatorProps = $props()
 </script>
 
-{#if itemCtx.isSelected}
-  {#if render}
-    {@render render(merged)}
-  {:else}
-    <span {...merged}>
-      {@render children?.()}
-    </span>
-  {/if}
-{/if}
+<VesselCombobox.ItemIndicator {...external} class={["nds-combobox-item-indicator", className]} />
 
 <style>
   @layer nds {

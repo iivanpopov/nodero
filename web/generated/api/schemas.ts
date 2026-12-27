@@ -5,16 +5,63 @@
 
 import * as v from 'valibot'
 
+export const APIKeyDTOSchema = v.strictObject({
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+  device_group_id: v.pipe(v.number(), v.integer()),
+  id: v.pipe(v.number(), v.integer()),
+  key_prefix: v.string(),
+  note: v.string(),
+})
+
+export const createAPIKeyBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateAPIKeyBody.json'] }))),
+  api_key: v.string(),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+  device_group_id: v.pipe(v.number(), v.integer()),
+  id: v.pipe(v.number(), v.integer()),
+  key_prefix: v.string(),
+  note: v.string(),
+})
+
+export const createAPIKeyRequestBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateAPIKeyRequestBody.json'] }))),
+  note: v.optional(v.pipe(v.pipe(v.string(), v.maxLength(255)), v.metadata({ examples: ['Main router master agent'] }))),
+})
+
+export const createDeviceGroupBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateDeviceGroupBody.json'] }))),
+  api_key_count: v.pipe(v.number(), v.integer()),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+  device_count: v.pipe(v.number(), v.integer()),
+  id: v.pipe(v.number(), v.integer()),
+  name: v.string(),
+  workspace_id: v.pipe(v.number(), v.integer()),
+})
+
+export const createDeviceGroupRequestBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateDeviceGroupRequestBody.json'] }))),
+  name: v.pipe(v.pipe(v.string(), v.minLength(1), v.maxLength(128)), v.metadata({ examples: ['Home lab'] })),
+})
+
 export const createWorkspaceBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateWorkspaceBody.json'] }))),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
-  id: v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('-9223372036854775808')), v.maxValue(BigInt('9223372036854775807'))),
+  id: v.pipe(v.number(), v.integer()),
   name: v.string(),
 })
 
 export const createWorkspaceRequestBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateWorkspaceRequestBody.json'] }))),
   name: v.pipe(v.pipe(v.string(), v.minLength(1), v.maxLength(128)), v.metadata({ examples: ['My Team'] })),
+})
+
+export const deviceGroupDTOSchema = v.strictObject({
+  api_key_count: v.pipe(v.number(), v.integer()),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+  device_count: v.pipe(v.number(), v.integer()),
+  id: v.pipe(v.number(), v.integer()),
+  name: v.string(),
+  workspace_id: v.pipe(v.number(), v.integer()),
 })
 
 export const errorDetailSchema = v.strictObject({
@@ -28,7 +75,7 @@ export const errorModelSchema = v.strictObject({
   detail: v.optional(v.pipe(v.string(), v.description('A human-readable explanation specific to this occurrence of the problem.'), v.metadata({ examples: ['Property foo is required but is missing.'] }))),
   errors: v.optional(v.nullable(v.pipe(v.array(errorDetailSchema), v.description('Optional list of individual error details')))),
   instance: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URI reference that identifies the specific occurrence of the problem.'), v.metadata({ examples: ['https://example.com/error-log/abc123'] }))),
-  status: v.optional(v.pipe(v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('-9223372036854775808')), v.maxValue(BigInt('9223372036854775807'))), v.description('HTTP status code'), v.metadata({ examples: [400] }))),
+  status: v.optional(v.pipe(v.pipe(v.number(), v.integer()), v.description('HTTP status code'), v.metadata({ examples: [400] }))),
   title: v.optional(v.pipe(v.string(), v.description('A short, human-readable summary of the problem type. This value should not change between occurrences of the error.'), v.metadata({ examples: ['Bad Request'] }))),
   type: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URI reference to human-readable documentation for the error.'), v.metadata({ examples: ['https://example.com/errors/example'] })), 'about:blank'),
 })
@@ -37,7 +84,7 @@ export const getCurrentUserBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/GetCurrentUserBody.json'] }))),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
   email: v.string(),
-  id: v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('-9223372036854775808')), v.maxValue(BigInt('9223372036854775807'))),
+  id: v.pipe(v.number(), v.integer()),
 })
 
 export const loginWithGoogleBodySchema = v.strictObject({
@@ -46,10 +93,25 @@ export const loginWithGoogleBodySchema = v.strictObject({
   token: v.string(),
 })
 
+export const updateDeviceGroupBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateDeviceGroupBody.json'] }))),
+  api_key_count: v.pipe(v.number(), v.integer()),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+  device_count: v.pipe(v.number(), v.integer()),
+  id: v.pipe(v.number(), v.integer()),
+  name: v.string(),
+  workspace_id: v.pipe(v.number(), v.integer()),
+})
+
+export const updateDeviceGroupRequestBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateDeviceGroupRequestBody.json'] }))),
+  name: v.pipe(v.pipe(v.string(), v.minLength(1), v.maxLength(128)), v.metadata({ examples: ['Office'] })),
+})
+
 export const updateWorkspaceBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateWorkspaceBody.json'] }))),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
-  id: v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('-9223372036854775808')), v.maxValue(BigInt('9223372036854775807'))),
+  id: v.pipe(v.number(), v.integer()),
   name: v.string(),
 })
 
@@ -60,7 +122,7 @@ export const updateWorkspaceRequestBodySchema = v.strictObject({
 
 export const workspaceDTOSchema = v.strictObject({
   created_at: v.pipe(v.string(), v.isoTimestamp()),
-  id: v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('-9223372036854775808')), v.maxValue(BigInt('9223372036854775807'))),
+  id: v.pipe(v.number(), v.integer()),
   name: v.string(),
 })
 
@@ -127,7 +189,7 @@ export const postApiV1WorkspacesBodySchema = v.omit(createWorkspaceRequestBodySc
 /**
  * Workspace ID
  */
-export const deleteApiV1WorkspacesIdPathIdSchema = v.pipe(v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('1')), v.maxValue(BigInt('9223372036854775807'))), v.description('Workspace ID'))
+export const deleteApiV1WorkspacesIdPathIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Workspace ID'))
 
 export const deleteApiV1WorkspacesIdStatus204Schema = v.unknown()
 
@@ -144,7 +206,7 @@ export const deleteApiV1WorkspacesIdPathSchema = v.object({
 /**
  * Workspace ID
  */
-export const patchApiV1WorkspacesIdPathIdSchema = v.pipe(v.pipe(v.union([v.bigint(), v.number(), v.string()]), v.toBigint(), v.minValue(BigInt('1')), v.maxValue(BigInt('9223372036854775807'))), v.description('Workspace ID'))
+export const patchApiV1WorkspacesIdPathIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Workspace ID'))
 
 export const patchApiV1WorkspacesIdStatus200Schema = updateWorkspaceBodySchema
 
@@ -158,4 +220,165 @@ export const patchApiV1WorkspacesIdBodySchema = v.omit(updateWorkspaceRequestBod
 
 export const patchApiV1WorkspacesIdPathSchema = v.object({
   id: patchApiV1WorkspacesIdPathIdSchema,
+})
+
+/**
+ * Workspace ID
+ */
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsPathWorkspaceIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Workspace ID'))
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsStatus200Schema = v.nullable(v.array(deviceGroupDTOSchema))
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsStatusDefaultSchema = errorModelSchema
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsResponseSchema = getApiV1WorkspacesWorkspaceIdDeviceGroupsStatus200Schema
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsErrorSchema = getApiV1WorkspacesWorkspaceIdDeviceGroupsStatusDefaultSchema
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsPathSchema = v.object({
+  workspace_id: getApiV1WorkspacesWorkspaceIdDeviceGroupsPathWorkspaceIdSchema,
+})
+
+/**
+ * Workspace ID
+ */
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsPathWorkspaceIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Workspace ID'))
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsStatus201Schema = createDeviceGroupBodySchema
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsStatusDefaultSchema = errorModelSchema
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsResponseSchema = postApiV1WorkspacesWorkspaceIdDeviceGroupsStatus201Schema
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsErrorSchema = postApiV1WorkspacesWorkspaceIdDeviceGroupsStatusDefaultSchema
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsBodySchema = v.omit(createDeviceGroupRequestBodySchema, ['$schema'])
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsPathSchema = v.object({
+  workspace_id: postApiV1WorkspacesWorkspaceIdDeviceGroupsPathWorkspaceIdSchema,
+})
+
+/**
+ * Workspace ID
+ */
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathWorkspaceIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Workspace ID'))
+
+/**
+ * Device group ID
+ */
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathGroupIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Device group ID'))
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus200Schema = v.nullable(v.array(APIKeyDTOSchema))
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatusDefaultSchema = errorModelSchema
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponseSchema = getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus200Schema
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysErrorSchema = getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatusDefaultSchema
+
+export const getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathSchema = v.object({
+  workspace_id: getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathWorkspaceIdSchema,
+  group_id: getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathGroupIdSchema,
+})
+
+/**
+ * Workspace ID
+ */
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathWorkspaceIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Workspace ID'))
+
+/**
+ * Device group ID
+ */
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathGroupIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Device group ID'))
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus201Schema = createAPIKeyBodySchema
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatusDefaultSchema = errorModelSchema
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponseSchema = postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus201Schema
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysErrorSchema = postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatusDefaultSchema
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysBodySchema = v.omit(createAPIKeyRequestBodySchema, ['$schema'])
+
+export const postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathSchema = v.object({
+  workspace_id: postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathWorkspaceIdSchema,
+  group_id: postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysPathGroupIdSchema,
+})
+
+/**
+ * Workspace ID
+ */
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdPathWorkspaceIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Workspace ID'))
+
+/**
+ * Device group ID
+ */
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdPathGroupIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Device group ID'))
+
+/**
+ * API key ID
+ */
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdPathKeyIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('API key ID'))
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatus204Schema = v.unknown()
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatusDefaultSchema = errorModelSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdResponseSchema = deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatus204Schema
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdErrorSchema = deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatusDefaultSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdPathSchema = v.object({
+  workspace_id: deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdPathWorkspaceIdSchema,
+  group_id: deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdPathGroupIdSchema,
+  key_id: deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdPathKeyIdSchema,
+})
+
+/**
+ * Workspace ID
+ */
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathWorkspaceIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Workspace ID'))
+
+/**
+ * Device group ID
+ */
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Device group ID'))
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus204Schema = v.unknown()
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatusDefaultSchema = errorModelSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponseSchema = deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus204Schema
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdErrorSchema = deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatusDefaultSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathSchema = v.object({
+  workspace_id: deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathWorkspaceIdSchema,
+  id: deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathIdSchema,
+})
+
+/**
+ * Workspace ID
+ */
+export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathWorkspaceIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Workspace ID'))
+
+/**
+ * Device group ID
+ */
+export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathIdSchema = v.pipe(v.pipe(v.number(), v.integer(), v.minValue(1)), v.description('Device group ID'))
+
+export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200Schema = updateDeviceGroupBodySchema
+
+export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatusDefaultSchema = errorModelSchema
+
+export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponseSchema = patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200Schema
+
+export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdErrorSchema = patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatusDefaultSchema
+
+export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdBodySchema = v.omit(updateDeviceGroupRequestBodySchema, ['$schema'])
+
+export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathSchema = v.object({
+  workspace_id: patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathWorkspaceIdSchema,
+  id: patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathIdSchema,
 })

@@ -1,24 +1,12 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements"
+  import { Combobox as VesselCombobox } from "@iivanpopov/vessel"
 
   import type { ComboboxSeparatorProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
 
-  let { render, ...external }: ComboboxSeparatorProps = $props()
-
-  const internal: HTMLAttributes<HTMLHRElement> = $derived({
-    "aria-hidden": "true",
-    class: "nds-combobox-separator",
-  })
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: ComboboxSeparatorProps = $props()
 </script>
 
-{#if render}
-  {@render render(merged)}
-{:else}
-  <hr {...merged} />
-{/if}
+<VesselCombobox.Separator {...external} class={["nds-combobox-separator", className]} />
 
 <style>
   @layer nds {

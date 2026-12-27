@@ -2,18 +2,9 @@
 
 body {
   min-height: 100dvh;
-  font-family: Inter, sans-serif;
-  font-optical-sizing: auto;
-  font-feature-settings:
-    "calt" 1,
-    "cv05" 1,
-    "cv06" 1,
-    "cv08" 1,
-    "cv11" 1,
-    "cv12" 1,
-    "cv13" 1,
-    "ss01" 1,
-    "tnum" 1;
+  font-family: "Golos Text", sans-serif;
+  font-size-adjust: from-font;
+  font-feature-settings: "tnum" 1;
   line-height: 1.5;
   color: var(--foreground);
   background: var(--background);

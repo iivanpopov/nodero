@@ -1,78 +1,59 @@
-import { expect, it, vi } from "vite-plus/test"
-import { page, userEvent } from "vite-plus/test/browser"
+import { expect, it } from "vite-plus/test"
+import { page } from "vite-plus/test/browser"
 
-import AlertDialogBasic from "../../../../tests/fixtures/alert-dialog/alert-dialog-basic.svelte"
+import type { AttachmentLog } from "../../../../tests/contract"
+import {
+  describeContract,
+  expectAttachmentsCleared,
+  expectSvelteApi,
+} from "../../../../tests/contract"
+import AlertDialogDefault from "../../../../tests/fixtures/alert-dialog/default.svelte"
+import AlertDialogPolymorphic from "../../../../tests/fixtures/alert-dialog/polymorphic.svelte"
 import { render } from "../../../../tests/render"
-import { AlertDialog } from "../../../index"
 
-const TRIGGER_TEST_ID = "trigger"
-const POPUP_TEST_ID = "popup"
-const TITLE_TEST_ID = "title"
-const DESCRIPTION_TEST_ID = "description"
-const CANCEL_TEST_ID = "cancel"
-const CONFIRM_TEST_ID = "confirm"
+const ALERT_DIALOG_PARTS = ["popup", "title", "description"] as const
 
-it("Should expose alertdialog semantics, link labels, and autofocus cancel", async () => {
-  render(AlertDialogBasic)
-  const popup = page.getByTestId(POPUP_TEST_ID)
-  const popupEl = popup.element()
-  const titleEl = page.getByTestId(TITLE_TEST_ID).element()
-  const descriptionEl = page.getByTestId(DESCRIPTION_TEST_ID).element()
+describeContract(
+  { default: AlertDialogDefault, polymorphic: AlertDialogPolymorphic },
+  ({ component }) => {
+    it("Should apply design-system classes on wrapped alert-dialog parts", async () => {
+      render(component)
 
-  expect(popupEl.getAttribute("role")).toBe("alertdialog")
-  expect(popupEl.getAttribute("aria-labelledby")).toBe(titleEl.id)
-  expect(popupEl.getAttribute("aria-describedby")).toBe(descriptionEl.id)
+      const trigger = page.getByTestId("trigger")
+      const popup = page.getByTestId("popup")
 
-  await page.getByTestId(TRIGGER_TEST_ID).click()
-  await expect.element(popup).toBeVisible()
-  expect(popupEl.matches(":modal")).toBe(true)
-  expect(document.activeElement).toBe(page.getByTestId(CANCEL_TEST_ID).element())
-})
+      expect(popup.element().classList.contains("nds-dialog-popup")).toBe(true)
+      expect(page.getByTestId("title").element().classList.contains("nds-dialog-title")).toBe(true)
+      expect(
+        page.getByTestId("description").element().classList.contains("nds-dialog-description"),
+      ).toBe(true)
 
-it("Should ignore backdrop clicks and dismiss on Escape or cancel by default", async () => {
-  render(AlertDialogBasic)
-  const popup = page.getByTestId(POPUP_TEST_ID)
+      await trigger.click()
+      await expect.element(popup).toBeVisible()
+      await page.getByTestId("cancel").click()
+      await expect.element(popup).not.toBeVisible()
+    })
 
-  await page.getByTestId(TRIGGER_TEST_ID).click()
-  await expect.element(popup).toBeVisible()
+    it("Should support class, style, --style-props, and @attach on every part", async () => {
+      const attachments: AttachmentLog = {}
+      const mounted = render(component, { attachments })
 
-  await userEvent.click(document.body, { position: { x: 4, y: 4 } })
-  await expect.element(popup).toBeVisible()
+      await page.getByTestId("trigger").click()
+      await expect.element(page.getByTestId("popup")).toBeVisible()
 
-  await userEvent.keyboard("{Escape}")
-  await expect.element(popup).not.toBeVisible()
+      ALERT_DIALOG_PARTS.forEach((part) => {
+        expectSvelteApi(page.getByTestId(part).element(), part, attachments)
+      })
 
-  await page.getByTestId(TRIGGER_TEST_ID).click()
-  await expect.element(popup).toBeVisible()
+      mounted.unmount()
+      expectAttachmentsCleared(ALERT_DIALOG_PARTS, attachments)
+    })
+  },
+)
 
-  await page.getByTestId(CANCEL_TEST_ID).click()
-  await expect.element(popup).not.toBeVisible()
-})
+it("Should render custom elements through render", () => {
+  render(AlertDialogPolymorphic)
 
-it("Should stay open on Escape when closedby is none", async () => {
-  render(AlertDialogBasic, { closedby: "none" })
-  const popup = page.getByTestId(POPUP_TEST_ID)
-
-  await page.getByTestId(TRIGGER_TEST_ID).click()
-  await expect.element(popup).toBeVisible()
-
-  await userEvent.keyboard("{Escape}")
-  await expect.element(popup).toBeVisible()
-
-  await page.getByTestId(CANCEL_TEST_ID).click()
-  await expect.element(popup).not.toBeVisible()
-})
-
-it("Should invoke confirm handler", async () => {
-  const onConfirm = vi.fn()
-  render(AlertDialogBasic, { onConfirm })
-
-  await page.getByTestId(TRIGGER_TEST_ID).click()
-  await page.getByTestId(CONFIRM_TEST_ID).click()
-  expect(onConfirm).toHaveBeenCalledTimes(1)
-})
-
-it("Should require AlertDialog context", () => {
-  expect(() => render(AlertDialog.Trigger)).toThrow()
-  expect(() => render(AlertDialog.Popup)).toThrow()
+  expect(page.getByTestId("title").element().tagName).toBe("H2")
+  expect(page.getByTestId("description").element().tagName).toBe("DIV")
 })

@@ -6,6 +6,7 @@ Rules for UI design and frontend components across `packages/ui` and `web`.
 
 - **Do not use cards to group content.** Place sections and settings rows directly on `--background`.
 - **Minimize dividers.** Use spacing (`gap`) and typography hierarchy instead of `border-bottom` lines or `<hr>` separators. Use a divider only where layout boundaries require separation (such as the app shell header/sidebar or separating non-interactive menu metadata from actions).
+- **Keep copy terse and free of chrome.** Do not repeat the same explanation across a section header, empty state, and modal. Do not join metadata items with middle dots (`·`, e.g. `0 devices · 1 API key`). Skip decorative badges, redundant counts, duplicate action buttons, and extra bordered callout boxes.
 - **Center page content in a container.** Keep `<main>` full-width so the scrollbar stays at the viewport edge, and center inner content with `max-width: 75rem; margin-inline: auto`.
 - **Do not add top-level page titles.** Omit redundant visible page headings such as `Home`, `Devices`, `Rules`, or `Settings` inside the app shell; active navigation state and `<title>` already show where the user is.
 
@@ -17,6 +18,12 @@ Rules for UI design and frontend components across `packages/ui` and `web`.
   - `--rounded-full: 999px` for pills and switches.
 - Keep `outline` buttons transparent at rest and on hover; only highlight the border to `--border-highlight`.
 - Keep destructive actions (`Button` and `Menu.Item` with `variant="danger"`) in `--danger` color by default, with a `--danger` border and subtle tint on hover and focus.
+- **Standardize button variants and labels:**
+  - `variant="brand"` — single primary affirmative submit/CTA in a dialog, form, empty state, or section (`Create`, `Save`, `Done`).
+  - `variant="danger"` — destructive actions (`Delete`, `Revoke`), both on the trigger and the `AlertDialog` confirmation button.
+  - `variant="outline"` — secondary standalone actions.
+  - `variant="ghost"` — `Cancel` in dialogs, nav/icon triggers, and footer actions inside popovers or comboboxes (e.g. `Create workspace` in the switcher dropdown).
+  - **Labels:** use **verb + object** outside dialogs where context is not obvious (`Create workspace`, `Create API key`, `Delete workspace`), and a **short verb only** inside dialog/alert-dialog footers where the title already names the object (`Create`, `Save`, `Cancel`, `Done`, `Delete`, `Revoke`).
 - Use `color-mix(in oklab, ...)` rather than `in oklch` when mixing neutral colors to avoid Chromium powerless-hue tinting.
 - Keep `--danger` and text tokens at WCAG AA contrast (`>= 4.5:1`) against `--surface` and `--background`.
 
@@ -25,7 +32,7 @@ Rules for UI design and frontend components across `packages/ui` and `web`.
 - Standardize reusable UI components in `packages/ui/src/components/{atoms,molecules,organisms}/<name>/` (`<name>.svelte`, `types.ts`, `index.ts`, `<name>.test.ts`). Do not duplicate one-off styled controls in `web`.
 - Keep imports unidirectional (`atoms → molecules → organisms`, enforced in `vite.config.ts`), keep `packages/ui/src/index.ts` flat, and keep domain logic out of `packages/ui`.
 - Use native HTML elements and platform APIs (`<dialog>`, `popover`, `commandfor`, `role="switch"`, `<hr aria-hidden="true">`). Target fresh Chromium; do not add legacy polyfills unless requested.
-- For `aria-disabled="true"`, block pointer and keyboard activation in JS (including `keyup` for Space on checkboxes).
+- **Disabled controls:** use `aria-disabled="true"` so controls stay focusable, hoverable, and tappable (`cursor: auto; opacity: 0.5;`); block pointer and keyboard activation in JS (including `keyup` for Space on checkboxes), and pair pending submits with `aria-busy="true"`, `<Spinner />`, and an early `return` in the handler. Explain non-obvious disabled states (multi-field forms, permissions, limits, unmet preconditions) with visible copy or a click/tap hint (`role="status"` or `Popover` so touch devices see it). Because `@iivanpopov/vessel`'s `Button` swallows `onclick` when `aria-disabled="true"`, attach `popovertarget` natively or render the hint outside that guard when opening an explanation popover.
 - Use `min-block-size` instead of fixed `height` on controls that contain text.
 
 ## Motion

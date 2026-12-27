@@ -1,26 +1,12 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements"
+  import { Combobox as VesselCombobox } from "@iivanpopov/vessel"
 
   import type { ComboboxGroupProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
 
-  let { render, children, ...external }: ComboboxGroupProps = $props()
-
-  const internal: HTMLAttributes<HTMLDivElement> = $derived({
-    role: "group",
-    class: "nds-combobox-group",
-  })
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: ComboboxGroupProps = $props()
 </script>
 
-{#if render}
-  {@render render(merged)}
-{:else}
-  <div {...merged}>
-    {@render children?.()}
-  </div>
-{/if}
+<VesselCombobox.Group {...external} class={["nds-combobox-group", className]} />
 
 <style>
   @layer nds {

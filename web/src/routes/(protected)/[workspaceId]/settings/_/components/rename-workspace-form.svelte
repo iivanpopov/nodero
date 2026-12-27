@@ -23,6 +23,7 @@
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
+    if (updateWorkspaceMutation.isPending || !nameField.isDirty) return
     const result = await nameField.validate({ focus: true })
     if (!result.valid) return
 
@@ -64,9 +65,12 @@
         </Field.Control>
         <Button
           type="submit"
+          variant="brand"
           size="md"
           class="action"
-          disabled={!nameField.isDirty || updateWorkspaceMutation.isPending}
+          aria-disabled={!nameField.isDirty || updateWorkspaceMutation.isPending
+            ? "true"
+            : undefined}
           aria-busy={updateWorkspaceMutation.isPending ? "true" : undefined}
         >
           {#if updateWorkspaceMutation.isPending}

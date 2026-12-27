@@ -1,31 +1,12 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements"
+  import { Combobox as VesselCombobox } from "@iivanpopov/vessel"
 
   import type { ComboboxListProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
-  import { getComboboxContext } from "./context"
 
-  let { render, children, ...external }: ComboboxListProps = $props()
-
-  const ctx = getComboboxContext()
-
-  const internal: HTMLAttributes<HTMLDivElement> = $derived({
-    id: ctx.listId,
-    role: "listbox",
-    class: "nds-combobox-list",
-    "aria-labelledby": external["aria-label"] ? undefined : ctx.triggerId,
-  })
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: ComboboxListProps = $props()
 </script>
 
-{#if render}
-  {@render render(merged)}
-{:else}
-  <div {...merged}>
-    {@render children?.()}
-  </div>
-{/if}
+<VesselCombobox.List {...external} class={["nds-combobox-list", className]} />
 
 <style>
   @layer nds {

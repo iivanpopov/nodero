@@ -1,24 +1,12 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements"
+  import { Menu as VesselMenu } from "@iivanpopov/vessel"
 
   import type { MenuSeparatorProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
 
-  let { render, ...external }: MenuSeparatorProps = $props()
-
-  const internal: HTMLAttributes<HTMLHRElement> = {
-    "aria-hidden": "true",
-    class: "nds-menu-separator",
-  }
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: MenuSeparatorProps = $props()
 </script>
 
-{#if render}
-  {@render render(merged)}
-{:else}
-  <hr {...merged} />
-{/if}
+<VesselMenu.Separator {...external} class={["nds-menu-separator", className]} />
 
 <style>
   @layer nds {

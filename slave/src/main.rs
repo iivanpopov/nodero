@@ -70,7 +70,12 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
 
         loop {
             match tcp.accept().await {
-                Ok((stream, addr)) => handle_tcp_connection(stream, addr, &ctx).await,
+                Ok((stream, addr)) => {
+                    let ctx = Arc::clone(&ctx);
+                    tokio::spawn(async move {
+                        handle_tcp_connection(stream, addr, &ctx).await;
+                    });
+                }
                 Err(error) => error!(%error, "failed to accept tcp connection"),
             }
         }

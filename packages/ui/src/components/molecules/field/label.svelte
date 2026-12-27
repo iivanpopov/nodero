@@ -1,29 +1,12 @@
 <script lang="ts">
-  import type { HTMLLabelAttributes } from "svelte/elements"
+  import { Field as VesselField } from "@iivanpopov/vessel"
 
   import type { FieldLabelProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
-  import { getFieldContext } from "./context"
 
-  let { render, children, ...external }: FieldLabelProps = $props()
-
-  const ctx = getFieldContext()
-
-  const internal: HTMLLabelAttributes = $derived({
-    for: ctx.controlId,
-    class: "nds-field-label",
-  })
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: FieldLabelProps = $props()
 </script>
 
-{#if render}
-  {@render render(merged)}
-{:else}
-  <label {...merged}>
-    {@render children?.()}
-  </label>
-{/if}
+<VesselField.Label {...external} class={["nds-field-label", className]} />
 
 <style>
   @layer nds {

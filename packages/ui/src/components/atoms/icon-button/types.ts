@@ -1,9 +1,6 @@
-import type { HTMLButtonAttributes } from "svelte/elements"
+import type { ButtonProps as VesselButtonProps } from "@iivanpopov/vessel"
 
-import type { PolymorphicProps } from "../../../internal/types"
-
-export type IconButtonProps = HTMLButtonAttributes &
-  PolymorphicProps & {
-    variant?: "outline" | "ghost"
-    size?: "sm" | "md" | "lg"
-  }
+export type IconButtonProps = VesselButtonProps & {
+  variant?: "outline" | "ghost"
+  size?: "sm" | "md" | "lg"
+}

@@ -31,8 +31,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0(oxfmt@0.83.0(svelte@5.63.0)(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1))
       '@iivanpopov/oxlint':
-        specifier: ^0.1.2
-        version: 0.1.2(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1))
+        specifier: ^0.3.0
+        version: 0.3.0(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1))
       '@rofd/lint':
         specifier: ^0.4.0
         version: 0.4.0(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))
@@ -87,6 +87,40 @@ importers:
         version: 1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)
 
   packages/ui:
+    dependencies:
+      '@iivanpopov/vessel':
+        specifier: workspace:*
+        version: link:../vessel
+    devDependencies:
+      '@iconify-json/hugeicons':
+        specifier: ^1.2.36
+        version: 1.2.37
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.3.1
+        version: 7.3.3(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)
+      '@vitest/browser-playwright':
+        specifier: 5.1.2
+        version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2)
+      playwright:
+        specifier: 1.65.0
+        version: 1.65.0
+      svelte:
+        specifier: 'catalog:'
+        version: 5.63.0
+      svelte-check:
+        specifier: ^4.7.8
+        version: 4.8.1(picomatch@4.0.7)(svelte@5.63.0)(typescript@6.0.3)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      unplugin-icons:
+        specifier: ^24.0.1
+        version: 24.0.1(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)
+
+  packages/vessel:
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.1
@@ -372,8 +406,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@iivanpopov/oxlint@0.1.2':
-    resolution: {integrity: sha512-9ynqiOWOR9wm3s0Cu+Mg6kybIXDbPw/Hxr2M5lxz2Ppw8Wr4HI5trq3xkcHtNmLL++unUsiHyNjT1SAckX0JzA==}
+  '@iivanpopov/oxlint@0.3.0':
+    resolution: {integrity: sha512-6z+WUBkSNBYZ4QWSR+3ncz4F0u04LnrDywFTqHlQEOunA+cC8t1hKQEp2lROL0hRENODPnb68GydpRjuFkyGaQ==}
     peerDependencies:
       oxlint: '>=1.90.0'
       vite-plus: '>=1.0.0'
@@ -2633,7 +2667,7 @@ snapshots:
       oxfmt: 0.83.0(svelte@5.63.0)(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1))
       vite-plus: 1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)
 
-  '@iivanpopov/oxlint@0.1.2(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1))':
+  '@iivanpopov/oxlint@0.3.0(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)))(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1))':
     optionalDependencies:
       oxlint: 1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1))
       vite-plus: 1.11.1(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@5.1.2))(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.7.0)(playwright@1.65.0)(svelte@5.63.0)(typescript@6.0.3)(yaml@2.9.1)

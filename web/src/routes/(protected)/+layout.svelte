@@ -73,7 +73,7 @@
         </Drawer.Trigger>
 
         <a href={activeWorkspaceHref} class="logo">
-          <img src="/favicon.svg" alt="Nodero home" width="20" height="20" />
+          <img src="/logo.svg" alt="Nodero home" width="20" height="20" />
         </a>
         <WorkspaceSwitcher
           activeHref={activeWorkspaceHref}
@@ -157,17 +157,27 @@
     }
   }
 
+  .content {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+  }
+
   .main {
     grid-area: main;
     min-width: 0;
     padding: var(--spacing-xl) var(--spacing-lg);
     overflow-y: auto;
-  }
 
-  .content {
-    width: 100%;
-    max-width: 75rem;
-    margin-inline: auto;
+    &:has(:global([data-layout="split"])) {
+      padding: 0;
+      overflow: hidden;
+
+      & .content {
+        max-width: none;
+        height: 100%;
+      }
+    }
   }
 
   @media (width < 48rem) {

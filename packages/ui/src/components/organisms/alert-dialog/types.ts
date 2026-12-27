@@ -1,15 +1,8 @@
-import type { Snippet } from "svelte"
+import type { AlertDialog } from "@iivanpopov/vessel"
 
-export type {
-  DialogCloseProps as AlertDialogCloseProps,
-  DialogDescriptionProps as AlertDialogDescriptionProps,
-  DialogPopupProps as AlertDialogPopupProps,
-  DialogTitleProps as AlertDialogTitleProps,
-  DialogTriggerProps as AlertDialogTriggerProps,
-} from "../dialog/types"
-
-export interface AlertDialogRootProps {
-  id?: string
-  closedby?: "closerequest" | "none"
-  children?: Snippet
-}
+export type AlertDialogCloseProps = AlertDialog.CloseProps
+export type AlertDialogDescriptionProps = AlertDialog.DescriptionProps
+export type AlertDialogPopupProps = AlertDialog.PopupProps
+export type AlertDialogRootProps = AlertDialog.RootProps
+export type AlertDialogTitleProps = AlertDialog.TitleProps
+export type AlertDialogTriggerProps = AlertDialog.TriggerProps

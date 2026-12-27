@@ -1,25 +1,12 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements"
+  import { Combobox as VesselCombobox } from "@iivanpopov/vessel"
 
   import type { ComboboxGroupLabelProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
 
-  let { render, children, ...external }: ComboboxGroupLabelProps = $props()
-
-  const internal: HTMLAttributes<HTMLDivElement> = $derived({
-    class: "nds-combobox-group-label",
-  })
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: ComboboxGroupLabelProps = $props()
 </script>
 
-{#if render}
-  {@render render(merged)}
-{:else}
-  <div {...merged}>
-    {@render children?.()}
-  </div>
-{/if}
+<VesselCombobox.GroupLabel {...external} class={["nds-combobox-group-label", className]} />
 
 <style>
   @layer nds {
@@ -28,8 +15,8 @@
       font-size: var(--typography-sm);
       font-weight: 500;
       line-height: 1.5;
-      letter-spacing: 0.01em;
       color: var(--muted-foreground);
+      letter-spacing: 0.01em;
     }
   }
 </style>

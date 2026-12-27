@@ -1,16 +1,18 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements"
+  import { mergeProps } from "@iivanpopov/vessel"
 
   import type { SpinnerProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
 
   let { size = "sm", ...external }: SpinnerProps = $props()
+
+  const isLabelled = $derived(Boolean(external["aria-label"] || external["aria-labelledby"]))
 
   const internal: HTMLAttributes<HTMLSpanElement> = $derived({
     class: "nds-spinner",
     "data-size": size,
-    "aria-hidden": external["aria-label"] ? undefined : "true",
-    role: external["aria-label"] ? "status" : undefined,
+    "aria-hidden": isLabelled ? undefined : "true",
+    role: isLabelled ? "status" : undefined,
   })
 
   let merged = $derived(mergeProps(internal, external))
@@ -31,8 +33,8 @@
       flex-shrink: 0;
       width: var(--icon-sm);
       height: var(--icon-sm);
-      border: 2px solid color-mix(in oklab, currentcolor 28%, transparent);
-      border-top-color: currentcolor;
+      border: 2px solid color-mix(in oklab, currentColor 28%, transparent);
+      border-top-color: currentColor;
       border-radius: var(--rounded-full);
       animation: nds-spin 0.65s linear infinite;
 

@@ -3,7 +3,7 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["svelte"],
+    "types": ["svelte", "unplugin-icons/types/svelte"],
     "strict": true,
     "skipLibCheck": true,
     "isolatedModules": true,

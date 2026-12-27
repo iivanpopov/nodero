@@ -1,0 +1,52 @@
+@layer nds {
+  .nds-popover-popup {
+    gap: var(--spacing-xs);
+    max-width: min(calc(100dvw - var(--spacing-lg)), 24rem);
+    max-height: calc(100dvh - var(--spacing-lg));
+    padding: var(--spacing-md);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--foreground);
+    text-align: start;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--rounded-lg);
+    box-shadow: var(--shadow-overlay);
+    opacity: 0;
+    transition-timing-function: ease-out;
+    transition-duration: var(--transition-fast);
+    transition-property: opacity, scale, overlay, display;
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.97;
+    }
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      border-color: var(--foreground);
+    }
+
+    &:popover-open {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        scale: 1;
+
+        @starting-style {
+          scale: 0.97;
+        }
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nds-popover-popup {
+      transition-duration: 0.1s;
+    }
+  }
+}

@@ -1,25 +1,12 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements"
+  import { Field as VesselField } from "@iivanpopov/vessel"
 
   import type { FieldDescriptionProps } from "./types"
-  import { mergeProps } from "../../../internal/merge-props"
 
-  let { render, children, ...external }: FieldDescriptionProps = $props()
-
-  const internal: HTMLAttributes<HTMLParagraphElement> = {
-    class: "nds-field-description",
-  }
-
-  let merged = $derived(mergeProps(internal, external))
+  let { class: className, ...external }: FieldDescriptionProps = $props()
 </script>
 
-{#if render}
-  {@render render(merged)}
-{:else}
-  <p {...merged}>
-    {@render children?.()}
-  </p>
-{/if}
+<VesselField.Description {...external} class={["nds-field-description", className]} />
 
 <style>
   @layer nds {
@@ -27,8 +14,8 @@
       max-width: 60ch;
       font-size: var(--typography-sm);
       line-height: 1.5;
-      letter-spacing: 0.01em;
       color: var(--muted-foreground);
+      letter-spacing: 0.01em;
       text-wrap: pretty;
     }
   }
