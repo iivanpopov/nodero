@@ -1,7 +1,3 @@
-<script lang="ts" module>
-  let lastAnnouncement = ""
-</script>
-
 <script lang="ts">
   import { isAriaDisabled } from "@iivanpopov/vessel"
 
@@ -28,31 +24,18 @@
   }: CopyButtonProps = $props()
 
   let status = $state<"idle" | "copied" | "failed">("idle")
-  let statusText = $state("")
+  let lastResult = $state<"copied" | "failed" | null>(null)
   let timer: ReturnType<typeof setTimeout> | undefined
 
   let ariaDisabled = $derived(isAriaDisabled(external["aria-disabled"]))
 
   const announce = (ok: boolean) => {
     if (timer) clearTimeout(timer)
-    status = "idle"
-    statusText = ""
-
-    let message = ok ? copiedLabel : failedLabel
-    if (message === lastAnnouncement) {
-      message += "\u00A0"
-    }
-    lastAnnouncement = message
-
-    status = ok ? "copied" : "failed"
-    queueMicrotask(() => {
-      statusText = message
-    })
-
+    lastResult = ok ? "copied" : "failed"
+    status = lastResult
     timer = setTimeout(() => {
-      status = "idle"
-      statusText = ""
       timer = undefined
+      status = "idle"
     }, timeout)
   }
 
@@ -119,10 +102,11 @@
   <span
     class="nds-copy-tip"
     role="status"
+    aria-hidden={status === "idle" ? "true" : undefined}
     data-open={status !== "idle" ? "" : undefined}
-    data-failed={status === "failed" ? "" : undefined}
+    data-failed={lastResult === "failed" ? "" : undefined}
   >
-    {statusText}
+    {lastResult === "copied" ? copiedLabel : lastResult === "failed" ? failedLabel : ""}
   </span>
 </span>
 

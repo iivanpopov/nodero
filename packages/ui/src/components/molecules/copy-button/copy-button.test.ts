@@ -53,6 +53,31 @@ describeContract(
         .toBe("Copy failed")
     })
 
+    it("Should keep tip text and failed state visible until exit transition finishes", async () => {
+      const writeText = vi.fn().mockRejectedValue(new Error("denied"))
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText },
+      })
+
+      render(component, { value: "ndr_secret_123", timeout: 200 })
+
+      const control = page.getByTestId("copy")
+      await control.click()
+
+      await expect
+        .poll(() => page.getByRole("status").element().textContent?.trim())
+        .toBe("Copy failed")
+      const tip = page.getByRole("status").element() as HTMLElement
+      expect(Object.hasOwn(tip.dataset, "open")).toBe(true)
+      expect(Object.hasOwn(tip.dataset, "failed")).toBe(true)
+
+      await expect.poll(() => Object.hasOwn(tip.dataset, "open")).toBe(false)
+      expect(tip.textContent?.trim()).toBe("Copy failed")
+      expect(Object.hasOwn(tip.dataset, "failed")).toBe(true)
+      expect(tip.getAnimations().length).toBeGreaterThan(0)
+    })
+
     it("Should block copy when aria-disabled", () => {
       const writeText = vi.fn(() => Promise.resolve())
       Object.defineProperty(navigator, "clipboard", {

@@ -10,17 +10,19 @@
 
   export interface Props {
     value?: string
+    timeout?: number
     ariaDisabled?: boolean
     attachments?: AttachmentLog
   }
 
-  let { value = "ndr_secret_123", ariaDisabled = false, attachments }: Props = $props()
+  let { value = "ndr_secret_123", timeout, ariaDisabled = false, attachments }: Props = $props()
 
   const attach = $derived(createAttachmentTracker(attachments))
 </script>
 
 <CopyButton
   {value}
+  {timeout}
   label="Copy API key"
   aria-disabled={ariaDisabled ? "true" : undefined}
   class={[SVELTE_API_CLASS, SVELTE_API_CONDITIONAL_CLASS]}
