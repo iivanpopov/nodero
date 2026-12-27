@@ -163,6 +163,25 @@ func (q *Queries) DeviceGroupExistsForUser(ctx context.Context, arg DeviceGroupE
 	return exists, err
 }
 
+const getAPIKeyByHash = `-- name: GetAPIKeyByHash :one
+SELECT id, device_group_id
+FROM api_keys
+WHERE key_hash = $1
+LIMIT 1
+`
+
+type GetAPIKeyByHashRow struct {
+	ID            int64 `json:"id"`
+	DeviceGroupID int64 `json:"device_group_id"`
+}
+
+func (q *Queries) GetAPIKeyByHash(ctx context.Context, keyHash []byte) (GetAPIKeyByHashRow, error) {
+	row := q.db.QueryRow(ctx, getAPIKeyByHash, keyHash)
+	var i GetAPIKeyByHashRow
+	err := row.Scan(&i.ID, &i.DeviceGroupID)
+	return i, err
+}
+
 const getAPIKeysByDeviceGroupID = `-- name: GetAPIKeysByDeviceGroupID :many
 SELECT ak.id, ak.device_group_id, ak.key_prefix, ak.note, ak.created_at
 FROM api_keys ak

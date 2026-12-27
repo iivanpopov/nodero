@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"server/internal/core/apperr"
 	"server/internal/core/domain"
@@ -53,6 +54,21 @@ func (s *DeviceGroupsService) CreateAPIKey(ctx context.Context, workspaceID int6
 		APIKey: *created,
 		RawKey: rawKey,
 	}, nil
+}
+
+func (s *DeviceGroupsService) AuthenticateAPIKey(ctx context.Context, token string) (*domain.APIKeyAuthContext, error) {
+	keyHash := sha256.Sum256([]byte(token))
+
+	authCtx, err := s.repo.GetAPIKeyByHash(ctx, keyHash[:])
+	if err != nil {
+		if errors.Is(err, apperr.ErrNotFound) {
+			return nil, fmt.Errorf("authenticate api key: %w", apperr.ErrUnauthorized)
+		}
+
+		return nil, fmt.Errorf("get api key: %w", err)
+	}
+
+	return authCtx, nil
 }
 
 func (s *DeviceGroupsService) DeleteAPIKey(ctx context.Context, workspaceID int64, groupID int64, keyID int64, userID int64) error {

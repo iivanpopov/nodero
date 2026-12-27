@@ -80,6 +80,12 @@ WHERE dg.id = $1
   AND m.user_id = $6
 RETURNING id, device_group_id, key_prefix, note, created_at;
 
+-- name: GetAPIKeyByHash :one
+SELECT id, device_group_id
+FROM api_keys
+WHERE key_hash = $1
+LIMIT 1;
+
 -- name: DeleteAPIKey :execrows
 DELETE FROM api_keys ak
 USING device_groups dg, workspace_members m

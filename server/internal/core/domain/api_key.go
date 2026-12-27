@@ -14,3 +14,8 @@ type CreatedAPIKey struct {
 	APIKey
 	RawKey string
 }
+
+type APIKeyAuthContext struct {
+	KeyID         int64
+	DeviceGroupID int64
+}

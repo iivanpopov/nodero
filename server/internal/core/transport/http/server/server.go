@@ -33,6 +33,11 @@ func NewHTTPServer(cfg Config, log *slog.Logger, middlewares ...middleware.Middl
 			Scheme:      "bearer",
 			Description: "Session token passed in the Authorization header as 'Bearer <token>'",
 		},
+		middleware.APIKeyAuthScheme: {
+			Type:        "http",
+			Scheme:      "bearer",
+			Description: "Device group API key passed in the Authorization header as 'Bearer ndr_...'",
+		},
 	}
 	api := humago.New(mux, humaCfg)
 

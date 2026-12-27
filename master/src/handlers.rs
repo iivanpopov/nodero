@@ -1,11 +1,14 @@
-use crate::context::{Context, Slave};
+use crate::context::{Context, Slave, SlaveStatus};
 use proto::codec::decode_payload;
 use proto::proto::envelope::Payload;
 use shared::transport::{read_frame, write_frame};
 use std::{net::SocketAddr, sync::Arc};
 use tokio::{
     net::{TcpStream, tcp::OwnedReadHalf},
-    sync::{RwLock, mpsc},
+    sync::{
+        RwLock,
+        mpsc::{self, Receiver, WeakSender},
+    },
     time::Instant,
 };
 use tracing::{Instrument, debug, error, info, instrument, warn};
@@ -20,21 +23,57 @@ pub async fn handle_udp_payload(payload: Payload, source_addr: SocketAddr, ctx: 
 
             debug!(device_id = %response.device_id, "heartbeat received");
 
-            let mut slaves = ctx.slaves.write().await;
+            let existing = ctx.slaves.read().await.get(&response.device_id).cloned();
+            if let Some(slave) = existing {
+                update_existing_slave(slave, response.device_id, source_addr, ctx).await;
+                return;
+            }
 
+            let mut slaves = ctx.slaves.write().await;
             if let Some(slave) = slaves.get(&response.device_id).cloned() {
                 drop(slaves);
-                slave.write().await.last_heartbeat = Instant::now();
+                update_existing_slave(slave, response.device_id, source_addr, ctx).await;
                 return;
             }
 
             info!(device_id = %response.device_id, "discover response");
 
             let device_id = response.device_id;
-            let client = spawn_device_connection(source_addr, device_id.clone(), Arc::clone(ctx));
-            slaves.insert(device_id, client);
+            let (tx, rx) = mpsc::channel::<Vec<u8>>(8);
+            let weak_tx = tx.downgrade();
+            let slave = Arc::new(RwLock::new(Slave {
+                addr: source_addr,
+                tx: Some(tx),
+                last_heartbeat: Instant::now(),
+                current_status: SlaveStatus::Online,
+                synced_status: SlaveStatus::Unknown,
+            }));
+            slaves.insert(device_id.clone(), Arc::clone(&slave));
+            drop(slaves);
+            spawn_device_connection(source_addr, device_id, slave, Arc::clone(ctx), rx, weak_tx);
         }
         Payload::DiscoverRequest(_) => warn!("unexpected DiscoverRequest"),
+    }
+}
+
+async fn update_existing_slave(
+    slave: Arc<RwLock<Slave>>,
+    device_id: String,
+    addr: SocketAddr,
+    ctx: &Arc<Context>,
+) {
+    let mut state = slave.write().await;
+    state.last_heartbeat = Instant::now();
+    state.current_status = SlaveStatus::Online;
+    state.addr = addr;
+
+    if state.tx.is_none() {
+        info!(%device_id, "reconnecting tcp");
+        let (tx, rx) = mpsc::channel::<Vec<u8>>(8);
+        let weak_tx = tx.downgrade();
+        state.tx = Some(tx);
+        drop(state);
+        spawn_device_connection(addr, device_id, slave, Arc::clone(ctx), rx, weak_tx);
     }
 }
 
@@ -42,16 +81,11 @@ pub async fn handle_udp_payload(payload: Payload, source_addr: SocketAddr, ctx: 
 fn spawn_device_connection(
     addr: SocketAddr,
     device_id: String,
+    slave: Arc<RwLock<Slave>>,
     ctx: Arc<Context>,
-) -> Arc<RwLock<Slave>> {
-    let (tx, mut rx) = mpsc::channel(8);
-    let slave = Arc::new(RwLock::new(Slave {
-        addr,
-        tx,
-        last_heartbeat: Instant::now(),
-    }));
-    let session = Arc::downgrade(&slave);
-
+    mut rx: Receiver<Vec<u8>>,
+    weak_tx: WeakSender<Vec<u8>>,
+) {
     tokio::spawn(
         async move {
             match TcpStream::connect(addr).await {
@@ -75,18 +109,17 @@ fn spawn_device_connection(
                 Err(error) => error!(%error, "failed to connect via tcp"),
             }
 
-            let mut slaves = ctx.slaves.write().await;
-            if slaves
-                .get(&device_id)
-                .is_some_and(|current| Arc::as_ptr(current) == session.as_ptr())
-            {
-                slaves.remove(&device_id);
+            let mut state = slave.write().await;
+            if state.tx.as_ref().is_some_and(|current| {
+                weak_tx
+                    .upgrade()
+                    .is_some_and(|own| current.same_channel(&own))
+            }) {
+                state.tx = None;
             }
         }
         .in_current_span(),
     );
-
-    slave
 }
 
 async fn read_tcp(mut reader: OwnedReadHalf, device_id: &str, ctx: &Arc<Context>) {

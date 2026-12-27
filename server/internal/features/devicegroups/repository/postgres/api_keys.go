@@ -58,6 +58,21 @@ func (r *DeviceGroupsRepository) CreateAPIKey(ctx context.Context, workspaceID i
 	return &key, nil
 }
 
+func (r *DeviceGroupsRepository) GetAPIKeyByHash(ctx context.Context, keyHash []byte) (*domain.APIKeyAuthContext, error) {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	row, err := r.queries(opCtx).GetAPIKeyByHash(opCtx, keyHash)
+	if err != nil {
+		return nil, fmt.Errorf("get api key by hash: %w", r.mapError(err))
+	}
+
+	return &domain.APIKeyAuthContext{
+		KeyID:         row.ID,
+		DeviceGroupID: row.DeviceGroupID,
+	}, nil
+}
+
 func (r *DeviceGroupsRepository) DeleteAPIKey(ctx context.Context, workspaceID int64, groupID int64, keyID int64, userID int64) error {
 	opCtx, cancel := r.withOpTimeout(ctx)
 	defer cancel()

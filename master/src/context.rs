@@ -5,10 +5,19 @@ use tokio::{
     time::Instant,
 };
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SlaveStatus {
+    Unknown,
+    Online,
+    Offline,
+}
+
 pub struct Slave {
     pub addr: SocketAddr,
-    pub tx: Sender<Vec<u8>>,
+    pub tx: Option<Sender<Vec<u8>>>,
     pub last_heartbeat: Instant,
+    pub current_status: SlaveStatus,
+    pub synced_status: SlaveStatus,
 }
 
 pub struct Context {

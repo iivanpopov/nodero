@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"server/internal/core/config"
 	"server/internal/core/logger"
@@ -20,6 +21,9 @@ import (
 	devicegroupspostgres "server/internal/features/devicegroups/repository/postgres"
 	devicegroupsservice "server/internal/features/devicegroups/service"
 	devicegroupshttp "server/internal/features/devicegroups/transport/http"
+	devicespostgres "server/internal/features/devices/repository/postgres"
+	devicesservice "server/internal/features/devices/service"
+	deviceshttp "server/internal/features/devices/transport/http"
 	userspostgres "server/internal/features/users/repository/postgres"
 	usersservice "server/internal/features/users/service"
 	usershttp "server/internal/features/users/transport/http"
@@ -111,6 +115,24 @@ func run() error {
 	deviceGroupsSvc := devicegroupsservice.NewDeviceGroupsService(deviceGroupsRepo)
 	deviceGroupsHandler := devicegroupshttp.NewDeviceGroupsHTTPHandler(deviceGroupsSvc)
 	deviceGroupsHandler.Register(v1, authMiddleware)
+
+	apiKeyAuthMiddleware := middleware.NewAPIKeyAuthMiddleware(v1, deviceGroupsSvc)
+
+	devicesRepo := devicespostgres.NewDevicesRepository(dbPool)
+	devicesSvc := devicesservice.NewDevicesService(devicesRepo)
+	devicesHandler := deviceshttp.NewDevicesHTTPHandler(devicesSvc)
+	devicesHandler.Register(v1, authMiddleware, apiKeyAuthMiddleware)
+
+	monitorCtx, cancelMonitor := context.WithCancel(ctx)
+	monitorDone := make(chan struct{})
+	go func() {
+		defer close(monitorDone)
+		devicesSvc.RunLivenessMonitor(monitorCtx, 30*time.Second)
+	}()
+	defer func() {
+		cancelMonitor()
+		<-monitorDone
+	}()
 
 	return srv.Run(ctx)
 }
