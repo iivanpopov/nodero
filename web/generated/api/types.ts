@@ -142,6 +142,42 @@ export type CreateWorkspaceRequestBody = {
   name: string;
 }
 
+export const DeviceDTOStatusEnum = {
+  ONLINE: 'online',
+  OFFLINE: 'offline',
+} as const;
+
+export type DeviceDTOStatusEnum = (typeof DeviceDTOStatusEnum)[keyof typeof DeviceDTOStatusEnum];
+
+export type DeviceDTO = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/DeviceDTO.json
+   */
+  readonly $schema?: string;
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  /**
+   * Format: `int64`
+   */
+  device_group_id: number;
+  device_id: string;
+  /**
+   * Format: `int64`
+   */
+  id: number;
+  /**
+   * Format: `date-time`
+   */
+  last_heartbeat_at: string | null;
+  note: string;
+  status: DeviceDTOStatusEnum;
+}
+
 export type DeviceGroupDTO = {
   /**
    * Format: `int64`
@@ -164,6 +200,25 @@ export type DeviceGroupDTO = {
    * Format: `int64`
    */
   workspace_id: number;
+}
+
+export const DeviceStatusItemDTOStatusEnum = {
+  ONLINE: 'online',
+  OFFLINE: 'offline',
+} as const;
+
+export type DeviceStatusItemDTOStatusEnum = (typeof DeviceStatusItemDTOStatusEnum)[keyof typeof DeviceStatusItemDTOStatusEnum];
+
+export type DeviceStatusItemDTO = {
+  /**
+   * Format: `uuid`
+   * @example 550e8400-e29b-41d4-a716-446655440000
+   */
+  device_id: string;
+  /**
+   * @example online
+   */
+  status: DeviceStatusItemDTOStatusEnum;
 }
 
 export type ErrorDetail = {
@@ -308,6 +363,32 @@ export type UpdateDeviceGroupRequestBody = {
   name: string;
 }
 
+export type UpdateDeviceRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/UpdateDeviceRequestBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * @maxLength 255
+   * @example Lab PC #3
+   */
+  note: string;
+}
+
+export type UpdateDeviceStatusesRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/UpdateDeviceStatusesRequestBody.json
+   */
+  readonly $schema?: string;
+  devices: DeviceStatusItemDTO[] | null;
+}
+
 export type UpdateWorkspaceBody = {
   /**
    * @description A URL to the JSON Schema for this object.
@@ -446,6 +527,29 @@ export type GetApiV1AuthMeResponses = {
  * @description Union of all possible responses
  */
 export type GetApiV1AuthMeResponse = GetApiV1AuthMeStatus200
+
+export type PatchApiV1DevicesStatusesStatus204 = unknown
+
+export type PatchApiV1DevicesStatusesStatusDefault = ErrorModel
+
+export type PatchApiV1DevicesStatusesBody = Omit<NonNullable<UpdateDeviceStatusesRequestBody>, '$schema'>
+
+export type PatchApiV1DevicesStatusesOptions = {
+  body: PatchApiV1DevicesStatusesBody;
+  path?: never;
+  query?: never;
+  headers?: never;
+}
+
+export type PatchApiV1DevicesStatusesResponses = {
+  '204': PatchApiV1DevicesStatusesStatus204;
+  default: PatchApiV1DevicesStatusesStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PatchApiV1DevicesStatusesResponse = PatchApiV1DevicesStatusesStatus204
 
 export type GetApiV1WorkspacesStatus200 = WorkspaceDTO[] | null
 
@@ -741,6 +845,136 @@ export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdRespo
  * @description Union of all possible responses
  */
 export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdResponse = DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatus204
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * @description Device group ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  group_id: number;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesStatus200 = DeviceDTO[] | null
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesStatusDefault = ErrorModel
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesOptions = {
+  body?: never;
+  path: GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesPath;
+  query?: never;
+  headers?: never;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesResponses = {
+  '200': GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesStatus200;
+  default: GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesResponse = GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesStatus200
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * @description Device group ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  group_id: number;
+  /**
+   * @description Device record ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus204 = unknown
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatusDefault = ErrorModel
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions = {
+  body?: never;
+  path: DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses = {
+  '204': DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus204;
+  default: DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponse = DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus204
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdPath = {
+  /**
+   * @description Workspace ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * @description Device group ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  group_id: number;
+  /**
+   * @description Device record ID
+   *
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus200 = DeviceDTO
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatusDefault = ErrorModel
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdBody = Omit<NonNullable<UpdateDeviceRequestBody>, '$schema'>
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions = {
+  body: PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdBody;
+  path: PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses = {
+  '200': PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus200;
+  default: PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponse = PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus200
 
 export type DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdPath = {
   /**

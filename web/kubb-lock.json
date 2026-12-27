@@ -2,24 +2,24 @@
   "lockfileVersion": 1,
   "files": {
     "generated/api/client.ts": {
-      "source": "9ab1c512df8352f7254ea0b16357d191cb0b75bc220044f5cb5205ebd7bdf9a4",
-      "output": "27649b5a17cd2351d303f06b505da69480eb1d485988f57d0bdf71e04a72b7f5"
+      "source": "9a5fc47fdef7672c0717915bb81081eedc1b263d23ce905b023a618d9f5f1d29",
+      "output": "2b13281e936d19ae622a627d1639d986d951f035bd1ccac83406e43324c6e604"
     },
     "generated/api/index.ts": {
-      "source": "69d9edb9ac172f898149a7d87d0d2967fab84e68c5e48b3fdead80ad24f28354",
-      "output": "eca20c9e83b37df4510feddf31d0d045711f9bfee6f0d52bf4a2811449530c55"
+      "source": "4b54f048c84ceea3ab4704a07062a67709c5cb24c85d13a1378bc4628f753748",
+      "output": "764472d028ca53b6d2011cde5db12b983b8f41b0ead942876e643c284d792fdb"
     },
     "generated/api/queries.ts": {
-      "source": "e1ca808bb6d1730070c28a70fb4236ccbcecc72ead824b24cb68d92d2612eb1a",
-      "output": "b3b4e01fea3e7261c4c9278796b13294d74078be1e76d89ba97ddcd54e6e7965"
+      "source": "9665089bf30827517828540da6f1fb7e1ed603cd2782cca2cb3f7a5543d72dfe",
+      "output": "558213d073769f2501cc212e4782d7d4f0e06e21feb9f3b685015288b3f8430b"
     },
     "generated/api/schemas.ts": {
-      "source": "a055fe33b6c84d960ddcdffca962d2a596765760cc1947d853206a9c4dd7d3be",
-      "output": "97f3e8a277e47da6a0a352d6628791a1730e4851f6003eb30ce704eee0a30b93"
+      "source": "963feb4be24dad60368655c89ba8cdb5f66d2a002b3a1a18a22429de57e4338d",
+      "output": "9e1cd63c39c4e6f8a672ece7c461e8bbf29fda33f31f75d9622c0707571ce52b"
     },
     "generated/api/types.ts": {
-      "source": "2cf4dc75b6b773a5791e291fd1bc5cb1da582b929080e2a2be43506d418e2bb4",
-      "output": "2dda8e13fc2741c477b81dbcf89562fa7e0b9c7253066d643cc45522ee509229"
+      "source": "96d9ecc00bd3f7f49da3e1eabd18dfad0cbe4fda93d72c96fbb57bcdf9929e61",
+      "output": "fe5ba2c78e1c96e28c1c07cd43a18a1df6d89db4d06e451ab01af2b63b2462d9"
     }
   }
 }

@@ -43,7 +43,47 @@ func (r *DevicesRepository) GetDevicesByDeviceGroupID(ctx context.Context, works
 		return nil, fmt.Errorf("get devices: %w", r.mapError(err))
 	}
 
-	return devicesFromRows(rows), nil
+	return devicesFromListRows(rows), nil
+}
+
+func (r *DevicesRepository) UpdateDeviceNote(ctx context.Context, workspaceID int64, groupID int64, id int64, userID int64, note string) (*domain.Device, error) {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	row, err := r.queries(opCtx).UpdateDeviceNote(opCtx, sqlc.UpdateDeviceNoteParams{
+		Note:          note,
+		ID:            id,
+		DeviceGroupID: groupID,
+		WorkspaceID:   workspaceID,
+		UserID:        userID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("update device note: %w", r.mapError(err))
+	}
+
+	device := deviceFromUpdateRow(row)
+	return &device, nil
+}
+
+func (r *DevicesRepository) DeleteDevice(ctx context.Context, workspaceID int64, groupID int64, id int64, userID int64) error {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	rows, err := r.queries(opCtx).DeleteDevice(opCtx, sqlc.DeleteDeviceParams{
+		ID:            id,
+		DeviceGroupID: groupID,
+		WorkspaceID:   workspaceID,
+		UserID:        userID,
+	})
+	if err != nil {
+		return fmt.Errorf("delete device: %w", r.mapError(err))
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("delete device: %w", apperr.ErrNotFound)
+	}
+
+	return nil
 }
 
 func (r *DevicesRepository) UpsertDeviceStatuses(ctx context.Context, deviceGroupID int64, items []domain.DeviceStatusUpdate) error {

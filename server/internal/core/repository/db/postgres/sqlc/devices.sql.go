@@ -7,16 +7,53 @@ package sqlc
 
 import (
 	"context"
+	"time"
+
+	"github.com/google/uuid"
 )
 
+const deleteDevice = `-- name: DeleteDevice :execrows
+UPDATE devices d
+SET deleted_at = NOW()
+FROM device_groups dg, workspace_members m
+WHERE d.device_group_id = dg.id
+  AND dg.workspace_id = m.workspace_id
+  AND d.id = $1
+  AND d.device_group_id = $2
+  AND dg.workspace_id = $3
+  AND m.user_id = $4
+  AND d.deleted_at IS NULL
+`
+
+type DeleteDeviceParams struct {
+	ID            int64 `json:"id"`
+	DeviceGroupID int64 `json:"device_group_id"`
+	WorkspaceID   int64 `json:"workspace_id"`
+	UserID        int64 `json:"user_id"`
+}
+
+func (q *Queries) DeleteDevice(ctx context.Context, arg DeleteDeviceParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteDevice,
+		arg.ID,
+		arg.DeviceGroupID,
+		arg.WorkspaceID,
+		arg.UserID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const getDevicesByDeviceGroupID = `-- name: GetDevicesByDeviceGroupID :many
-SELECT d.id, d.device_group_id, d.device_id, d.status, d.last_heartbeat_at, d.created_at
+SELECT d.id, d.device_group_id, d.device_id, d.note, d.status, d.last_heartbeat_at, d.created_at
 FROM devices d
 JOIN device_groups dg ON dg.id = d.device_group_id
 JOIN workspace_members m ON m.workspace_id = dg.workspace_id
 WHERE d.device_group_id = $1
   AND dg.workspace_id = $2
   AND m.user_id = $3
+  AND d.deleted_at IS NULL
 ORDER BY d.created_at ASC, d.id ASC
 `
 
@@ -26,19 +63,30 @@ type GetDevicesByDeviceGroupIDParams struct {
 	UserID        int64 `json:"user_id"`
 }
 
-func (q *Queries) GetDevicesByDeviceGroupID(ctx context.Context, arg GetDevicesByDeviceGroupIDParams) ([]Device, error) {
+type GetDevicesByDeviceGroupIDRow struct {
+	ID              int64      `json:"id"`
+	DeviceGroupID   int64      `json:"device_group_id"`
+	DeviceID        uuid.UUID  `json:"device_id"`
+	Note            string     `json:"note"`
+	Status          string     `json:"status"`
+	LastHeartbeatAt *time.Time `json:"last_heartbeat_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
+func (q *Queries) GetDevicesByDeviceGroupID(ctx context.Context, arg GetDevicesByDeviceGroupIDParams) ([]GetDevicesByDeviceGroupIDRow, error) {
 	rows, err := q.db.Query(ctx, getDevicesByDeviceGroupID, arg.DeviceGroupID, arg.WorkspaceID, arg.UserID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []Device{}
+	items := []GetDevicesByDeviceGroupIDRow{}
 	for rows.Next() {
-		var i Device
+		var i GetDevicesByDeviceGroupIDRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.DeviceGroupID,
 			&i.DeviceID,
+			&i.Note,
 			&i.Status,
 			&i.LastHeartbeatAt,
 			&i.CreatedAt,
@@ -58,6 +106,7 @@ SELECT id
 FROM devices
 WHERE status = 'online'
   AND last_heartbeat_at < NOW() - INTERVAL '3 minutes'
+  AND deleted_at IS NULL
 FOR UPDATE SKIP LOCKED
 `
 
@@ -85,6 +134,7 @@ const markDevicesOffline = `-- name: MarkDevicesOffline :execrows
 UPDATE devices
 SET status = 'offline'
 WHERE id = ANY($1::bigint[])
+  AND deleted_at IS NULL
 `
 
 func (q *Queries) MarkDevicesOffline(ctx context.Context, ids []int64) (int64, error) {
@@ -93,6 +143,59 @@ func (q *Queries) MarkDevicesOffline(ctx context.Context, ids []int64) (int64, e
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const updateDeviceNote = `-- name: UpdateDeviceNote :one
+UPDATE devices d
+SET note = $1
+FROM device_groups dg, workspace_members m
+WHERE d.device_group_id = dg.id
+  AND dg.workspace_id = m.workspace_id
+  AND d.id = $2
+  AND d.device_group_id = $3
+  AND dg.workspace_id = $4
+  AND m.user_id = $5
+  AND d.deleted_at IS NULL
+RETURNING d.id, d.device_group_id, d.device_id, d.note, d.status, d.last_heartbeat_at, d.created_at
+`
+
+type UpdateDeviceNoteParams struct {
+	Note          string `json:"note"`
+	ID            int64  `json:"id"`
+	DeviceGroupID int64  `json:"device_group_id"`
+	WorkspaceID   int64  `json:"workspace_id"`
+	UserID        int64  `json:"user_id"`
+}
+
+type UpdateDeviceNoteRow struct {
+	ID              int64      `json:"id"`
+	DeviceGroupID   int64      `json:"device_group_id"`
+	DeviceID        uuid.UUID  `json:"device_id"`
+	Note            string     `json:"note"`
+	Status          string     `json:"status"`
+	LastHeartbeatAt *time.Time `json:"last_heartbeat_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
+func (q *Queries) UpdateDeviceNote(ctx context.Context, arg UpdateDeviceNoteParams) (UpdateDeviceNoteRow, error) {
+	row := q.db.QueryRow(ctx, updateDeviceNote,
+		arg.Note,
+		arg.ID,
+		arg.DeviceGroupID,
+		arg.WorkspaceID,
+		arg.UserID,
+	)
+	var i UpdateDeviceNoteRow
+	err := row.Scan(
+		&i.ID,
+		&i.DeviceGroupID,
+		&i.DeviceID,
+		&i.Note,
+		&i.Status,
+		&i.LastHeartbeatAt,
+		&i.CreatedAt,
+	)
+	return i, err
 }
 
 const upsertDeviceStatuses = `-- name: UpsertDeviceStatuses :exec
@@ -106,7 +209,7 @@ FROM jsonb_to_recordset($2::jsonb) AS v (
     device_id UUID,
     status    VARCHAR(16)
 )
-ON CONFLICT (device_group_id, device_id) DO UPDATE
+ON CONFLICT (device_group_id, device_id) WHERE deleted_at IS NULL DO UPDATE
 SET
     status = EXCLUDED.status,
     last_heartbeat_at = CASE

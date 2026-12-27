@@ -12,33 +12,39 @@ use tokio::{
     time::Instant,
 };
 use tracing::{Instrument, debug, error, info, instrument, warn};
+use uuid::Uuid;
 
 #[instrument(skip_all, fields(%source_addr))]
 pub async fn handle_udp_payload(payload: Payload, source_addr: SocketAddr, ctx: &Arc<Context>) {
     match payload {
         Payload::DiscoverResponse(response) => {
-            if response.device_id.is_empty() {
+            let Ok(parsed_id) = Uuid::parse_str(&response.device_id) else {
+                warn!(device_id = %response.device_id, "ignoring invalid device_id");
+                return;
+            };
+            if parsed_id.is_nil() {
+                warn!("ignoring nil device_id");
                 return;
             }
+            let device_id = parsed_id.to_string();
 
-            debug!(device_id = %response.device_id, "heartbeat received");
+            debug!(%device_id, "heartbeat received");
 
-            let existing = ctx.slaves.read().await.get(&response.device_id).cloned();
+            let existing = ctx.slaves.read().await.get(&device_id).cloned();
             if let Some(slave) = existing {
-                update_existing_slave(slave, response.device_id, source_addr, ctx).await;
+                update_existing_slave(slave, device_id, source_addr, ctx).await;
                 return;
             }
 
             let mut slaves = ctx.slaves.write().await;
-            if let Some(slave) = slaves.get(&response.device_id).cloned() {
+            if let Some(slave) = slaves.get(&device_id).cloned() {
                 drop(slaves);
-                update_existing_slave(slave, response.device_id, source_addr, ctx).await;
+                update_existing_slave(slave, device_id, source_addr, ctx).await;
                 return;
             }
 
-            info!(device_id = %response.device_id, "discover response");
+            info!(%device_id, "discover response");
 
-            let device_id = response.device_id;
             let (tx, rx) = mpsc::channel::<Vec<u8>>(8);
             let weak_tx = tx.downgrade();
             let slave = Arc::new(RwLock::new(Slave {

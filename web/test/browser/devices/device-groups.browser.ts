@@ -24,6 +24,18 @@ const OFFICE_GROUP = {
   created_at: "2026-12-26T11:00:00Z",
 }
 const KEYS_PATH = `${GROUPS_PATH}/${HOME_LAB.id}/api-keys`
+const DEVICES_PATH = `${GROUPS_PATH}/${HOME_LAB.id}/devices`
+const DEVICE_UUID = "550e8400-e29b-41d4-a716-446655440000"
+const DEVICE = {
+  id: 201,
+  device_group_id: HOME_LAB.id,
+  device_id: DEVICE_UUID,
+  note: "",
+  status: "online",
+  last_heartbeat_at: "2026-12-27T18:00:00Z",
+  created_at: "2026-12-26T12:00:00Z",
+}
+const DEVICE_WITH_NOTE = { ...DEVICE, note: "Lab PC #1" }
 const RAW_API_KEY = "ndr_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 const API_KEY = {
   id: 101,
@@ -57,6 +69,7 @@ test("Should show empty state with no groups and create the first device group",
   await mockResponse(page, { path: GROUPS_PATH, method: "POST", status: 201, body: HOME_LAB })
   await mockResponse(page, { path: GROUPS_PATH, method: "GET", body: [HOME_LAB] })
   await mockResponse(page, { path: KEYS_PATH, method: "GET", body: [] })
+  await mockResponse(page, { path: DEVICES_PATH, method: "GET", body: [] })
 
   await Promise.all([
     waitRequest(page, { path: GROUPS_PATH, method: "POST", body: { name: HOME_LAB.name } }),
@@ -75,6 +88,7 @@ test("Should redirect to first group on desktop, create and copy API key once, t
 }) => {
   await mockResponse(page, { path: GROUPS_PATH, method: "GET", body: [HOME_LAB] })
   await mockResponse(page, { path: KEYS_PATH, method: "GET", body: [] })
+  await mockResponse(page, { path: DEVICES_PATH, method: "GET", body: [] })
 
   await page.goto(DEVICES_URL)
   await expect(page).toHaveURL(HOME_LAB_URL)
@@ -138,8 +152,14 @@ test("Should rename and delete a device group via the actions menu", async ({ pa
     body: [HOME_LAB_WITH_KEY, OFFICE_GROUP],
   })
   await mockResponse(page, { path: KEYS_PATH, method: "GET", body: [API_KEY] })
+  await mockResponse(page, { path: DEVICES_PATH, method: "GET", body: [] })
   await mockResponse(page, {
     path: `${GROUPS_PATH}/${OFFICE_GROUP.id}/api-keys`,
+    method: "GET",
+    body: [],
+  })
+  await mockResponse(page, {
+    path: `${GROUPS_PATH}/${OFFICE_GROUP.id}/devices`,
     method: "GET",
     body: [],
   })
@@ -181,4 +201,47 @@ test("Should rename and delete a device group via the actions menu", async ({ pa
   await expect(
     page.getByRole("navigation", { name: "Device group list" }).getByText(RENAMED_GROUP.name),
   ).toBeHidden()
+})
+
+test("Should list devices, edit note in the detail panel, and delete a device", async ({
+  page,
+}) => {
+  const devicePath = `${DEVICES_PATH}/${DEVICE.id}`
+  await mockResponse(page, { path: GROUPS_PATH, method: "GET", body: [HOME_LAB] })
+  await mockResponse(page, { path: KEYS_PATH, method: "GET", body: [] })
+  await mockResponse(page, { path: DEVICES_PATH, method: "GET", body: [DEVICE] })
+
+  await page.goto(HOME_LAB_URL)
+
+  const table = page.getByRole("region", { name: "Devices" })
+  await expect(table.getByText("Online")).toBeVisible()
+  await expect(table.getByText(DEVICE_UUID.slice(0, 8))).toBeVisible()
+
+  await table.getByRole("button", { name: "Unnamed device" }).click()
+  const panel = page.getByRole("complementary", { name: "Device details" })
+  await expect(panel.getByRole("heading", { name: "Unnamed device" })).toBeVisible()
+  await expect(panel.getByText(DEVICE_UUID)).toBeVisible()
+
+  await mockResponse(page, { path: devicePath, method: "PATCH", body: DEVICE_WITH_NOTE })
+  await mockResponse(page, { path: DEVICES_PATH, method: "GET", body: [DEVICE_WITH_NOTE] })
+
+  await Promise.all([
+    waitRequest(page, { path: devicePath, method: "PATCH", body: { note: DEVICE_WITH_NOTE.note } }),
+    waitResponse(page, { path: devicePath, method: "PATCH", status: 200 }),
+    panel.getByRole("textbox", { name: "Note" }).fill(DEVICE_WITH_NOTE.note),
+  ])
+
+  await expect(table.getByRole("button", { name: DEVICE_WITH_NOTE.note })).toBeVisible()
+  await expect(panel.getByRole("heading", { name: DEVICE_WITH_NOTE.note })).toBeVisible()
+
+  await mockResponse(page, { path: devicePath, method: "DELETE", status: 204 })
+  await mockResponse(page, { path: DEVICES_PATH, method: "GET", body: [] })
+
+  await panel.getByRole("button", { name: "Delete device" }).click()
+  await Promise.all([
+    waitResponse(page, { path: devicePath, method: "DELETE", status: 204 }),
+    page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click(),
+  ])
+
+  await expect(page.getByText("No devices connected yet.")).toBeVisible()
 })

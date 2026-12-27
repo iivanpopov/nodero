@@ -17,6 +17,7 @@ type Device struct {
 	ID              int64
 	DeviceGroupID   int64
 	DeviceID        uuid.UUID
+	Note            string
 	Status          DeviceStatus
 	LastHeartbeatAt *time.Time
 	CreatedAt       time.Time

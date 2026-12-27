@@ -5,12 +5,28 @@ import (
 	"fmt"
 	"server/internal/core/apperr"
 	"server/internal/core/domain"
+	"strings"
 
 	"github.com/google/uuid"
 )
 
+const deviceMaxNoteLen = 255
+
 func (s *DevicesService) GetDevices(ctx context.Context, workspaceID int64, groupID int64, userID int64) ([]domain.Device, error) {
 	return s.repo.GetDevicesByDeviceGroupID(ctx, workspaceID, groupID, userID)
+}
+
+func (s *DevicesService) UpdateDeviceNote(ctx context.Context, workspaceID int64, groupID int64, id int64, userID int64, note string) (*domain.Device, error) {
+	note = strings.TrimSpace(note)
+	if len([]rune(note)) > deviceMaxNoteLen {
+		return nil, fmt.Errorf("note exceeds %d characters: %w", deviceMaxNoteLen, apperr.ErrInvalidArgument)
+	}
+
+	return s.repo.UpdateDeviceNote(ctx, workspaceID, groupID, id, userID, note)
+}
+
+func (s *DevicesService) DeleteDevice(ctx context.Context, workspaceID int64, groupID int64, id int64, userID int64) error {
+	return s.repo.DeleteDevice(ctx, workspaceID, groupID, id, userID)
 }
 
 func (s *DevicesService) SyncDeviceStatuses(ctx context.Context, deviceGroupID int64, items []domain.DeviceStatusUpdate) error {

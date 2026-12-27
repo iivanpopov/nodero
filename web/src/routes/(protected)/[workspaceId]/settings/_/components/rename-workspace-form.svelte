@@ -2,6 +2,7 @@
   import * as a from "@iivanpopov/arcana"
   import { Button, Field, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
+  import { untrack } from "svelte"
 
   import type { WorkspaceDTO } from "#api"
   import { patchApiV1WorkspacesIdMutationOptions } from "#api"
@@ -16,10 +17,12 @@
 
   let { workspace, onRenamed }: Props = $props()
 
-  const nameField = new a.Field({ schema: workspaceNameSchema })
+  // WHY: Remounted via {#key activeWorkspace.id} so initialValue captures this workspace once.
+  const nameField = new a.Field({
+    initialValue: untrack(() => workspace.name),
+    schema: workspaceNameSchema,
+  })
   const updateWorkspaceMutation = createMutation(() => patchApiV1WorkspacesIdMutationOptions())
-
-  $effect(() => nameField.reset(workspace.name))
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault()

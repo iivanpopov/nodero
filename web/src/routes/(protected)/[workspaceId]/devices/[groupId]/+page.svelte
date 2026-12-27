@@ -12,6 +12,8 @@
   import {
     getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysQueryKey,
     getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysQueryOptions,
+    getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesQueryKey,
+    getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesQueryOptions,
     getApiV1WorkspacesWorkspaceIdDeviceGroupsQueryKey,
   } from "#api"
   import { queryClient } from "#common/lib/query-client.ts"
@@ -20,6 +22,7 @@
   import type { PageProps } from "./$types"
   import { ApiKeysSection } from "./_/components/api-keys-section/index.ts"
   import DeleteDeviceGroupDialog from "./_/components/delete-device-group-dialog.svelte"
+  import { DevicesSection } from "./_/components/devices-section/index.ts"
   import RenameDeviceGroupDialog from "./_/components/rename-device-group-dialog.svelte"
 
   let { data }: PageProps = $props()
@@ -40,7 +43,14 @@
     }),
   )
 
+  const devicesQuery = createQuery(() =>
+    getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesQueryOptions({
+      path: { workspace_id: data.workspaceId, group_id: activeGroup.id },
+    }),
+  )
+
   let apiKeys = $derived(apiKeysQuery.data ?? data.apiKeys)
+  let devices = $derived(devicesQuery.data ?? data.devices)
 
   const groupsHref = $derived(
     resolve("/(protected)/[workspaceId]/devices", {
@@ -57,6 +67,11 @@
       }),
       queryClient.invalidateQueries({
         queryKey: getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysQueryKey({
+          path: { workspace_id: workspaceId, group_id: groupId },
+        }),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesQueryKey({
           path: { workspace_id: workspaceId, group_id: groupId },
         }),
       }),
@@ -142,15 +157,14 @@
     onChange={refreshGroupData}
   />
 
-  <section class="section">
-    <Typography variant="body">
-      {#snippet render(props)}
-        <h3 {...props}>Devices</h3>
-      {/snippet}
-    </Typography>
-
-    <p class="empty">No devices connected yet.</p>
-  </section>
+  {#key activeGroup.id}
+    <DevicesSection
+      workspaceId={data.workspaceId}
+      groupId={activeGroup.id}
+      {devices}
+      onChange={refreshGroupData}
+    />
+  {/key}
 </div>
 
 <RenameDeviceGroupDialog bind:this={renameDialog} group={activeGroup} onRenamed={handleRenamed} />
@@ -185,17 +199,6 @@
   .title {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-
-  .section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-  }
-
-  .empty {
-    font-size: var(--control-font);
-    color: var(--muted-foreground);
   }
 
   @media (width < 48rem) {

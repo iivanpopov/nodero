@@ -45,7 +45,9 @@
       {/snippet}
     </Typography>
 
-    <RenameWorkspaceForm workspace={activeWorkspace} onRenamed={handleRenamed} />
+    {#key activeWorkspace.id}
+      <RenameWorkspaceForm workspace={activeWorkspace} onRenamed={handleRenamed} />
+    {/key}
 
     <div class="item">
       <div class="heading">

@@ -12,3 +12,9 @@ export const apiKeyNoteSchema = v.pipe(
   v.trim(),
   v.maxLength(255, "Note must be 255 characters or fewer."),
 )
+
+export const deviceNoteSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.maxLength(255, "Note must be 255 characters or fewer."),
+)

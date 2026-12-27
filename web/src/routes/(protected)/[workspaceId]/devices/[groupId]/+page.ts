@@ -4,6 +4,7 @@ import { error, redirect } from "@sveltejs/kit"
 
 import {
   getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysQueryOptions,
+  getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesQueryOptions,
   getApiV1WorkspacesWorkspaceIdDeviceGroupsQueryOptions,
 } from "#api"
 import { formatApiError } from "#common/lib/api-error.ts"
@@ -47,22 +48,39 @@ export const load: PageLoad = async ({ parent, params }) => {
     )
   }
 
-  const apiKeysResult = await toResult(
-    queryClient.query(
-      getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysQueryOptions({
-        path: { workspace_id: workspaceId, group_id: activeGroup.id },
-      }),
+  const [apiKeysResult, devicesResult] = await Promise.all([
+    toResult(
+      queryClient.query(
+        getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysQueryOptions({
+          path: { workspace_id: workspaceId, group_id: activeGroup.id },
+        }),
+      ),
     ),
-  )
+    toResult(
+      queryClient.query(
+        getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesQueryOptions({
+          path: { workspace_id: workspaceId, group_id: activeGroup.id },
+        }),
+      ),
+    ),
+  ])
+
   if (!apiKeysResult.ok) {
     error(
       getApiErrorStatus(apiKeysResult.error) ?? 500,
       formatApiError(apiKeysResult.error, "Failed to load API keys."),
     )
   }
+  if (!devicesResult.ok) {
+    error(
+      getApiErrorStatus(devicesResult.error) ?? 500,
+      formatApiError(devicesResult.error, "Failed to load devices."),
+    )
+  }
 
   return {
     activeGroup,
     apiKeys: apiKeysResult.data ?? [],
+    devices: devicesResult.data ?? [],
   }
 }

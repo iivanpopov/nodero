@@ -239,7 +239,7 @@ SELECT
     dg.workspace_id,
     dg.name,
     dg.created_at,
-    (SELECT COUNT(*) FROM devices d WHERE d.device_group_id = dg.id)::bigint AS device_count,
+    (SELECT COUNT(*) FROM devices d WHERE d.device_group_id = dg.id AND d.deleted_at IS NULL)::bigint AS device_count,
     (SELECT COUNT(*) FROM api_keys ak WHERE ak.device_group_id = dg.id)::bigint AS api_key_count
 FROM device_groups dg
 JOIN workspace_members m ON m.workspace_id = dg.workspace_id
@@ -321,7 +321,7 @@ RETURNING
     dg.workspace_id,
     dg.name,
     dg.created_at,
-    (SELECT COUNT(*) FROM devices d WHERE d.device_group_id = dg.id)::bigint AS device_count,
+    (SELECT COUNT(*) FROM devices d WHERE d.device_group_id = dg.id AND d.deleted_at IS NULL)::bigint AS device_count,
     (SELECT COUNT(*) FROM api_keys ak WHERE ak.device_group_id = dg.id)::bigint AS api_key_count
 `
 

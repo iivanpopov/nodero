@@ -26,6 +26,8 @@ type Device struct {
 	Status          string     `json:"status"`
 	LastHeartbeatAt *time.Time `json:"last_heartbeat_at"`
 	CreatedAt       time.Time  `json:"created_at"`
+	Note            string     `json:"note"`
+	DeletedAt       *time.Time `json:"deleted_at"`
 }
 
 type DeviceGroup struct {

@@ -3,7 +3,7 @@
 * Do not edit manually.
 */
 
-import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackResponses, GetApiV1AuthGoogleOptions, GetApiV1AuthGoogleResponses, GetApiV1AuthMeOptions, GetApiV1AuthMeResponses, GetApiV1WorkspacesOptions, GetApiV1WorkspacesResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsResponses, PatchApiV1WorkspacesIdOptions, PatchApiV1WorkspacesIdResponses, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses, PostApiV1AuthLogoutOptions, PostApiV1AuthLogoutResponses, PostApiV1WorkspacesOptions, PostApiV1WorkspacesResponses, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses, PostApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsResponses } from './types'
+import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackResponses, GetApiV1AuthGoogleOptions, GetApiV1AuthGoogleResponses, GetApiV1AuthMeOptions, GetApiV1AuthMeResponses, GetApiV1WorkspacesOptions, GetApiV1WorkspacesResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsResponses, PatchApiV1DevicesStatusesOptions, PatchApiV1DevicesStatusesResponses, PatchApiV1WorkspacesIdOptions, PatchApiV1WorkspacesIdResponses, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses, PostApiV1AuthLogoutOptions, PostApiV1AuthLogoutResponses, PostApiV1WorkspacesOptions, PostApiV1WorkspacesResponses, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses, PostApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsResponses } from './types'
 import type { Options, UnwrappedResult } from '@iivanpopov/kubb/client'
 import { client, unwrapResult, resolveThrowOnError } from '@iivanpopov/kubb/client'
 
@@ -49,6 +49,16 @@ export function getApiV1AuthMe<ThrowOnError extends boolean = true>(options: Opt
   const { client: apiClient = client, ...config } = options
 
   return unwrapResult(apiClient<GetApiV1AuthMeResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/auth/me', security: [{ type: 'http', scheme: 'bearer' }], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `PATCH /api/v1/devices/statuses`
+ * @summary Sync device statuses
+ */
+export function patchApiV1DevicesStatuses<ThrowOnError extends boolean = true>(options: Options<PatchApiV1DevicesStatusesOptions, ThrowOnError>): Promise<UnwrappedResult<PatchApiV1DevicesStatusesResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<PatchApiV1DevicesStatusesResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/devices/statuses', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }
 
 /**
@@ -139,6 +149,36 @@ export function deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyId<
   const { client: apiClient = client, ...config } = options
 
   return unwrapResult(apiClient<DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/workspaces/{workspace_id}/device-groups/{group_id}/api-keys/{key_id}', security: [{ type: 'http', scheme: 'bearer' }], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `GET /api/v1/workspaces/{workspace_id}/device-groups/{group_id}/devices`
+ * @summary List device group devices
+ */
+export function getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevices<ThrowOnError extends boolean = true>(options: Options<GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesOptions, ThrowOnError>): Promise<UnwrappedResult<GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/workspaces/{workspace_id}/device-groups/{group_id}/devices', security: [{ type: 'http', scheme: 'bearer' }], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `DELETE /api/v1/workspaces/{workspace_id}/device-groups/{group_id}/devices/{id}`
+ * @summary Delete device
+ */
+export function deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesId<ThrowOnError extends boolean = true>(options: Options<DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, ThrowOnError>): Promise<UnwrappedResult<DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/workspaces/{workspace_id}/device-groups/{group_id}/devices/{id}', security: [{ type: 'http', scheme: 'bearer' }], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `PATCH /api/v1/workspaces/{workspace_id}/device-groups/{group_id}/devices/{id}`
+ * @summary Update device note
+ */
+export function patchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesId<ThrowOnError extends boolean = true>(options: Options<PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, ThrowOnError>): Promise<UnwrappedResult<PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/workspaces/{workspace_id}/device-groups/{group_id}/devices/{id}', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }
 
 /**
