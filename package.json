@@ -12,6 +12,7 @@
     "test": "pnpm --filter web test"
   },
   "devDependencies": {
+    "@iivanpopov/arcana": "link:../arcana",
     "@iivanpopov/lefthook": "link:../lefthook",
     "@iivanpopov/oxfmt": "link:../oxfmt",
     "@iivanpopov/oxlint": "link:../oxlint",

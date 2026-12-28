@@ -1,12 +1,5 @@
 {
   "skills": {
-    "arcana": {
-      "commit": "ebe565dbebbce9aa6aff6bad13686d1cd8651bda",
-      "computedHash": "66f479c7f2137eadfe6674b3cc8a3305b729cb91fbd1a801ac7f9f942bf70ed8",
-      "skillPath": "skills/arcana/SKILL.md",
-      "source": "iivanpopov/arcana",
-      "sourceType": "github"
-    },
     "modern-web-guidance": {
       "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
       "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",

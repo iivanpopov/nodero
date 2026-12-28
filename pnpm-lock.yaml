@@ -201,6 +201,9 @@ importers:
 
   .:
     devDependencies:
+      '@iivanpopov/arcana':
+        specifier: link:../arcana
+        version: link:../arcana
       '@iivanpopov/lefthook':
         specifier: link:../lefthook
         version: link:../lefthook
