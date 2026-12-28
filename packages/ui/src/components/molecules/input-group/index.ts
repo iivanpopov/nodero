@@ -9,4 +9,5 @@ export type {
   InputGroupRootProps as RootProps,
   InputGroupSize as Size,
   InputGroupTextProps as TextProps,
+  InputGroupVariant as Variant,
 } from "./types"

@@ -61,7 +61,13 @@
           opacity: 0.5;
         }
 
-        &:active:not(:disabled, [aria-disabled="true"]) {
+        &:active:not(
+            :disabled,
+            [aria-disabled="true"],
+            [aria-haspopup],
+            [popovertarget],
+            [aria-expanded]
+          ) {
           @media (prefers-reduced-motion: no-preference) {
             scale: 0.96;
           }

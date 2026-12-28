@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths"
   import { page } from "$app/state"
-  import { Button, IconButton, Input } from "@nodero/ui"
+  import { Button, IconButton, InputGroup } from "@nodero/ui"
 
   import IconAdd from "~icons/hugeicons/add-01"
   import IconSearch from "~icons/hugeicons/search-01"
@@ -33,16 +33,15 @@
 
 <aside class="root" aria-label="Device groups">
   <div class="toolbar">
-    <div class="search">
+    <InputGroup.Root variant="ghost" class="search">
       <IconSearch class="icon" aria-hidden="true" />
-      <Input
+      <InputGroup.Control
         type="search"
         placeholder="Search groups"
         aria-label="Search device groups"
-        class="input"
         bind:value={query}
       />
-    </div>
+    </InputGroup.Root>
     <IconButton variant="ghost" size="md" aria-label="New device group" onclick={onCreate}>
       <IconAdd />
     </IconButton>
@@ -88,25 +87,18 @@
     gap: var(--spacing-sm);
     align-items: center;
     padding: var(--spacing-sm);
-  }
 
-  .search {
-    position: relative;
-    flex: 1;
-    min-width: 0;
+    :global(.search) {
+      flex: 1;
+      min-width: 0;
+      padding-inline: var(--spacing-sm);
+    }
 
     :global(.icon) {
-      position: absolute;
-      inset-block-start: 50%;
-      inset-inline-start: var(--spacing-sm);
+      flex-shrink: 0;
       font-size: var(--icon-sm);
       color: var(--muted-foreground);
       pointer-events: none;
-      translate: 0 -50%;
-    }
-
-    :global(.input) {
-      padding-inline-start: calc(var(--spacing-sm) + var(--icon-sm) + var(--spacing-xs));
     }
   }
 

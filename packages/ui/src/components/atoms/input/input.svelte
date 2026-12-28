@@ -7,6 +7,7 @@
   let {
     value = $bindable(""),
     size = "md",
+    variant = "outline",
     type = "text",
     render,
     ...external
@@ -16,6 +17,7 @@
     type,
     class: "nds-input",
     "data-size": size,
+    "data-variant": variant,
   })
 
   let merged = $derived(mergeProps(internal, external))
@@ -73,6 +75,26 @@
       &:user-invalid,
       &[aria-invalid="true"] {
         border-color: var(--danger);
+      }
+
+      &[data-variant="ghost"] {
+        background-color: transparent;
+        border-color: transparent;
+
+        &:focus-visible {
+          background-color: var(--hover-subtle);
+          border-color: var(--foreground);
+        }
+
+        &:user-invalid,
+        &[aria-invalid="true"] {
+          border-color: var(--danger);
+        }
+
+        &:hover:not(:disabled, [aria-disabled="true"], :focus-visible) {
+          background-color: var(--hover-subtle);
+          border-color: transparent;
+        }
       }
 
       &:disabled {

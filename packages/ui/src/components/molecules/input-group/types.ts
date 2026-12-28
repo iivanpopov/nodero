@@ -2,11 +2,13 @@ import type { PolymorphicProps } from "@iivanpopov/vessel"
 import type { HTMLAttributes, HTMLInputAttributes } from "svelte/elements"
 
 export type InputGroupSize = "sm" | "md" | "lg"
+export type InputGroupVariant = "outline" | "ghost"
 export type InputGroupAddonAlign = "start" | "end"
 
 export type InputGroupRootProps = HTMLAttributes<HTMLDivElement> &
   PolymorphicProps & {
     size?: InputGroupSize
+    variant?: InputGroupVariant
     invalid?: boolean
     disabled?: boolean
   }

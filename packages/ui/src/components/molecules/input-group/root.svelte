@@ -6,6 +6,7 @@
 
   let {
     size = "md",
+    variant = "outline",
     invalid = false,
     disabled = false,
     render,
@@ -17,6 +18,7 @@
     role: "group",
     class: "nds-input-group",
     "data-size": size,
+    "data-variant": variant,
     "data-invalid": invalid ? "" : undefined,
     "data-disabled": disabled ? "" : undefined,
   })
@@ -88,6 +90,26 @@
         &[data-invalid],
         &:has([aria-invalid="true"], :user-invalid) {
           border-color: var(--danger);
+        }
+
+        &[data-variant="ghost"] {
+          background-color: transparent;
+          border-color: transparent;
+
+          &[data-invalid],
+          &:has([aria-invalid="true"], :user-invalid) {
+            border-color: var(--danger);
+          }
+
+          &:has(.nds-input-group-control:focus-visible) {
+            background-color: var(--hover-subtle);
+            border-color: var(--foreground);
+          }
+
+          &:hover:not([data-disabled], :has(:focus-visible)) {
+            background-color: var(--hover-subtle);
+            border-color: transparent;
+          }
         }
 
         &[data-disabled] {

@@ -3,10 +3,15 @@
 
   import type { SwitchProps } from "./types"
 
-  let { checked = $bindable(false), class: className, ...external }: SwitchProps = $props()
+  let {
+    checked = $bindable(false),
+    size = "md",
+    class: className,
+    ...external
+  }: SwitchProps = $props()
 </script>
 
-<VesselSwitch {...external} class={["nds-switch", className]} bind:checked />
+<VesselSwitch {...external} data-size={size} class={["nds-switch", className]} bind:checked />
 
 <style>
   @layer nds {
@@ -75,6 +80,26 @@
         &:focus-visible {
           outline: 2px solid transparent;
           border-color: var(--foreground);
+        }
+
+        &[data-size="sm"] {
+          width: 32px;
+          height: 18px;
+
+          &::before {
+            inset-block-start: 2px;
+            inset-inline-start: 2px;
+            width: 12px;
+            height: 12px;
+          }
+
+          &:checked::before {
+            translate: 14px 0;
+          }
+
+          &:checked:dir(rtl)::before {
+            translate: -14px 0;
+          }
         }
 
         &:disabled {
