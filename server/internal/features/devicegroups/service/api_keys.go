@@ -10,13 +10,13 @@ import (
 	"server/internal/core/apperr"
 	"server/internal/core/domain"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
 	apiKeyPrefix           = "ndr_"
 	apiKeyRandomBytes      = 32
 	apiKeyDisplayPrefixLen = 12
-	apiKeyMaxNoteLen       = 255
 )
 
 func generateAPIKey() (rawKey string, keyHash []byte, keyPrefix string, err error) {
@@ -36,8 +36,8 @@ func (s *DeviceGroupsService) GetAPIKeys(ctx context.Context, workspaceID int64,
 
 func (s *DeviceGroupsService) CreateAPIKey(ctx context.Context, workspaceID int64, groupID int64, userID int64, note string) (*domain.CreatedAPIKey, error) {
 	note = strings.TrimSpace(note)
-	if len([]rune(note)) > apiKeyMaxNoteLen {
-		return nil, fmt.Errorf("note exceeds %d characters: %w", apiKeyMaxNoteLen, apperr.ErrInvalidArgument)
+	if utf8.RuneCountInString(note) > domain.MaxAPIKeyNoteLen {
+		return nil, fmt.Errorf("note exceeds %d characters: %w", domain.MaxAPIKeyNoteLen, apperr.ErrInvalidArgument)
 	}
 
 	rawKey, keyHash, keyPrefix, err := generateAPIKey()

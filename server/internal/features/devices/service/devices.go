@@ -6,11 +6,10 @@ import (
 	"server/internal/core/apperr"
 	"server/internal/core/domain"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 )
-
-const deviceMaxNoteLen = 255
 
 func (s *DevicesService) GetDevices(ctx context.Context, workspaceID int64, groupID int64, userID int64) ([]domain.Device, error) {
 	return s.repo.GetDevicesByDeviceGroupID(ctx, workspaceID, groupID, userID)
@@ -18,8 +17,8 @@ func (s *DevicesService) GetDevices(ctx context.Context, workspaceID int64, grou
 
 func (s *DevicesService) UpdateDeviceNote(ctx context.Context, workspaceID int64, groupID int64, id int64, userID int64, note string) (*domain.Device, error) {
 	note = strings.TrimSpace(note)
-	if len([]rune(note)) > deviceMaxNoteLen {
-		return nil, fmt.Errorf("note exceeds %d characters: %w", deviceMaxNoteLen, apperr.ErrInvalidArgument)
+	if utf8.RuneCountInString(note) > domain.MaxDeviceNoteLen {
+		return nil, fmt.Errorf("note exceeds %d characters: %w", domain.MaxDeviceNoteLen, apperr.ErrInvalidArgument)
 	}
 
 	return s.repo.UpdateDeviceNote(ctx, workspaceID, groupID, id, userID, note)

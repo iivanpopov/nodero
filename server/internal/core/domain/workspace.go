@@ -6,6 +6,11 @@ import (
 	"time"
 )
 
+const (
+	MaxWorkspaceNameLen  = 128
+	MaxWorkspacesPerUser = 3
+)
+
 type Workspace struct {
 	ID        int64
 	Name      string

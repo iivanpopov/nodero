@@ -2,6 +2,8 @@ package domain
 
 import "time"
 
+const MaxAPIKeyNoteLen = 255
+
 type APIKey struct {
 	ID            int64
 	DeviceGroupID int64

@@ -56,6 +56,7 @@
       return
     }
 
+    noteField.el?.blur()
     createdKey = created.data.api_key
     if (dialog && !dialog.open) {
       dialog.showModal()

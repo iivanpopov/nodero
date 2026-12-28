@@ -6,8 +6,9 @@
   import IconSliders from "~icons/hugeicons/sliders-horizontal"
   import IconUserCircle from "~icons/hugeicons/user-circle"
 
-  import { maskEmail } from "#common/lib/email.ts"
   import { logout } from "#routes/_/lib/session.ts"
+
+  import { maskEmail } from "../lib/email.ts"
 
   interface Props {
     email: string

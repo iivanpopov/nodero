@@ -6,6 +6,8 @@ import (
 	"github.com/google/uuid"
 )
 
+const MaxDeviceNoteLen = 255
+
 type DeviceStatus string
 
 const (

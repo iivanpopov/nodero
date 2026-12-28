@@ -6,9 +6,8 @@ import (
 	"server/internal/core/apperr"
 	"server/internal/core/domain"
 	"strings"
+	"unicode/utf8"
 )
-
-const deviceGroupMaxNameLen = 128
 
 func (s *DeviceGroupsService) GetDeviceGroups(ctx context.Context, workspaceID int64, userID int64) ([]domain.DeviceGroupSummary, error) {
 	return s.repo.GetDeviceGroupsByWorkspaceID(ctx, workspaceID, userID)
@@ -19,7 +18,7 @@ func (s *DeviceGroupsService) CreateDeviceGroup(ctx context.Context, workspaceID
 	if name == "" {
 		return nil, fmt.Errorf("name can't be empty: %w", apperr.ErrInvalidArgument)
 	}
-	if len([]rune(name)) > deviceGroupMaxNameLen {
+	if utf8.RuneCountInString(name) > domain.MaxDeviceGroupNameLen {
 		return nil, fmt.Errorf("name is too long: %w", apperr.ErrInvalidArgument)
 	}
 
@@ -31,7 +30,7 @@ func (s *DeviceGroupsService) UpdateDeviceGroup(ctx context.Context, workspaceID
 	if name == "" {
 		return nil, fmt.Errorf("name can't be empty: %w", apperr.ErrInvalidArgument)
 	}
-	if len([]rune(name)) > deviceGroupMaxNameLen {
+	if utf8.RuneCountInString(name) > domain.MaxDeviceGroupNameLen {
 		return nil, fmt.Errorf("name is too long: %w", apperr.ErrInvalidArgument)
 	}
 

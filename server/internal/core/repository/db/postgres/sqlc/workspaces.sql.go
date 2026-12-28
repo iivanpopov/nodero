@@ -109,6 +109,18 @@ func (q *Queries) GetWorkspacesByUserID(ctx context.Context, userID int64) ([]Wo
 	return items, nil
 }
 
+const lockUserForWorkspaceCreate = `-- name: LockUserForWorkspaceCreate :exec
+SELECT id
+FROM users
+WHERE id = $1
+FOR UPDATE
+`
+
+func (q *Queries) LockUserForWorkspaceCreate(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, lockUserForWorkspaceCreate, id)
+	return err
+}
+
 const updateWorkspace = `-- name: UpdateWorkspace :one
 UPDATE workspaces w
 SET name = $1

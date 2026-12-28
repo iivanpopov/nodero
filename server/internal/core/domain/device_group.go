@@ -2,6 +2,8 @@ package domain
 
 import "time"
 
+const MaxDeviceGroupNameLen = 128
+
 type DeviceGroup struct {
 	ID          int64
 	WorkspaceID int64

@@ -14,6 +14,12 @@ FROM workspaces w
 JOIN workspace_members m ON m.workspace_id = w.id
 WHERE m.user_id = $1;
 
+-- name: LockUserForWorkspaceCreate :exec
+SELECT id
+FROM users
+WHERE id = $1
+FOR UPDATE;
+
 -- name: CountWorkspacesByUserID :one
 SELECT COUNT(*)
 FROM workspace_members

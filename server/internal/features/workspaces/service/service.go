@@ -10,6 +10,7 @@ type TxManager interface {
 }
 
 type WorkspacesRepository interface {
+	LockUserForWorkspaceCreate(ctx context.Context, userID int64) error
 	CreateWorkspace(ctx context.Context, name string) (*domain.Workspace, error)
 	CreateWorkspaceMember(ctx context.Context, workspaceID int64, userID int64, role string) (*domain.WorkspaceMember, error)
 	GetWorkspacesByUserID(ctx context.Context, userID int64) ([]domain.Workspace, error)
