@@ -38,6 +38,26 @@ export default defineConfig({
     {
       overrides: [
         {
+          files: ["packages/vessel/src/**/*.{ts,js,svelte}"],
+          rules: {
+            "no-restricted-imports": [
+              "error",
+              {
+                patterns: [
+                  {
+                    group: ["@nodero/ui", "@nodero/ui/**"],
+                    message: "Vessel must not depend on the UI package.",
+                  },
+                  {
+                    regex: "^\\.\\./(?:.*\\/)?(?:packages/ui|ui/src|web|desktop)(?:/|$)",
+                    message: "Vessel must not import from the UI package or applications.",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        {
           files: ["packages/ui/src/components/atoms/**/*.{ts,js,svelte}"],
           rules: {
             "no-restricted-imports": [

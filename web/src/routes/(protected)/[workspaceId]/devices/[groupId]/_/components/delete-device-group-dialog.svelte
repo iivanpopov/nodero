@@ -59,8 +59,8 @@
       <dialog {...popupProps} bind:this={dialog}>
         <AlertDialog.Title id={titleId}>Delete device group?</AlertDialog.Title>
         <AlertDialog.Description id={descriptionId}>
-          <strong class="name">{group.name}</strong> along with all its devices and API keys will be permanently
-          removed.
+          <strong class="name">{group.name}</strong> along with all its devices and API keys will be
+          permanently removed.
         </AlertDialog.Description>
 
         {#if deleteError}

@@ -71,9 +71,9 @@
           variant="brand"
           size="md"
           class="action"
-          aria-disabled={!nameField.isDirty || updateWorkspaceMutation.isPending
-            ? "true"
-            : undefined}
+          aria-disabled={
+            !nameField.isDirty || updateWorkspaceMutation.isPending ? "true" : undefined
+          }
           aria-busy={updateWorkspaceMutation.isPending ? "true" : undefined}
         >
           {#if updateWorkspaceMutation.isPending}

@@ -46,7 +46,9 @@
               {@attach attach("caption")}
             >
               {#snippet render(captionProps)}
-                <caption {...captionProps}>Keys</caption>
+                <caption {...captionProps}>
+                  Keys
+                </caption>
               {/snippet}
             </Table.Caption>
             <Table.Header

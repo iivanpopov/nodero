@@ -55,7 +55,8 @@
     >
       <AlertDialog.Title id={titleId}>Delete workspace?</AlertDialog.Title>
       <AlertDialog.Description id={descriptionId}>
-        <strong class="name">{workspace.name}</strong> and all associated data will be permanently removed.
+        <strong class="name">{workspace.name}</strong> and all associated data will be permanently
+        removed.
       </AlertDialog.Description>
 
       {#if deleteError}

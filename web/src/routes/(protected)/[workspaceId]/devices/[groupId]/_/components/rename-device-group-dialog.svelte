@@ -89,9 +89,9 @@
               type="submit"
               variant="brand"
               class="action"
-              aria-disabled={!nameField.isDirty || updateGroupMutation.isPending
-                ? "true"
-                : undefined}
+              aria-disabled={
+                !nameField.isDirty || updateGroupMutation.isPending ? "true" : undefined
+              }
               aria-busy={updateGroupMutation.isPending ? "true" : undefined}
             >
               {#if updateGroupMutation.isPending}

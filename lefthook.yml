@@ -23,6 +23,10 @@ pre-commit:
             glob: "server/**/*.go"
             run: cd server && go vet ./...
 
+          - name: go-feature-boundaries
+            glob: "server/**/*.go"
+            run: cd server && go test ./internal
+
     - name: rust
       group:
         piped: true

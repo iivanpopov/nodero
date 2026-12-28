@@ -25,7 +25,7 @@
     const desktopQuery = matchMedia("(width >= 48rem)")
     const redirectToFirst = () => {
       if (desktopQuery.matches) {
-        void goto(groupHref(firstGroup.id), { replaceState: true })
+        void goto(groupHref(firstGroup.id), { replace: true })
       }
     }
 

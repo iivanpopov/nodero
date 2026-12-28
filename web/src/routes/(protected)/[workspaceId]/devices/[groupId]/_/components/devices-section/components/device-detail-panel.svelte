@@ -121,7 +121,8 @@
               bind:value={noteField.value}
               {@attach noteField.attach}
               oninput={handleNoteInput}
-              onblur={saveNote.flush}></textarea>
+              onblur={saveNote.flush}
+            ></textarea>
           {/snippet}
         </Field.Control>
         <Field.Error errors={noteField.errors} />

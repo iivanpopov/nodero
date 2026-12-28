@@ -161,7 +161,5 @@
     </Combobox.Popup>
   </Combobox.Root>
 
-  <button type="button" data-testid="external-toggle" onclick={() => (open = !open)}>
-    Toggle
-  </button>
+  <button type="button" data-testid="external-toggle" onclick={() => (open = !open)}>Toggle</button>
 </div>

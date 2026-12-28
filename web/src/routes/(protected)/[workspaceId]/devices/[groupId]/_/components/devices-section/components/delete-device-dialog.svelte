@@ -70,8 +70,8 @@
     >
       <AlertDialog.Title id={titleId}>Delete device?</AlertDialog.Title>
       <AlertDialog.Description id={descriptionId}>
-        <strong>{displayName}</strong> will be removed from this group. If the device reports online again,
-        it will be added back as a new record.
+        <strong>{displayName}</strong> will be removed from this group. If the device reports online
+        again, it will be added back as a new record.
       </AlertDialog.Description>
 
       {#if deleteError}

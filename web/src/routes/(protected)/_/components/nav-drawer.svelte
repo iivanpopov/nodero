@@ -49,9 +49,9 @@
                   <a
                     {...linkProps}
                     href={item.href}
-                    aria-current={isNavItemActive(page.url.pathname, item.href, item.isHome)
-                      ? "page"
-                      : null}
+                    aria-current={
+                      isNavItemActive(page.url.pathname, item.href, item.isHome) ? "page" : null
+                    }
                   >
                     <item.icon class="icon" />
                     <span>{item.label}</span>
