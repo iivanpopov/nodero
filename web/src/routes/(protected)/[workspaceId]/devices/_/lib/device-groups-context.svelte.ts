@@ -1,8 +1,6 @@
-import { getContext, setContext } from "svelte"
+import { createContext } from "svelte"
 
 import type { DeviceGroupDTO } from "#api"
-
-const DEVICE_GROUPS_CONTEXT_KEY = Symbol("device-groups")
 
 export interface DeviceGroupsContext {
   readonly groups: DeviceGroupDTO[]
@@ -10,8 +8,4 @@ export interface DeviceGroupsContext {
   openCreateDialog: () => void
 }
 
-export const setDeviceGroupsContext = (context: DeviceGroupsContext) =>
-  setContext(DEVICE_GROUPS_CONTEXT_KEY, context)
-
-export const getDeviceGroupsContext = () =>
-  getContext<DeviceGroupsContext>(DEVICE_GROUPS_CONTEXT_KEY)
+export const [getDeviceGroupsContext, setDeviceGroupsContext] = createContext<DeviceGroupsContext>()
