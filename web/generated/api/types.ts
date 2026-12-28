@@ -177,6 +177,39 @@ export type CreateDeviceGroupRequestBody = {
   name: string;
 }
 
+export const IconDTOBlendEnum = {
+  HARD_LIGHT: 'hard-light',
+  COLOR: 'color',
+  MULTIPLY: 'multiply',
+  SCREEN: 'screen',
+  OVERLAY: 'overlay',
+  MASK: 'mask',
+} as const;
+
+export type IconDTOBlendEnum = (typeof IconDTOBlendEnum)[keyof typeof IconDTOBlendEnum];
+
+export const IconDTOCollectionEnum = {
+  LOGOS: 'logos',
+  HUGEICONS: 'hugeicons',
+} as const;
+
+export type IconDTOCollectionEnum = (typeof IconDTOCollectionEnum)[keyof typeof IconDTOCollectionEnum];
+
+export type IconDTO = {
+  blend?: IconDTOBlendEnum;
+  collection: IconDTOCollectionEnum;
+  /**
+   * @minLength 7
+   * @maxLength 7
+   */
+  color?: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  name: string;
+}
+
 export type CreateRuleGroupRequestBody = {
   /**
    * @description A URL to the JSON Schema for this object.
@@ -186,10 +219,7 @@ export type CreateRuleGroupRequestBody = {
    */
   readonly $schema?: string;
   enabled?: boolean;
-  /**
-   * @maxLength 128
-   */
-  icon?: string;
+  icon?: IconDTO;
   /**
    * @minLength 1
    * @maxLength 128
@@ -508,10 +538,7 @@ export type PreviewRulePayloadDTO = {
   condition_type: PreviewRulePayloadDTOConditionTypeEnum;
   enabled?: boolean;
   group_ids?: number[] | null;
-  /**
-   * @maxLength 128
-   */
-  icon?: string;
+  icon?: IconDTO;
   /**
    * @maxLength 128
    */
@@ -583,7 +610,7 @@ export type RuleDTO = {
   created_at: string;
   enabled: boolean;
   group_ids: number[] | null;
-  icon?: string;
+  icon?: IconDTO;
   /**
    * Format: `int64`
    */
@@ -613,7 +640,7 @@ export type RuleGroupDTO = {
    */
   created_at: string;
   enabled: boolean;
-  icon?: string;
+  icon?: IconDTO;
   /**
    * Format: `int64`
    */
@@ -671,10 +698,7 @@ export type RulePayloadDTO = {
   condition_type: RulePayloadDTOConditionTypeEnum;
   enabled?: boolean;
   group_ids?: number[] | null;
-  /**
-   * @maxLength 128
-   */
-  icon?: string;
+  icon?: IconDTO;
   /**
    * @minLength 1
    * @maxLength 128
@@ -768,10 +792,7 @@ export type UpdateRuleGroupRequestBody = {
    */
   readonly $schema?: string;
   enabled: boolean;
-  /**
-   * @maxLength 128
-   */
-  icon?: string;
+  icon?: IconDTO;
   /**
    * @minLength 1
    * @maxLength 128

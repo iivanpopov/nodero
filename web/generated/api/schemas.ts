@@ -83,10 +83,17 @@ export const createDeviceGroupRequestBodySchema = v.strictObject({
   name: v.pipe(v.pipe(v.string(), v.minLength(1), v.maxLength(128)), v.metadata({ examples: ['Home lab'] })),
 })
 
+export const iconDTOSchema = v.strictObject({
+  blend: v.optional(v.picklist(['hard-light', 'color', 'multiply', 'screen', 'overlay', 'mask'])),
+  collection: v.picklist(['logos', 'hugeicons']),
+  color: v.optional(v.pipe(v.string(), v.minLength(7), v.maxLength(7))),
+  name: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
+})
+
 export const createRuleGroupRequestBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateRuleGroupRequestBody.json'] }))),
   enabled: v.optional(v.boolean()),
-  icon: v.optional(v.pipe(v.string(), v.maxLength(128))),
+  icon: v.optional(iconDTOSchema),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
   parent_id: v.optional(v.pipe(v.number(), v.integer())),
 })
@@ -188,7 +195,7 @@ export const previewRulePayloadDTOSchema = v.strictObject({
   condition_type: v.picklist(['path', 'publisher', 'hash']),
   enabled: v.optional(v.boolean()),
   group_ids: v.optional(v.nullable(v.array(v.pipe(v.number(), v.integer())))),
-  icon: v.optional(v.pipe(v.string(), v.maxLength(128))),
+  icon: v.optional(iconDTOSchema),
   name: v.optional(v.pipe(v.string(), v.maxLength(128))),
   user_or_group_sid: v.optional(v.pipe(v.string(), v.maxLength(64))),
 })
@@ -209,7 +216,7 @@ export const ruleDTOSchema = v.strictObject({
   created_at: v.pipe(v.string(), v.isoTimestamp()),
   enabled: v.boolean(),
   group_ids: v.nullable(v.array(v.pipe(v.number(), v.integer()))),
-  icon: v.optional(v.string()),
+  icon: v.optional(iconDTOSchema),
   id: v.pipe(v.number(), v.integer()),
   name: v.string(),
   updated_at: v.pipe(v.string(), v.isoTimestamp()),
@@ -221,7 +228,7 @@ export const ruleGroupDTOSchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/RuleGroupDTO.json'] }))),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
   enabled: v.boolean(),
-  icon: v.optional(v.string()),
+  icon: v.optional(iconDTOSchema),
   id: v.pipe(v.number(), v.integer()),
   name: v.string(),
   parent_id: v.optional(v.pipe(v.number(), v.integer())),
@@ -237,7 +244,7 @@ export const rulePayloadDTOSchema = v.strictObject({
   condition_type: v.picklist(['path', 'publisher', 'hash']),
   enabled: v.optional(v.boolean()),
   group_ids: v.optional(v.nullable(v.array(v.pipe(v.number(), v.integer())))),
-  icon: v.optional(v.pipe(v.string(), v.maxLength(128))),
+  icon: v.optional(iconDTOSchema),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
   user_or_group_sid: v.optional(v.pipe(v.string(), v.maxLength(64))),
 })
@@ -270,7 +277,7 @@ export const updateDeviceStatusesRequestBodySchema = v.strictObject({
 export const updateRuleGroupRequestBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateRuleGroupRequestBody.json'] }))),
   enabled: v.boolean(),
-  icon: v.optional(v.pipe(v.string(), v.maxLength(128))),
+  icon: v.optional(iconDTOSchema),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
   parent_id: v.optional(v.pipe(v.number(), v.integer())),
 })
