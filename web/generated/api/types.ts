@@ -20,6 +20,76 @@ export type APIKeyDTO = {
   note: string;
 }
 
+export type BuiltinVariableDTO = {
+  name: string;
+  value: string;
+}
+
+export type RuleHashConditionDTO = {
+  algorithm: string;
+  /**
+   * Format: `int64`
+   */
+  file_length: number;
+  file_name: string;
+  hash: string;
+}
+
+export type RulePathConditionDTO = {
+  pattern: string;
+}
+
+export type RulePublisherConditionDTO = {
+  binary: string;
+  max_version: string;
+  min_version: string;
+  product: string;
+  publisher: string;
+}
+
+export type RuleConditionDTO = {
+  hash?: RuleHashConditionDTO;
+  path?: RulePathConditionDTO;
+  publisher?: RulePublisherConditionDTO;
+}
+
+export const CompiledRuleDTOActionEnum = {
+  ALLOW: 'allow',
+  DENY: 'deny',
+} as const;
+
+export type CompiledRuleDTOActionEnum = (typeof CompiledRuleDTOActionEnum)[keyof typeof CompiledRuleDTOActionEnum];
+
+export const CompiledRuleDTOCollectionEnum = {
+  EXE: 'exe',
+  SCRIPT: 'script',
+  MSI: 'msi',
+  APPX: 'appx',
+} as const;
+
+export type CompiledRuleDTOCollectionEnum = (typeof CompiledRuleDTOCollectionEnum)[keyof typeof CompiledRuleDTOCollectionEnum];
+
+export const CompiledRuleDTOConditionTypeEnum = {
+  PATH: 'path',
+  PUBLISHER: 'publisher',
+  HASH: 'hash',
+} as const;
+
+export type CompiledRuleDTOConditionTypeEnum = (typeof CompiledRuleDTOConditionTypeEnum)[keyof typeof CompiledRuleDTOConditionTypeEnum];
+
+export type CompiledRuleDTO = {
+  action: CompiledRuleDTOActionEnum;
+  canonical_key: string;
+  collection: CompiledRuleDTOCollectionEnum;
+  condition: RuleConditionDTO;
+  condition_type: CompiledRuleDTOConditionTypeEnum;
+  user_or_group_sid: string;
+  /**
+   * Format: `uuid`
+   */
+  uuid: string;
+}
+
 export type CreateAPIKeyBody = {
   /**
    * @description A URL to the JSON Schema for this object.
@@ -105,6 +175,46 @@ export type CreateDeviceGroupRequestBody = {
    * @example Home lab
    */
   name: string;
+}
+
+export type CreateRuleGroupRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/CreateRuleGroupRequestBody.json
+   */
+  readonly $schema?: string;
+  enabled?: boolean;
+  /**
+   * @maxLength 128
+   */
+  icon?: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  name: string;
+  /**
+   * Format: `int64`
+   */
+  parent_id?: number;
+}
+
+export type CreateVariableRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/CreateVariableRequestBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  name: string;
+  values: string[] | null;
 }
 
 export type CreateWorkspaceBody = {
@@ -301,6 +411,50 @@ export type GetCurrentUserBody = {
   id: number;
 }
 
+export type VariableDTO = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/VariableDTO.json
+   */
+  readonly $schema?: string;
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  /**
+   * Format: `int64`
+   */
+  id: number;
+  name: string;
+  /**
+   * Format: `int64`
+   */
+  ref_count: number;
+  /**
+   * Format: `date-time`
+   */
+  updated_at: string;
+  values: string[] | null;
+  /**
+   * Format: `int64`
+   */
+  workspace_id: number;
+}
+
+export type ListVariablesResponseBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/ListVariablesResponseBody.json
+   */
+  readonly $schema?: string;
+  builtins: BuiltinVariableDTO[] | null;
+  variables: VariableDTO[] | null;
+}
+
 export type LoginWithGoogleBody = {
   /**
    * @description A URL to the JSON Schema for this object.
@@ -314,6 +468,222 @@ export type LoginWithGoogleBody = {
    */
   expires_at: string;
   token: string;
+}
+
+export const PreviewRulePayloadDTOActionEnum = {
+  ALLOW: 'allow',
+  DENY: 'deny',
+} as const;
+
+export type PreviewRulePayloadDTOActionEnum = (typeof PreviewRulePayloadDTOActionEnum)[keyof typeof PreviewRulePayloadDTOActionEnum];
+
+export const PreviewRulePayloadDTOCollectionEnum = {
+  EXE: 'exe',
+  SCRIPT: 'script',
+  MSI: 'msi',
+  APPX: 'appx',
+} as const;
+
+export type PreviewRulePayloadDTOCollectionEnum = (typeof PreviewRulePayloadDTOCollectionEnum)[keyof typeof PreviewRulePayloadDTOCollectionEnum];
+
+export const PreviewRulePayloadDTOConditionTypeEnum = {
+  PATH: 'path',
+  PUBLISHER: 'publisher',
+  HASH: 'hash',
+} as const;
+
+export type PreviewRulePayloadDTOConditionTypeEnum = (typeof PreviewRulePayloadDTOConditionTypeEnum)[keyof typeof PreviewRulePayloadDTOConditionTypeEnum];
+
+export type PreviewRulePayloadDTO = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/PreviewRulePayloadDTO.json
+   */
+  readonly $schema?: string;
+  action: PreviewRulePayloadDTOActionEnum;
+  collection: PreviewRulePayloadDTOCollectionEnum;
+  condition: RuleConditionDTO;
+  condition_type: PreviewRulePayloadDTOConditionTypeEnum;
+  enabled?: boolean;
+  group_ids?: number[] | null;
+  /**
+   * @maxLength 128
+   */
+  icon?: string;
+  /**
+   * @maxLength 128
+   */
+  name?: string;
+  /**
+   * @maxLength 64
+   */
+  user_or_group_sid?: string;
+}
+
+export type PreviewRuleResponseBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/PreviewRuleResponseBody.json
+   */
+  readonly $schema?: string;
+  /**
+   * Format: `int64`
+   */
+  count: number;
+  /**
+   * Format: `int64`
+   */
+  max_count: number;
+  rules: CompiledRuleDTO[] | null;
+}
+
+export const RuleDTOActionEnum = {
+  ALLOW: 'allow',
+  DENY: 'deny',
+} as const;
+
+export type RuleDTOActionEnum = (typeof RuleDTOActionEnum)[keyof typeof RuleDTOActionEnum];
+
+export const RuleDTOCollectionEnum = {
+  EXE: 'exe',
+  SCRIPT: 'script',
+  MSI: 'msi',
+  APPX: 'appx',
+} as const;
+
+export type RuleDTOCollectionEnum = (typeof RuleDTOCollectionEnum)[keyof typeof RuleDTOCollectionEnum];
+
+export const RuleDTOConditionTypeEnum = {
+  PATH: 'path',
+  PUBLISHER: 'publisher',
+  HASH: 'hash',
+} as const;
+
+export type RuleDTOConditionTypeEnum = (typeof RuleDTOConditionTypeEnum)[keyof typeof RuleDTOConditionTypeEnum];
+
+export type RuleDTO = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/RuleDTO.json
+   */
+  readonly $schema?: string;
+  action: RuleDTOActionEnum;
+  collection: RuleDTOCollectionEnum;
+  condition: RuleConditionDTO;
+  condition_type: RuleDTOConditionTypeEnum;
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  enabled: boolean;
+  group_ids: number[] | null;
+  icon?: string;
+  /**
+   * Format: `int64`
+   */
+  id: number;
+  name: string;
+  /**
+   * Format: `date-time`
+   */
+  updated_at: string;
+  user_or_group_sid: string;
+  /**
+   * Format: `int64`
+   */
+  workspace_id: number;
+}
+
+export type RuleGroupDTO = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/RuleGroupDTO.json
+   */
+  readonly $schema?: string;
+  /**
+   * Format: `date-time`
+   */
+  created_at: string;
+  enabled: boolean;
+  icon?: string;
+  /**
+   * Format: `int64`
+   */
+  id: number;
+  name: string;
+  /**
+   * Format: `int64`
+   */
+  parent_id?: number;
+  /**
+   * Format: `date-time`
+   */
+  updated_at: string;
+  /**
+   * Format: `int64`
+   */
+  workspace_id: number;
+}
+
+export const RulePayloadDTOActionEnum = {
+  ALLOW: 'allow',
+  DENY: 'deny',
+} as const;
+
+export type RulePayloadDTOActionEnum = (typeof RulePayloadDTOActionEnum)[keyof typeof RulePayloadDTOActionEnum];
+
+export const RulePayloadDTOCollectionEnum = {
+  EXE: 'exe',
+  SCRIPT: 'script',
+  MSI: 'msi',
+  APPX: 'appx',
+} as const;
+
+export type RulePayloadDTOCollectionEnum = (typeof RulePayloadDTOCollectionEnum)[keyof typeof RulePayloadDTOCollectionEnum];
+
+export const RulePayloadDTOConditionTypeEnum = {
+  PATH: 'path',
+  PUBLISHER: 'publisher',
+  HASH: 'hash',
+} as const;
+
+export type RulePayloadDTOConditionTypeEnum = (typeof RulePayloadDTOConditionTypeEnum)[keyof typeof RulePayloadDTOConditionTypeEnum];
+
+export type RulePayloadDTO = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/RulePayloadDTO.json
+   */
+  readonly $schema?: string;
+  action: RulePayloadDTOActionEnum;
+  collection: RulePayloadDTOCollectionEnum;
+  condition: RuleConditionDTO;
+  condition_type: RulePayloadDTOConditionTypeEnum;
+  enabled?: boolean;
+  group_ids?: number[] | null;
+  /**
+   * @maxLength 128
+   */
+  icon?: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  name: string;
+  /**
+   * @maxLength 64
+   */
+  user_or_group_sid?: string;
 }
 
 export type UpdateDeviceGroupBody = {
@@ -387,6 +757,41 @@ export type UpdateDeviceStatusesRequestBody = {
    */
   readonly $schema?: string;
   devices: DeviceStatusItemDTO[] | null;
+}
+
+export type UpdateRuleGroupRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/UpdateRuleGroupRequestBody.json
+   */
+  readonly $schema?: string;
+  enabled: boolean;
+  /**
+   * @maxLength 128
+   */
+  icon?: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  name: string;
+  /**
+   * Format: `int64`
+   */
+  parent_id?: number;
+}
+
+export type UpdateVariableRequestBody = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/UpdateVariableRequestBody.json
+   */
+  readonly $schema?: string;
+  values: string[] | null;
 }
 
 export type UpdateWorkspaceBody = {
@@ -1053,3 +1458,424 @@ export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses = {
  * @description Union of all possible responses
  */
 export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponse = PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200
+
+export type GetApiV1WorkspacesWorkspaceIdRuleGroupsPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdRuleGroupsStatus200 = RuleGroupDTO[] | null
+
+export type GetApiV1WorkspacesWorkspaceIdRuleGroupsStatusDefault = ErrorModel
+
+export type GetApiV1WorkspacesWorkspaceIdRuleGroupsOptions = {
+  body?: never;
+  path: GetApiV1WorkspacesWorkspaceIdRuleGroupsPath;
+  query?: never;
+  headers?: never;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdRuleGroupsResponses = {
+  '200': GetApiV1WorkspacesWorkspaceIdRuleGroupsStatus200;
+  default: GetApiV1WorkspacesWorkspaceIdRuleGroupsStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type GetApiV1WorkspacesWorkspaceIdRuleGroupsResponse = GetApiV1WorkspacesWorkspaceIdRuleGroupsStatus200
+
+export type PostApiV1WorkspacesWorkspaceIdRuleGroupsPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdRuleGroupsStatus201 = RuleGroupDTO
+
+export type PostApiV1WorkspacesWorkspaceIdRuleGroupsStatusDefault = ErrorModel
+
+export type PostApiV1WorkspacesWorkspaceIdRuleGroupsBody = Omit<NonNullable<CreateRuleGroupRequestBody>, '$schema'>
+
+export type PostApiV1WorkspacesWorkspaceIdRuleGroupsOptions = {
+  body: PostApiV1WorkspacesWorkspaceIdRuleGroupsBody;
+  path: PostApiV1WorkspacesWorkspaceIdRuleGroupsPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdRuleGroupsResponses = {
+  '201': PostApiV1WorkspacesWorkspaceIdRuleGroupsStatus201;
+  default: PostApiV1WorkspacesWorkspaceIdRuleGroupsStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PostApiV1WorkspacesWorkspaceIdRuleGroupsResponse = PostApiV1WorkspacesWorkspaceIdRuleGroupsStatus201
+
+export type DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus204 = unknown
+
+export type DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatusDefault = ErrorModel
+
+export type DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions = {
+  body?: never;
+  path: DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdResponses = {
+  '204': DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus204;
+  default: DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdResponse = DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus204
+
+export type PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus200 = RuleGroupDTO
+
+export type PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatusDefault = ErrorModel
+
+export type PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdBody = Omit<NonNullable<UpdateRuleGroupRequestBody>, '$schema'>
+
+export type PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions = {
+  body: PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdBody;
+  path: PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdResponses = {
+  '200': PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus200;
+  default: PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdResponse = PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus200
+
+export type GetApiV1WorkspacesWorkspaceIdRulesPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdRulesStatus200 = RuleDTO[] | null
+
+export type GetApiV1WorkspacesWorkspaceIdRulesStatusDefault = ErrorModel
+
+export type GetApiV1WorkspacesWorkspaceIdRulesOptions = {
+  body?: never;
+  path: GetApiV1WorkspacesWorkspaceIdRulesPath;
+  query?: never;
+  headers?: never;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdRulesResponses = {
+  '200': GetApiV1WorkspacesWorkspaceIdRulesStatus200;
+  default: GetApiV1WorkspacesWorkspaceIdRulesStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type GetApiV1WorkspacesWorkspaceIdRulesResponse = GetApiV1WorkspacesWorkspaceIdRulesStatus200
+
+export type PostApiV1WorkspacesWorkspaceIdRulesPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdRulesStatus201 = RuleDTO
+
+export type PostApiV1WorkspacesWorkspaceIdRulesStatusDefault = ErrorModel
+
+export type PostApiV1WorkspacesWorkspaceIdRulesBody = Omit<NonNullable<RulePayloadDTO>, '$schema'>
+
+export type PostApiV1WorkspacesWorkspaceIdRulesOptions = {
+  body: PostApiV1WorkspacesWorkspaceIdRulesBody;
+  path: PostApiV1WorkspacesWorkspaceIdRulesPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdRulesResponses = {
+  '201': PostApiV1WorkspacesWorkspaceIdRulesStatus201;
+  default: PostApiV1WorkspacesWorkspaceIdRulesStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PostApiV1WorkspacesWorkspaceIdRulesResponse = PostApiV1WorkspacesWorkspaceIdRulesStatus201
+
+export type PostApiV1WorkspacesWorkspaceIdRulesPreviewPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdRulesPreviewStatus200 = PreviewRuleResponseBody
+
+export type PostApiV1WorkspacesWorkspaceIdRulesPreviewStatusDefault = ErrorModel
+
+export type PostApiV1WorkspacesWorkspaceIdRulesPreviewBody = Omit<NonNullable<PreviewRulePayloadDTO>, '$schema'>
+
+export type PostApiV1WorkspacesWorkspaceIdRulesPreviewOptions = {
+  body: PostApiV1WorkspacesWorkspaceIdRulesPreviewBody;
+  path: PostApiV1WorkspacesWorkspaceIdRulesPreviewPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdRulesPreviewResponses = {
+  '200': PostApiV1WorkspacesWorkspaceIdRulesPreviewStatus200;
+  default: PostApiV1WorkspacesWorkspaceIdRulesPreviewStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PostApiV1WorkspacesWorkspaceIdRulesPreviewResponse = PostApiV1WorkspacesWorkspaceIdRulesPreviewStatus200
+
+export type DeleteApiV1WorkspacesWorkspaceIdRulesIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdRulesIdStatus204 = unknown
+
+export type DeleteApiV1WorkspacesWorkspaceIdRulesIdStatusDefault = ErrorModel
+
+export type DeleteApiV1WorkspacesWorkspaceIdRulesIdOptions = {
+  body?: never;
+  path: DeleteApiV1WorkspacesWorkspaceIdRulesIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdRulesIdResponses = {
+  '204': DeleteApiV1WorkspacesWorkspaceIdRulesIdStatus204;
+  default: DeleteApiV1WorkspacesWorkspaceIdRulesIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type DeleteApiV1WorkspacesWorkspaceIdRulesIdResponse = DeleteApiV1WorkspacesWorkspaceIdRulesIdStatus204
+
+export type PatchApiV1WorkspacesWorkspaceIdRulesIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdRulesIdStatus200 = RuleDTO
+
+export type PatchApiV1WorkspacesWorkspaceIdRulesIdStatusDefault = ErrorModel
+
+export type PatchApiV1WorkspacesWorkspaceIdRulesIdBody = Omit<NonNullable<RulePayloadDTO>, '$schema'>
+
+export type PatchApiV1WorkspacesWorkspaceIdRulesIdOptions = {
+  body: PatchApiV1WorkspacesWorkspaceIdRulesIdBody;
+  path: PatchApiV1WorkspacesWorkspaceIdRulesIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdRulesIdResponses = {
+  '200': PatchApiV1WorkspacesWorkspaceIdRulesIdStatus200;
+  default: PatchApiV1WorkspacesWorkspaceIdRulesIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PatchApiV1WorkspacesWorkspaceIdRulesIdResponse = PatchApiV1WorkspacesWorkspaceIdRulesIdStatus200
+
+export type GetApiV1WorkspacesWorkspaceIdVariablesPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdVariablesStatus200 = ListVariablesResponseBody
+
+export type GetApiV1WorkspacesWorkspaceIdVariablesStatusDefault = ErrorModel
+
+export type GetApiV1WorkspacesWorkspaceIdVariablesOptions = {
+  body?: never;
+  path: GetApiV1WorkspacesWorkspaceIdVariablesPath;
+  query?: never;
+  headers?: never;
+}
+
+export type GetApiV1WorkspacesWorkspaceIdVariablesResponses = {
+  '200': GetApiV1WorkspacesWorkspaceIdVariablesStatus200;
+  default: GetApiV1WorkspacesWorkspaceIdVariablesStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type GetApiV1WorkspacesWorkspaceIdVariablesResponse = GetApiV1WorkspacesWorkspaceIdVariablesStatus200
+
+export type PostApiV1WorkspacesWorkspaceIdVariablesPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdVariablesStatus201 = VariableDTO
+
+export type PostApiV1WorkspacesWorkspaceIdVariablesStatusDefault = ErrorModel
+
+export type PostApiV1WorkspacesWorkspaceIdVariablesBody = Omit<NonNullable<CreateVariableRequestBody>, '$schema'>
+
+export type PostApiV1WorkspacesWorkspaceIdVariablesOptions = {
+  body: PostApiV1WorkspacesWorkspaceIdVariablesBody;
+  path: PostApiV1WorkspacesWorkspaceIdVariablesPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PostApiV1WorkspacesWorkspaceIdVariablesResponses = {
+  '201': PostApiV1WorkspacesWorkspaceIdVariablesStatus201;
+  default: PostApiV1WorkspacesWorkspaceIdVariablesStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PostApiV1WorkspacesWorkspaceIdVariablesResponse = PostApiV1WorkspacesWorkspaceIdVariablesStatus201
+
+export type DeleteApiV1WorkspacesWorkspaceIdVariablesIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdVariablesIdStatus204 = unknown
+
+export type DeleteApiV1WorkspacesWorkspaceIdVariablesIdStatusDefault = ErrorModel
+
+export type DeleteApiV1WorkspacesWorkspaceIdVariablesIdOptions = {
+  body?: never;
+  path: DeleteApiV1WorkspacesWorkspaceIdVariablesIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type DeleteApiV1WorkspacesWorkspaceIdVariablesIdResponses = {
+  '204': DeleteApiV1WorkspacesWorkspaceIdVariablesIdStatus204;
+  default: DeleteApiV1WorkspacesWorkspaceIdVariablesIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type DeleteApiV1WorkspacesWorkspaceIdVariablesIdResponse = DeleteApiV1WorkspacesWorkspaceIdVariablesIdStatus204
+
+export type PatchApiV1WorkspacesWorkspaceIdVariablesIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdVariablesIdStatus200 = VariableDTO
+
+export type PatchApiV1WorkspacesWorkspaceIdVariablesIdStatusDefault = ErrorModel
+
+export type PatchApiV1WorkspacesWorkspaceIdVariablesIdBody = Omit<NonNullable<UpdateVariableRequestBody>, '$schema'>
+
+export type PatchApiV1WorkspacesWorkspaceIdVariablesIdOptions = {
+  body: PatchApiV1WorkspacesWorkspaceIdVariablesIdBody;
+  path: PatchApiV1WorkspacesWorkspaceIdVariablesIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PatchApiV1WorkspacesWorkspaceIdVariablesIdResponses = {
+  '200': PatchApiV1WorkspacesWorkspaceIdVariablesIdStatus200;
+  default: PatchApiV1WorkspacesWorkspaceIdVariablesIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PatchApiV1WorkspacesWorkspaceIdVariablesIdResponse = PatchApiV1WorkspacesWorkspaceIdVariablesIdStatus200

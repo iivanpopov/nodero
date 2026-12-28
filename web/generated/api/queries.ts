@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdStatus204, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatus204, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus204, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus204, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackStatus200, GetApiV1AuthGoogleResponse, GetApiV1AuthMeStatus200, GetApiV1WorkspacesStatus200, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus200, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesStatus200, GetApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsStatus200, PatchApiV1DevicesStatusesOptions, PatchApiV1DevicesStatusesStatus204, PatchApiV1WorkspacesIdOptions, PatchApiV1WorkspacesIdStatus200, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus200, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200, PostApiV1AuthLogoutStatus204, PostApiV1WorkspacesOptions, PostApiV1WorkspacesStatus201, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus201, PostApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsStatus201 } from './types'
+import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdStatus204, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdStatus204, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus204, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus204, DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions, DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus204, DeleteApiV1WorkspacesWorkspaceIdRulesIdOptions, DeleteApiV1WorkspacesWorkspaceIdRulesIdStatus204, DeleteApiV1WorkspacesWorkspaceIdVariablesIdOptions, DeleteApiV1WorkspacesWorkspaceIdVariablesIdStatus204, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackStatus200, GetApiV1AuthGoogleResponse, GetApiV1AuthMeStatus200, GetApiV1WorkspacesStatus200, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus200, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesStatus200, GetApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsStatus200, GetApiV1WorkspacesWorkspaceIdRuleGroupsOptions, GetApiV1WorkspacesWorkspaceIdRuleGroupsStatus200, GetApiV1WorkspacesWorkspaceIdRulesOptions, GetApiV1WorkspacesWorkspaceIdRulesStatus200, GetApiV1WorkspacesWorkspaceIdVariablesOptions, GetApiV1WorkspacesWorkspaceIdVariablesStatus200, PatchApiV1DevicesStatusesOptions, PatchApiV1DevicesStatusesStatus204, PatchApiV1WorkspacesIdOptions, PatchApiV1WorkspacesIdStatus200, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdStatus200, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200, PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions, PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus200, PatchApiV1WorkspacesWorkspaceIdRulesIdOptions, PatchApiV1WorkspacesWorkspaceIdRulesIdStatus200, PatchApiV1WorkspacesWorkspaceIdVariablesIdOptions, PatchApiV1WorkspacesWorkspaceIdVariablesIdStatus200, PostApiV1AuthLogoutStatus204, PostApiV1WorkspacesOptions, PostApiV1WorkspacesStatus201, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysStatus201, PostApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsStatus201, PostApiV1WorkspacesWorkspaceIdRuleGroupsOptions, PostApiV1WorkspacesWorkspaceIdRuleGroupsStatus201, PostApiV1WorkspacesWorkspaceIdRulesOptions, PostApiV1WorkspacesWorkspaceIdRulesPreviewOptions, PostApiV1WorkspacesWorkspaceIdRulesPreviewStatus200, PostApiV1WorkspacesWorkspaceIdRulesStatus201, PostApiV1WorkspacesWorkspaceIdVariablesOptions, PostApiV1WorkspacesWorkspaceIdVariablesStatus201 } from './types'
 import type { RequestConfig, ResponseErrorConfig } from '@iivanpopov/kubb/client'
-import { deleteApiV1WorkspacesId, deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyId, deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesId, deleteApiV1WorkspacesWorkspaceIdDeviceGroupsId, getApiV1AuthGoogle, getApiV1AuthGoogleCallback, getApiV1AuthMe, getApiV1Workspaces, getApiV1WorkspacesWorkspaceIdDeviceGroups, getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeys, getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevices, patchApiV1DevicesStatuses, patchApiV1WorkspacesId, patchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesId, patchApiV1WorkspacesWorkspaceIdDeviceGroupsId, postApiV1AuthLogout, postApiV1Workspaces, postApiV1WorkspacesWorkspaceIdDeviceGroups, postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeys } from './client'
+import { deleteApiV1WorkspacesId, deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyId, deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesId, deleteApiV1WorkspacesWorkspaceIdDeviceGroupsId, deleteApiV1WorkspacesWorkspaceIdRuleGroupsId, deleteApiV1WorkspacesWorkspaceIdRulesId, deleteApiV1WorkspacesWorkspaceIdVariablesId, getApiV1AuthGoogle, getApiV1AuthGoogleCallback, getApiV1AuthMe, getApiV1Workspaces, getApiV1WorkspacesWorkspaceIdDeviceGroups, getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeys, getApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevices, getApiV1WorkspacesWorkspaceIdRuleGroups, getApiV1WorkspacesWorkspaceIdRules, getApiV1WorkspacesWorkspaceIdVariables, patchApiV1DevicesStatuses, patchApiV1WorkspacesId, patchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesId, patchApiV1WorkspacesWorkspaceIdDeviceGroupsId, patchApiV1WorkspacesWorkspaceIdRuleGroupsId, patchApiV1WorkspacesWorkspaceIdRulesId, patchApiV1WorkspacesWorkspaceIdVariablesId, postApiV1AuthLogout, postApiV1Workspaces, postApiV1WorkspacesWorkspaceIdDeviceGroups, postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeys, postApiV1WorkspacesWorkspaceIdRuleGroups, postApiV1WorkspacesWorkspaceIdRules, postApiV1WorkspacesWorkspaceIdRulesPreview, postApiV1WorkspacesWorkspaceIdVariables } from './client'
 import { mutationOptions, queryOptions } from '@tanstack/svelte-query'
 
 type ClientRequestConfig = Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
@@ -155,4 +155,101 @@ export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdMutationKey = () => [{
 export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200, ResponseErrorConfig<Error>, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, TContext>({
   mutationKey: patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdMutationKey(),
   mutationFn: (variables) => patchApiV1WorkspacesWorkspaceIdDeviceGroupsId({ ...config, ...variables, throwOnError: true }),
+})
+
+export const getApiV1WorkspacesWorkspaceIdRuleGroupsQueryKey = ({ path }: GetApiV1WorkspacesWorkspaceIdRuleGroupsOptions) => [{ url: '/api/v1/workspaces/:workspace_id/rule-groups', params: path }] as const
+
+export type GetApiV1WorkspacesWorkspaceIdRuleGroupsQueryKey = ReturnType<typeof getApiV1WorkspacesWorkspaceIdRuleGroupsQueryKey>
+
+export const getApiV1WorkspacesWorkspaceIdRuleGroupsQueryOptions = (params: GetApiV1WorkspacesWorkspaceIdRuleGroupsOptions, config: ClientRequestConfig = {}) => queryOptions<GetApiV1WorkspacesWorkspaceIdRuleGroupsStatus200, ResponseErrorConfig<Error>, GetApiV1WorkspacesWorkspaceIdRuleGroupsStatus200, GetApiV1WorkspacesWorkspaceIdRuleGroupsQueryKey>({
+  queryKey: getApiV1WorkspacesWorkspaceIdRuleGroupsQueryKey(params),
+  queryFn: ({ signal }) => getApiV1WorkspacesWorkspaceIdRuleGroups({ signal, ...config, ...params, throwOnError: true }),
+})
+
+export const postApiV1WorkspacesWorkspaceIdRuleGroupsMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/rule-groups' }] as const
+
+export const postApiV1WorkspacesWorkspaceIdRuleGroupsMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<PostApiV1WorkspacesWorkspaceIdRuleGroupsStatus201, ResponseErrorConfig<Error>, PostApiV1WorkspacesWorkspaceIdRuleGroupsOptions, TContext>({
+  mutationKey: postApiV1WorkspacesWorkspaceIdRuleGroupsMutationKey(),
+  mutationFn: (variables) => postApiV1WorkspacesWorkspaceIdRuleGroups({ ...config, ...variables, throwOnError: true }),
+})
+
+export const deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/rule-groups/:id' }] as const
+
+export const deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus204, ResponseErrorConfig<Error>, DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions, TContext>({
+  mutationKey: deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationKey(),
+  mutationFn: (variables) => deleteApiV1WorkspacesWorkspaceIdRuleGroupsId({ ...config, ...variables, throwOnError: true }),
+})
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/rule-groups/:id' }] as const
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus200, ResponseErrorConfig<Error>, PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions, TContext>({
+  mutationKey: patchApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationKey(),
+  mutationFn: (variables) => patchApiV1WorkspacesWorkspaceIdRuleGroupsId({ ...config, ...variables, throwOnError: true }),
+})
+
+export const getApiV1WorkspacesWorkspaceIdRulesQueryKey = ({ path }: GetApiV1WorkspacesWorkspaceIdRulesOptions) => [{ url: '/api/v1/workspaces/:workspace_id/rules', params: path }] as const
+
+export type GetApiV1WorkspacesWorkspaceIdRulesQueryKey = ReturnType<typeof getApiV1WorkspacesWorkspaceIdRulesQueryKey>
+
+export const getApiV1WorkspacesWorkspaceIdRulesQueryOptions = (params: GetApiV1WorkspacesWorkspaceIdRulesOptions, config: ClientRequestConfig = {}) => queryOptions<GetApiV1WorkspacesWorkspaceIdRulesStatus200, ResponseErrorConfig<Error>, GetApiV1WorkspacesWorkspaceIdRulesStatus200, GetApiV1WorkspacesWorkspaceIdRulesQueryKey>({
+  queryKey: getApiV1WorkspacesWorkspaceIdRulesQueryKey(params),
+  queryFn: ({ signal }) => getApiV1WorkspacesWorkspaceIdRules({ signal, ...config, ...params, throwOnError: true }),
+})
+
+export const postApiV1WorkspacesWorkspaceIdRulesMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/rules' }] as const
+
+export const postApiV1WorkspacesWorkspaceIdRulesMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<PostApiV1WorkspacesWorkspaceIdRulesStatus201, ResponseErrorConfig<Error>, PostApiV1WorkspacesWorkspaceIdRulesOptions, TContext>({
+  mutationKey: postApiV1WorkspacesWorkspaceIdRulesMutationKey(),
+  mutationFn: (variables) => postApiV1WorkspacesWorkspaceIdRules({ ...config, ...variables, throwOnError: true }),
+})
+
+export const postApiV1WorkspacesWorkspaceIdRulesPreviewMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/rules/preview' }] as const
+
+export const postApiV1WorkspacesWorkspaceIdRulesPreviewMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<PostApiV1WorkspacesWorkspaceIdRulesPreviewStatus200, ResponseErrorConfig<Error>, PostApiV1WorkspacesWorkspaceIdRulesPreviewOptions, TContext>({
+  mutationKey: postApiV1WorkspacesWorkspaceIdRulesPreviewMutationKey(),
+  mutationFn: (variables) => postApiV1WorkspacesWorkspaceIdRulesPreview({ ...config, ...variables, throwOnError: true }),
+})
+
+export const deleteApiV1WorkspacesWorkspaceIdRulesIdMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/rules/:id' }] as const
+
+export const deleteApiV1WorkspacesWorkspaceIdRulesIdMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<DeleteApiV1WorkspacesWorkspaceIdRulesIdStatus204, ResponseErrorConfig<Error>, DeleteApiV1WorkspacesWorkspaceIdRulesIdOptions, TContext>({
+  mutationKey: deleteApiV1WorkspacesWorkspaceIdRulesIdMutationKey(),
+  mutationFn: (variables) => deleteApiV1WorkspacesWorkspaceIdRulesId({ ...config, ...variables, throwOnError: true }),
+})
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/rules/:id' }] as const
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<PatchApiV1WorkspacesWorkspaceIdRulesIdStatus200, ResponseErrorConfig<Error>, PatchApiV1WorkspacesWorkspaceIdRulesIdOptions, TContext>({
+  mutationKey: patchApiV1WorkspacesWorkspaceIdRulesIdMutationKey(),
+  mutationFn: (variables) => patchApiV1WorkspacesWorkspaceIdRulesId({ ...config, ...variables, throwOnError: true }),
+})
+
+export const getApiV1WorkspacesWorkspaceIdVariablesQueryKey = ({ path }: GetApiV1WorkspacesWorkspaceIdVariablesOptions) => [{ url: '/api/v1/workspaces/:workspace_id/variables', params: path }] as const
+
+export type GetApiV1WorkspacesWorkspaceIdVariablesQueryKey = ReturnType<typeof getApiV1WorkspacesWorkspaceIdVariablesQueryKey>
+
+export const getApiV1WorkspacesWorkspaceIdVariablesQueryOptions = (params: GetApiV1WorkspacesWorkspaceIdVariablesOptions, config: ClientRequestConfig = {}) => queryOptions<GetApiV1WorkspacesWorkspaceIdVariablesStatus200, ResponseErrorConfig<Error>, GetApiV1WorkspacesWorkspaceIdVariablesStatus200, GetApiV1WorkspacesWorkspaceIdVariablesQueryKey>({
+  queryKey: getApiV1WorkspacesWorkspaceIdVariablesQueryKey(params),
+  queryFn: ({ signal }) => getApiV1WorkspacesWorkspaceIdVariables({ signal, ...config, ...params, throwOnError: true }),
+})
+
+export const postApiV1WorkspacesWorkspaceIdVariablesMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/variables' }] as const
+
+export const postApiV1WorkspacesWorkspaceIdVariablesMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<PostApiV1WorkspacesWorkspaceIdVariablesStatus201, ResponseErrorConfig<Error>, PostApiV1WorkspacesWorkspaceIdVariablesOptions, TContext>({
+  mutationKey: postApiV1WorkspacesWorkspaceIdVariablesMutationKey(),
+  mutationFn: (variables) => postApiV1WorkspacesWorkspaceIdVariables({ ...config, ...variables, throwOnError: true }),
+})
+
+export const deleteApiV1WorkspacesWorkspaceIdVariablesIdMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/variables/:id' }] as const
+
+export const deleteApiV1WorkspacesWorkspaceIdVariablesIdMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<DeleteApiV1WorkspacesWorkspaceIdVariablesIdStatus204, ResponseErrorConfig<Error>, DeleteApiV1WorkspacesWorkspaceIdVariablesIdOptions, TContext>({
+  mutationKey: deleteApiV1WorkspacesWorkspaceIdVariablesIdMutationKey(),
+  mutationFn: (variables) => deleteApiV1WorkspacesWorkspaceIdVariablesId({ ...config, ...variables, throwOnError: true }),
+})
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdMutationKey = () => [{ url: '/api/v1/workspaces/:workspace_id/variables/:id' }] as const
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdMutationOptions = <TContext = unknown>(config: ClientRequestConfig = {}) => mutationOptions<PatchApiV1WorkspacesWorkspaceIdVariablesIdStatus200, ResponseErrorConfig<Error>, PatchApiV1WorkspacesWorkspaceIdVariablesIdOptions, TContext>({
+  mutationKey: patchApiV1WorkspacesWorkspaceIdVariablesIdMutationKey(),
+  mutationFn: (variables) => patchApiV1WorkspacesWorkspaceIdVariablesId({ ...config, ...variables, throwOnError: true }),
 })

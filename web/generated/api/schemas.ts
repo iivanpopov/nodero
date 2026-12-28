@@ -13,6 +13,46 @@ export const APIKeyDTOSchema = v.strictObject({
   note: v.string(),
 })
 
+export const builtinVariableDTOSchema = v.strictObject({
+  name: v.string(),
+  value: v.string(),
+})
+
+export const ruleHashConditionDTOSchema = v.strictObject({
+  algorithm: v.string(),
+  file_length: v.pipe(v.number(), v.integer()),
+  file_name: v.string(),
+  hash: v.string(),
+})
+
+export const rulePathConditionDTOSchema = v.strictObject({
+  pattern: v.string(),
+})
+
+export const rulePublisherConditionDTOSchema = v.strictObject({
+  binary: v.string(),
+  max_version: v.string(),
+  min_version: v.string(),
+  product: v.string(),
+  publisher: v.string(),
+})
+
+export const ruleConditionDTOSchema = v.strictObject({
+  hash: v.optional(ruleHashConditionDTOSchema),
+  path: v.optional(rulePathConditionDTOSchema),
+  publisher: v.optional(rulePublisherConditionDTOSchema),
+})
+
+export const compiledRuleDTOSchema = v.strictObject({
+  action: v.picklist(['allow', 'deny']),
+  canonical_key: v.string(),
+  collection: v.picklist(['exe', 'script', 'msi', 'appx']),
+  condition: ruleConditionDTOSchema,
+  condition_type: v.picklist(['path', 'publisher', 'hash']),
+  user_or_group_sid: v.string(),
+  uuid: v.pipe(v.string(), v.uuid()),
+})
+
 export const createAPIKeyBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateAPIKeyBody.json'] }))),
   api_key: v.string(),
@@ -41,6 +81,20 @@ export const createDeviceGroupBodySchema = v.strictObject({
 export const createDeviceGroupRequestBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateDeviceGroupRequestBody.json'] }))),
   name: v.pipe(v.pipe(v.string(), v.minLength(1), v.maxLength(128)), v.metadata({ examples: ['Home lab'] })),
+})
+
+export const createRuleGroupRequestBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateRuleGroupRequestBody.json'] }))),
+  enabled: v.optional(v.boolean()),
+  icon: v.optional(v.pipe(v.string(), v.maxLength(128))),
+  name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
+  parent_id: v.optional(v.pipe(v.number(), v.integer())),
+})
+
+export const createVariableRequestBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateVariableRequestBody.json'] }))),
+  name: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
+  values: v.nullable(v.pipe(v.array(v.pipe(v.string(), v.maxLength(512))), v.minLength(1), v.maxLength(64))),
 })
 
 export const createWorkspaceBodySchema = v.strictObject({
@@ -103,10 +157,89 @@ export const getCurrentUserBodySchema = v.strictObject({
   id: v.pipe(v.number(), v.integer()),
 })
 
+export const variableDTOSchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/VariableDTO.json'] }))),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+  id: v.pipe(v.number(), v.integer()),
+  name: v.string(),
+  ref_count: v.pipe(v.number(), v.integer()),
+  updated_at: v.pipe(v.string(), v.isoTimestamp()),
+  values: v.nullable(v.array(v.string())),
+  workspace_id: v.pipe(v.number(), v.integer()),
+})
+
+export const listVariablesResponseBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/ListVariablesResponseBody.json'] }))),
+  builtins: v.nullable(v.array(builtinVariableDTOSchema)),
+  variables: v.nullable(v.array(variableDTOSchema)),
+})
+
 export const loginWithGoogleBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/LoginWithGoogleBody.json'] }))),
   expires_at: v.pipe(v.string(), v.isoTimestamp()),
   token: v.string(),
+})
+
+export const previewRulePayloadDTOSchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/PreviewRulePayloadDTO.json'] }))),
+  action: v.picklist(['allow', 'deny']),
+  collection: v.picklist(['exe', 'script', 'msi', 'appx']),
+  condition: ruleConditionDTOSchema,
+  condition_type: v.picklist(['path', 'publisher', 'hash']),
+  enabled: v.optional(v.boolean()),
+  group_ids: v.optional(v.nullable(v.array(v.pipe(v.number(), v.integer())))),
+  icon: v.optional(v.pipe(v.string(), v.maxLength(128))),
+  name: v.optional(v.pipe(v.string(), v.maxLength(128))),
+  user_or_group_sid: v.optional(v.pipe(v.string(), v.maxLength(64))),
+})
+
+export const previewRuleResponseBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/PreviewRuleResponseBody.json'] }))),
+  count: v.pipe(v.number(), v.integer()),
+  max_count: v.pipe(v.number(), v.integer()),
+  rules: v.nullable(v.array(compiledRuleDTOSchema)),
+})
+
+export const ruleDTOSchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/RuleDTO.json'] }))),
+  action: v.picklist(['allow', 'deny']),
+  collection: v.picklist(['exe', 'script', 'msi', 'appx']),
+  condition: ruleConditionDTOSchema,
+  condition_type: v.picklist(['path', 'publisher', 'hash']),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+  enabled: v.boolean(),
+  group_ids: v.nullable(v.array(v.pipe(v.number(), v.integer()))),
+  icon: v.optional(v.string()),
+  id: v.pipe(v.number(), v.integer()),
+  name: v.string(),
+  updated_at: v.pipe(v.string(), v.isoTimestamp()),
+  user_or_group_sid: v.string(),
+  workspace_id: v.pipe(v.number(), v.integer()),
+})
+
+export const ruleGroupDTOSchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/RuleGroupDTO.json'] }))),
+  created_at: v.pipe(v.string(), v.isoTimestamp()),
+  enabled: v.boolean(),
+  icon: v.optional(v.string()),
+  id: v.pipe(v.number(), v.integer()),
+  name: v.string(),
+  parent_id: v.optional(v.pipe(v.number(), v.integer())),
+  updated_at: v.pipe(v.string(), v.isoTimestamp()),
+  workspace_id: v.pipe(v.number(), v.integer()),
+})
+
+export const rulePayloadDTOSchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/RulePayloadDTO.json'] }))),
+  action: v.picklist(['allow', 'deny']),
+  collection: v.picklist(['exe', 'script', 'msi', 'appx']),
+  condition: ruleConditionDTOSchema,
+  condition_type: v.picklist(['path', 'publisher', 'hash']),
+  enabled: v.optional(v.boolean()),
+  group_ids: v.optional(v.nullable(v.array(v.pipe(v.number(), v.integer())))),
+  icon: v.optional(v.pipe(v.string(), v.maxLength(128))),
+  name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
+  user_or_group_sid: v.optional(v.pipe(v.string(), v.maxLength(64))),
 })
 
 export const updateDeviceGroupBodySchema = v.strictObject({
@@ -132,6 +265,19 @@ export const updateDeviceRequestBodySchema = v.strictObject({
 export const updateDeviceStatusesRequestBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateDeviceStatusesRequestBody.json'] }))),
   devices: v.nullable(v.array(deviceStatusItemDTOSchema)),
+})
+
+export const updateRuleGroupRequestBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateRuleGroupRequestBody.json'] }))),
+  enabled: v.boolean(),
+  icon: v.optional(v.pipe(v.string(), v.maxLength(128))),
+  name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
+  parent_id: v.optional(v.pipe(v.number(), v.integer())),
+})
+
+export const updateVariableRequestBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateVariableRequestBody.json'] }))),
+  values: v.nullable(v.pipe(v.array(v.pipe(v.string(), v.maxLength(512))), v.minLength(1), v.maxLength(64))),
 })
 
 export const updateWorkspaceBodySchema = v.strictObject({
@@ -500,4 +646,218 @@ export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdBodySchema = v.omit(up
 export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathSchema = v.object({
   workspace_id: patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathWorkspaceIdSchema,
   id: patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathIdSchema,
+})
+
+export const getApiV1WorkspacesWorkspaceIdRuleGroupsPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const getApiV1WorkspacesWorkspaceIdRuleGroupsStatus200Schema = v.nullable(v.array(ruleGroupDTOSchema))
+
+export const getApiV1WorkspacesWorkspaceIdRuleGroupsStatusDefaultSchema = errorModelSchema
+
+export const getApiV1WorkspacesWorkspaceIdRuleGroupsResponseSchema = getApiV1WorkspacesWorkspaceIdRuleGroupsStatus200Schema
+
+export const getApiV1WorkspacesWorkspaceIdRuleGroupsErrorSchema = getApiV1WorkspacesWorkspaceIdRuleGroupsStatusDefaultSchema
+
+export const getApiV1WorkspacesWorkspaceIdRuleGroupsPathSchema = v.object({
+  workspace_id: getApiV1WorkspacesWorkspaceIdRuleGroupsPathWorkspaceIdSchema,
+})
+
+export const postApiV1WorkspacesWorkspaceIdRuleGroupsPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const postApiV1WorkspacesWorkspaceIdRuleGroupsStatus201Schema = ruleGroupDTOSchema
+
+export const postApiV1WorkspacesWorkspaceIdRuleGroupsStatusDefaultSchema = errorModelSchema
+
+export const postApiV1WorkspacesWorkspaceIdRuleGroupsResponseSchema = postApiV1WorkspacesWorkspaceIdRuleGroupsStatus201Schema
+
+export const postApiV1WorkspacesWorkspaceIdRuleGroupsErrorSchema = postApiV1WorkspacesWorkspaceIdRuleGroupsStatusDefaultSchema
+
+export const postApiV1WorkspacesWorkspaceIdRuleGroupsBodySchema = v.omit(createRuleGroupRequestBodySchema, ['$schema'])
+
+export const postApiV1WorkspacesWorkspaceIdRuleGroupsPathSchema = v.object({
+  workspace_id: postApiV1WorkspacesWorkspaceIdRuleGroupsPathWorkspaceIdSchema,
+})
+
+export const deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus204Schema = v.unknown()
+
+export const deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatusDefaultSchema = errorModelSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdResponseSchema = deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus204Schema
+
+export const deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdErrorSchema = deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdStatusDefaultSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdPathSchema = v.object({
+  workspace_id: deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdPathWorkspaceIdSchema,
+  id: deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdPathIdSchema,
+})
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus200Schema = ruleGroupDTOSchema
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatusDefaultSchema = errorModelSchema
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdResponseSchema = patchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus200Schema
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdErrorSchema = patchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatusDefaultSchema
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdBodySchema = v.omit(updateRuleGroupRequestBodySchema, ['$schema'])
+
+export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdPathSchema = v.object({
+  workspace_id: patchApiV1WorkspacesWorkspaceIdRuleGroupsIdPathWorkspaceIdSchema,
+  id: patchApiV1WorkspacesWorkspaceIdRuleGroupsIdPathIdSchema,
+})
+
+export const getApiV1WorkspacesWorkspaceIdRulesPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const getApiV1WorkspacesWorkspaceIdRulesStatus200Schema = v.nullable(v.array(ruleDTOSchema))
+
+export const getApiV1WorkspacesWorkspaceIdRulesStatusDefaultSchema = errorModelSchema
+
+export const getApiV1WorkspacesWorkspaceIdRulesResponseSchema = getApiV1WorkspacesWorkspaceIdRulesStatus200Schema
+
+export const getApiV1WorkspacesWorkspaceIdRulesErrorSchema = getApiV1WorkspacesWorkspaceIdRulesStatusDefaultSchema
+
+export const getApiV1WorkspacesWorkspaceIdRulesPathSchema = v.object({
+  workspace_id: getApiV1WorkspacesWorkspaceIdRulesPathWorkspaceIdSchema,
+})
+
+export const postApiV1WorkspacesWorkspaceIdRulesPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const postApiV1WorkspacesWorkspaceIdRulesStatus201Schema = ruleDTOSchema
+
+export const postApiV1WorkspacesWorkspaceIdRulesStatusDefaultSchema = errorModelSchema
+
+export const postApiV1WorkspacesWorkspaceIdRulesResponseSchema = postApiV1WorkspacesWorkspaceIdRulesStatus201Schema
+
+export const postApiV1WorkspacesWorkspaceIdRulesErrorSchema = postApiV1WorkspacesWorkspaceIdRulesStatusDefaultSchema
+
+export const postApiV1WorkspacesWorkspaceIdRulesBodySchema = v.omit(rulePayloadDTOSchema, ['$schema'])
+
+export const postApiV1WorkspacesWorkspaceIdRulesPathSchema = v.object({
+  workspace_id: postApiV1WorkspacesWorkspaceIdRulesPathWorkspaceIdSchema,
+})
+
+export const postApiV1WorkspacesWorkspaceIdRulesPreviewPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const postApiV1WorkspacesWorkspaceIdRulesPreviewStatus200Schema = previewRuleResponseBodySchema
+
+export const postApiV1WorkspacesWorkspaceIdRulesPreviewStatusDefaultSchema = errorModelSchema
+
+export const postApiV1WorkspacesWorkspaceIdRulesPreviewResponseSchema = postApiV1WorkspacesWorkspaceIdRulesPreviewStatus200Schema
+
+export const postApiV1WorkspacesWorkspaceIdRulesPreviewErrorSchema = postApiV1WorkspacesWorkspaceIdRulesPreviewStatusDefaultSchema
+
+export const postApiV1WorkspacesWorkspaceIdRulesPreviewBodySchema = v.omit(previewRulePayloadDTOSchema, ['$schema'])
+
+export const postApiV1WorkspacesWorkspaceIdRulesPreviewPathSchema = v.object({
+  workspace_id: postApiV1WorkspacesWorkspaceIdRulesPreviewPathWorkspaceIdSchema,
+})
+
+export const deleteApiV1WorkspacesWorkspaceIdRulesIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const deleteApiV1WorkspacesWorkspaceIdRulesIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const deleteApiV1WorkspacesWorkspaceIdRulesIdStatus204Schema = v.unknown()
+
+export const deleteApiV1WorkspacesWorkspaceIdRulesIdStatusDefaultSchema = errorModelSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdRulesIdResponseSchema = deleteApiV1WorkspacesWorkspaceIdRulesIdStatus204Schema
+
+export const deleteApiV1WorkspacesWorkspaceIdRulesIdErrorSchema = deleteApiV1WorkspacesWorkspaceIdRulesIdStatusDefaultSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdRulesIdPathSchema = v.object({
+  workspace_id: deleteApiV1WorkspacesWorkspaceIdRulesIdPathWorkspaceIdSchema,
+  id: deleteApiV1WorkspacesWorkspaceIdRulesIdPathIdSchema,
+})
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdStatus200Schema = ruleDTOSchema
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdStatusDefaultSchema = errorModelSchema
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdResponseSchema = patchApiV1WorkspacesWorkspaceIdRulesIdStatus200Schema
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdErrorSchema = patchApiV1WorkspacesWorkspaceIdRulesIdStatusDefaultSchema
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdBodySchema = v.omit(rulePayloadDTOSchema, ['$schema'])
+
+export const patchApiV1WorkspacesWorkspaceIdRulesIdPathSchema = v.object({
+  workspace_id: patchApiV1WorkspacesWorkspaceIdRulesIdPathWorkspaceIdSchema,
+  id: patchApiV1WorkspacesWorkspaceIdRulesIdPathIdSchema,
+})
+
+export const getApiV1WorkspacesWorkspaceIdVariablesPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const getApiV1WorkspacesWorkspaceIdVariablesStatus200Schema = listVariablesResponseBodySchema
+
+export const getApiV1WorkspacesWorkspaceIdVariablesStatusDefaultSchema = errorModelSchema
+
+export const getApiV1WorkspacesWorkspaceIdVariablesResponseSchema = getApiV1WorkspacesWorkspaceIdVariablesStatus200Schema
+
+export const getApiV1WorkspacesWorkspaceIdVariablesErrorSchema = getApiV1WorkspacesWorkspaceIdVariablesStatusDefaultSchema
+
+export const getApiV1WorkspacesWorkspaceIdVariablesPathSchema = v.object({
+  workspace_id: getApiV1WorkspacesWorkspaceIdVariablesPathWorkspaceIdSchema,
+})
+
+export const postApiV1WorkspacesWorkspaceIdVariablesPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const postApiV1WorkspacesWorkspaceIdVariablesStatus201Schema = variableDTOSchema
+
+export const postApiV1WorkspacesWorkspaceIdVariablesStatusDefaultSchema = errorModelSchema
+
+export const postApiV1WorkspacesWorkspaceIdVariablesResponseSchema = postApiV1WorkspacesWorkspaceIdVariablesStatus201Schema
+
+export const postApiV1WorkspacesWorkspaceIdVariablesErrorSchema = postApiV1WorkspacesWorkspaceIdVariablesStatusDefaultSchema
+
+export const postApiV1WorkspacesWorkspaceIdVariablesBodySchema = v.omit(createVariableRequestBodySchema, ['$schema'])
+
+export const postApiV1WorkspacesWorkspaceIdVariablesPathSchema = v.object({
+  workspace_id: postApiV1WorkspacesWorkspaceIdVariablesPathWorkspaceIdSchema,
+})
+
+export const deleteApiV1WorkspacesWorkspaceIdVariablesIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const deleteApiV1WorkspacesWorkspaceIdVariablesIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const deleteApiV1WorkspacesWorkspaceIdVariablesIdStatus204Schema = v.unknown()
+
+export const deleteApiV1WorkspacesWorkspaceIdVariablesIdStatusDefaultSchema = errorModelSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdVariablesIdResponseSchema = deleteApiV1WorkspacesWorkspaceIdVariablesIdStatus204Schema
+
+export const deleteApiV1WorkspacesWorkspaceIdVariablesIdErrorSchema = deleteApiV1WorkspacesWorkspaceIdVariablesIdStatusDefaultSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdVariablesIdPathSchema = v.object({
+  workspace_id: deleteApiV1WorkspacesWorkspaceIdVariablesIdPathWorkspaceIdSchema,
+  id: deleteApiV1WorkspacesWorkspaceIdVariablesIdPathIdSchema,
+})
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdStatus200Schema = variableDTOSchema
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdStatusDefaultSchema = errorModelSchema
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdResponseSchema = patchApiV1WorkspacesWorkspaceIdVariablesIdStatus200Schema
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdErrorSchema = patchApiV1WorkspacesWorkspaceIdVariablesIdStatusDefaultSchema
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdBodySchema = v.omit(updateVariableRequestBodySchema, ['$schema'])
+
+export const patchApiV1WorkspacesWorkspaceIdVariablesIdPathSchema = v.object({
+  workspace_id: patchApiV1WorkspacesWorkspaceIdVariablesIdPathWorkspaceIdSchema,
+  id: patchApiV1WorkspacesWorkspaceIdVariablesIdPathIdSchema,
 })
