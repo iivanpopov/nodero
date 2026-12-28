@@ -23,10 +23,10 @@ type Device struct {
 	ID              int64      `json:"id"`
 	DeviceGroupID   int64      `json:"device_group_id"`
 	DeviceID        uuid.UUID  `json:"device_id"`
+	Note            string     `json:"note"`
 	Status          string     `json:"status"`
 	LastHeartbeatAt *time.Time `json:"last_heartbeat_at"`
 	CreatedAt       time.Time  `json:"created_at"`
-	Note            string     `json:"note"`
 	DeletedAt       *time.Time `json:"deleted_at"`
 }
 
@@ -45,6 +45,46 @@ type OauthAccount struct {
 	CreatedAt      time.Time `json:"created_at"`
 }
 
+type Rule struct {
+	ID             int64      `json:"id"`
+	WorkspaceID    int64      `json:"workspace_id"`
+	Name           string     `json:"name"`
+	Icon           *string    `json:"icon"`
+	Enabled        bool       `json:"enabled"`
+	Collection     string     `json:"collection"`
+	Action         string     `json:"action"`
+	ConditionType  string     `json:"condition_type"`
+	Condition      []byte     `json:"condition"`
+	UserOrGroupSid string     `json:"user_or_group_sid"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+	DeletedAt      *time.Time `json:"deleted_at"`
+}
+
+type RuleGroup struct {
+	ID          int64      `json:"id"`
+	WorkspaceID int64      `json:"workspace_id"`
+	ParentID    *int64     `json:"parent_id"`
+	Name        string     `json:"name"`
+	Icon        *string    `json:"icon"`
+	Enabled     bool       `json:"enabled"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+	DeletedAt   *time.Time `json:"deleted_at"`
+}
+
+type RuleGroupRule struct {
+	RuleGroupID int64      `json:"rule_group_id"`
+	RuleID      int64      `json:"rule_id"`
+	CreatedAt   time.Time  `json:"created_at"`
+	DeletedAt   *time.Time `json:"deleted_at"`
+}
+
+type RuleVariableRef struct {
+	RuleID     int64 `json:"rule_id"`
+	VariableID int64 `json:"variable_id"`
+}
+
 type Session struct {
 	ID         int64     `json:"id"`
 	UserID     int64     `json:"user_id"`
@@ -58,6 +98,16 @@ type User struct {
 	ID        int64     `json:"id"`
 	Email     string    `json:"email"`
 	CreatedAt time.Time `json:"created_at"`
+}
+
+type Variable struct {
+	ID          int64      `json:"id"`
+	WorkspaceID int64      `json:"workspace_id"`
+	Name        string     `json:"name"`
+	Values      []string   `json:"values"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+	DeletedAt   *time.Time `json:"deleted_at"`
 }
 
 type Workspace struct {

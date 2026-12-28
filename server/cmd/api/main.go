@@ -24,6 +24,9 @@ import (
 	devicespostgres "server/internal/features/devices/repository/postgres"
 	devicesservice "server/internal/features/devices/service"
 	deviceshttp "server/internal/features/devices/transport/http"
+	rulespostgres "server/internal/features/rules/repository/postgres"
+	rulesservice "server/internal/features/rules/service"
+	ruleshttp "server/internal/features/rules/transport/http"
 	userspostgres "server/internal/features/users/repository/postgres"
 	usersservice "server/internal/features/users/service"
 	usershttp "server/internal/features/users/transport/http"
@@ -122,6 +125,11 @@ func run() error {
 	devicesSvc := devicesservice.NewDevicesService(devicesRepo)
 	devicesHandler := deviceshttp.NewDevicesHTTPHandler(devicesSvc)
 	devicesHandler.Register(v1, authMiddleware, apiKeyAuthMiddleware)
+
+	rulesRepo := rulespostgres.NewRulesRepository(dbPool)
+	rulesSvc := rulesservice.NewRulesService(rulesRepo)
+	rulesHandler := ruleshttp.NewRulesHTTPHandler(rulesSvc)
+	rulesHandler.Register(v1, authMiddleware)
 
 	monitorCtx, cancelMonitor := context.WithCancel(ctx)
 	monitorDone := make(chan struct{})

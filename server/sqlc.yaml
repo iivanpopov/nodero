@@ -33,6 +33,7 @@ sql:
       - 'internal/features/workspaces/repository/postgres/queries/'
       - 'internal/features/devicegroups/repository/postgres/queries/'
       - 'internal/features/devices/repository/postgres/queries/'
+      - 'internal/features/rules/repository/postgres/queries/'
     gen:
       go:
         package: 'sqlc'

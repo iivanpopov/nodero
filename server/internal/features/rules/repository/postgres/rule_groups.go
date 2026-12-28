@@ -1,0 +1,114 @@
+package postgres
+
+import (
+	"context"
+	"fmt"
+
+	"server/internal/core/domain"
+	"server/internal/core/repository/db/postgres/sqlc"
+)
+
+type TreeNode struct {
+	ID       int64
+	ParentID *int64
+}
+
+func (r *RulesRepository) ListRuleGroups(ctx context.Context, workspaceID, userID int64) ([]domain.RuleGroup, error) {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	rows, err := r.queries(opCtx).ListRuleGroupsByWorkspaceID(opCtx, sqlc.ListRuleGroupsByWorkspaceIDParams{
+		WorkspaceID: workspaceID,
+		UserID:      userID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list rule groups: %w", r.mapError(err))
+	}
+	out := make([]domain.RuleGroup, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, ruleGroupFromListRow(row))
+	}
+	return out, nil
+}
+
+func (r *RulesRepository) LockRuleGroupTree(ctx context.Context, workspaceID int64) error {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	if err := r.queries(opCtx).LockWorkspaceRuleGroupsTree(opCtx, workspaceID); err != nil {
+		return fmt.Errorf("lock rule group tree: %w", r.mapError(err))
+	}
+	return nil
+}
+
+func (r *RulesRepository) GetRuleGroupTree(ctx context.Context, workspaceID int64) ([]TreeNode, error) {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	rows, err := r.queries(opCtx).GetRuleGroupTree(opCtx, workspaceID)
+	if err != nil {
+		return nil, fmt.Errorf("get rule group tree: %w", r.mapError(err))
+	}
+	out := make([]TreeNode, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, TreeNode{ID: row.ID, ParentID: row.ParentID})
+	}
+	return out, nil
+}
+
+func (r *RulesRepository) CreateRuleGroup(ctx context.Context, workspaceID, userID int64, parentID *int64, name string, icon *string, enabled bool) (*domain.RuleGroup, error) {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	row, err := r.queries(opCtx).CreateRuleGroup(opCtx, sqlc.CreateRuleGroupParams{
+		ID:       workspaceID,
+		ParentID: parentID,
+		Name:     name,
+		Icon:     icon,
+		Enabled:  enabled,
+		UserID:   userID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("create rule group: %w", r.mapError(err))
+	}
+	group := ruleGroupFromCreateRow(row)
+	return &group, nil
+}
+
+func (r *RulesRepository) UpdateRuleGroup(ctx context.Context, id, workspaceID, userID int64, parentID *int64, name string, icon *string, enabled bool) (*domain.RuleGroup, error) {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	row, err := r.queries(opCtx).UpdateRuleGroup(opCtx, sqlc.UpdateRuleGroupParams{
+		ParentID:    parentID,
+		Name:        name,
+		Icon:        icon,
+		Enabled:     enabled,
+		ID:          id,
+		WorkspaceID: workspaceID,
+		UserID:      userID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("update rule group: %w", r.mapError(err))
+	}
+	group := ruleGroupFromUpdateRow(row)
+	return &group, nil
+}
+
+func (r *RulesRepository) DeleteRuleGroups(ctx context.Context, workspaceID int64, ids []int64) (int64, error) {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	q := r.queries(opCtx)
+	if _, err := q.DeleteRuleGroupLinksByGroupIDs(opCtx, ids); err != nil {
+		return 0, fmt.Errorf("delete rule group links: %w", r.mapError(err))
+	}
+	rows, err := q.DeleteRuleGroupsByIDs(opCtx, sqlc.DeleteRuleGroupsByIDsParams{
+		WorkspaceID: workspaceID,
+		Ids:         ids,
+	})
+	if err != nil {
+		return 0, fmt.Errorf("delete rule groups: %w", r.mapError(err))
+	}
+	return rows, nil
+}
