@@ -8,8 +8,6 @@ import (
 
 	"server/internal/core/apperr"
 	"server/internal/core/domain"
-	"server/internal/features/rules/compiler"
-	rulespostgres "server/internal/features/rules/repository/postgres"
 )
 
 func (s *RulesService) ListRuleGroups(ctx context.Context, workspaceID, userID int64) ([]domain.RuleGroup, error) {
@@ -28,7 +26,7 @@ func (s *RulesService) CreateRuleGroup(
 	workspaceID, userID int64,
 	parentID *int64,
 	name string,
-	icon *string,
+	icon *domain.Icon,
 	enabled bool,
 ) (*domain.RuleGroup, error) {
 	name = strings.TrimSpace(name)
@@ -36,8 +34,10 @@ func (s *RulesService) CreateRuleGroup(
 		return nil, domain.ErrInvalidRuleGroupName
 	}
 	icon = normalizeOptionalIcon(icon)
-	if err := compiler.ValidateIcon(icon); err != nil {
-		return nil, err
+	if icon != nil {
+		if err := icon.Validate(); err != nil {
+			return nil, err
+		}
 	}
 
 	var created *domain.RuleGroup
@@ -86,7 +86,7 @@ func (s *RulesService) UpdateRuleGroup(
 	id, workspaceID, userID int64,
 	parentID *int64,
 	name string,
-	icon *string,
+	icon *domain.Icon,
 	enabled bool,
 ) (*domain.RuleGroup, error) {
 	name = strings.TrimSpace(name)
@@ -94,8 +94,10 @@ func (s *RulesService) UpdateRuleGroup(
 		return nil, domain.ErrInvalidRuleGroupName
 	}
 	icon = normalizeOptionalIcon(icon)
-	if err := compiler.ValidateIcon(icon); err != nil {
-		return nil, err
+	if icon != nil {
+		if err := icon.Validate(); err != nil {
+			return nil, err
+		}
 	}
 
 	if parentID != nil && *parentID == id {
@@ -236,7 +238,7 @@ func subtreeHeight(children map[int64][]int64, rootID int64) int {
 	return 1 + maxChild
 }
 
-func collectSubtreeIDs(nodes []rulespostgres.TreeNode, rootID int64) []int64 {
+func collectSubtreeIDs(nodes []domain.RuleGroupNode, rootID int64) []int64 {
 	children := make(map[int64][]int64, len(nodes))
 	for _, node := range nodes {
 		if node.ParentID != nil {

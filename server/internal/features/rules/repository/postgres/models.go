@@ -24,6 +24,28 @@ func marshalCondition(cond domain.RuleCondition) ([]byte, error) {
 	return raw, nil
 }
 
+func unmarshalIcon(raw []byte) (*domain.Icon, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	var icon domain.Icon
+	if err := json.Unmarshal(raw, &icon); err != nil {
+		return nil, fmt.Errorf("unmarshal icon: %w", err)
+	}
+	return &icon, nil
+}
+
+func marshalIcon(icon *domain.Icon) ([]byte, error) {
+	if icon == nil {
+		return nil, nil
+	}
+	raw, err := json.Marshal(icon)
+	if err != nil {
+		return nil, fmt.Errorf("marshal icon: %w", err)
+	}
+	return raw, nil
+}
+
 func variableFromListRow(row sqlc.ListVariablesByWorkspaceIDRow) domain.Variable {
 	return domain.Variable{
 		ID:          row.ID,
@@ -69,47 +91,63 @@ func variableFromLockRow(row sqlc.GetVariableByIDForUpdateRow) domain.Variable {
 	}
 }
 
-func ruleGroupFromListRow(row sqlc.ListRuleGroupsByWorkspaceIDRow) domain.RuleGroup {
+func ruleGroupFromListRow(row sqlc.ListRuleGroupsByWorkspaceIDRow) (domain.RuleGroup, error) {
+	icon, err := unmarshalIcon(row.Icon)
+	if err != nil {
+		return domain.RuleGroup{}, err
+	}
 	return domain.RuleGroup{
 		ID:          row.ID,
 		WorkspaceID: row.WorkspaceID,
 		ParentID:    row.ParentID,
 		Name:        row.Name,
-		Icon:        row.Icon,
+		Icon:        icon,
 		Enabled:     row.Enabled,
 		CreatedAt:   row.CreatedAt,
 		UpdatedAt:   row.UpdatedAt,
-	}
+	}, nil
 }
 
-func ruleGroupFromCreateRow(row sqlc.CreateRuleGroupRow) domain.RuleGroup {
+func ruleGroupFromCreateRow(row sqlc.CreateRuleGroupRow) (domain.RuleGroup, error) {
+	icon, err := unmarshalIcon(row.Icon)
+	if err != nil {
+		return domain.RuleGroup{}, err
+	}
 	return domain.RuleGroup{
 		ID:          row.ID,
 		WorkspaceID: row.WorkspaceID,
 		ParentID:    row.ParentID,
 		Name:        row.Name,
-		Icon:        row.Icon,
+		Icon:        icon,
 		Enabled:     row.Enabled,
 		CreatedAt:   row.CreatedAt,
 		UpdatedAt:   row.UpdatedAt,
-	}
+	}, nil
 }
 
-func ruleGroupFromUpdateRow(row sqlc.UpdateRuleGroupRow) domain.RuleGroup {
+func ruleGroupFromUpdateRow(row sqlc.UpdateRuleGroupRow) (domain.RuleGroup, error) {
+	icon, err := unmarshalIcon(row.Icon)
+	if err != nil {
+		return domain.RuleGroup{}, err
+	}
 	return domain.RuleGroup{
 		ID:          row.ID,
 		WorkspaceID: row.WorkspaceID,
 		ParentID:    row.ParentID,
 		Name:        row.Name,
-		Icon:        row.Icon,
+		Icon:        icon,
 		Enabled:     row.Enabled,
 		CreatedAt:   row.CreatedAt,
 		UpdatedAt:   row.UpdatedAt,
-	}
+	}, nil
 }
 
 func ruleFromListRow(row sqlc.ListRulesByWorkspaceIDRow) (domain.Rule, error) {
 	cond, err := unmarshalCondition(row.Condition)
+	if err != nil {
+		return domain.Rule{}, err
+	}
+	icon, err := unmarshalIcon(row.Icon)
 	if err != nil {
 		return domain.Rule{}, err
 	}
@@ -121,7 +159,7 @@ func ruleFromListRow(row sqlc.ListRulesByWorkspaceIDRow) (domain.Rule, error) {
 		ID:             row.ID,
 		WorkspaceID:    row.WorkspaceID,
 		Name:           row.Name,
-		Icon:           row.Icon,
+		Icon:           icon,
 		Enabled:        row.Enabled,
 		Collection:     domain.RuleCollection(row.Collection),
 		Action:         domain.RuleAction(row.Action),
@@ -139,6 +177,10 @@ func ruleFromCreateRow(row sqlc.CreateRuleRow, groupIDs []int64) (domain.Rule, e
 	if err != nil {
 		return domain.Rule{}, err
 	}
+	icon, err := unmarshalIcon(row.Icon)
+	if err != nil {
+		return domain.Rule{}, err
+	}
 	if groupIDs == nil {
 		groupIDs = []int64{}
 	}
@@ -146,7 +188,7 @@ func ruleFromCreateRow(row sqlc.CreateRuleRow, groupIDs []int64) (domain.Rule, e
 		ID:             row.ID,
 		WorkspaceID:    row.WorkspaceID,
 		Name:           row.Name,
-		Icon:           row.Icon,
+		Icon:           icon,
 		Enabled:        row.Enabled,
 		Collection:     domain.RuleCollection(row.Collection),
 		Action:         domain.RuleAction(row.Action),
@@ -164,6 +206,10 @@ func ruleFromUpdateRow(row sqlc.UpdateRuleRow, groupIDs []int64) (domain.Rule, e
 	if err != nil {
 		return domain.Rule{}, err
 	}
+	icon, err := unmarshalIcon(row.Icon)
+	if err != nil {
+		return domain.Rule{}, err
+	}
 	if groupIDs == nil {
 		groupIDs = []int64{}
 	}
@@ -171,7 +217,7 @@ func ruleFromUpdateRow(row sqlc.UpdateRuleRow, groupIDs []int64) (domain.Rule, e
 		ID:             row.ID,
 		WorkspaceID:    row.WorkspaceID,
 		Name:           row.Name,
-		Icon:           row.Icon,
+		Icon:           icon,
 		Enabled:        row.Enabled,
 		Collection:     domain.RuleCollection(row.Collection),
 		Action:         domain.RuleAction(row.Action),
@@ -189,11 +235,15 @@ func ruleFromVariableRefRow(row sqlc.ListActiveRulesReferencingVariableRow) (dom
 	if err != nil {
 		return domain.Rule{}, domain.VariableRefBlocker{}, err
 	}
+	icon, err := unmarshalIcon(row.Icon)
+	if err != nil {
+		return domain.Rule{}, domain.VariableRefBlocker{}, err
+	}
 	return domain.Rule{
 		ID:             row.ID,
 		WorkspaceID:    row.WorkspaceID,
 		Name:           row.Name,
-		Icon:           row.Icon,
+		Icon:           icon,
 		Enabled:        row.Enabled,
 		Collection:     domain.RuleCollection(row.Collection),
 		Action:         domain.RuleAction(row.Action),

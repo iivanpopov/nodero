@@ -29,15 +29,12 @@ func TestHTTPDTOTagsMatchDomainLimits(t *testing.T) {
 		{"UpdateDeviceRequest.Body.Note", reflect.TypeFor[deviceshttp.UpdateDeviceRequest](), []string{"Body", "Note"}, "maxLength", domain.MaxDeviceNoteLen},
 
 		{"CreateRuleGroupRequest.Body.Name", reflect.TypeFor[ruleshttp.CreateRuleGroupRequest](), []string{"Body", "Name"}, "maxLength", domain.MaxRuleGroupNameLen},
-		{"CreateRuleGroupRequest.Body.Icon", reflect.TypeFor[ruleshttp.CreateRuleGroupRequest](), []string{"Body", "Icon"}, "maxLength", domain.MaxRuleIconLen},
 		{"UpdateRuleGroupRequest.Body.Name", reflect.TypeFor[ruleshttp.UpdateRuleGroupRequest](), []string{"Body", "Name"}, "maxLength", domain.MaxRuleGroupNameLen},
-		{"UpdateRuleGroupRequest.Body.Icon", reflect.TypeFor[ruleshttp.UpdateRuleGroupRequest](), []string{"Body", "Icon"}, "maxLength", domain.MaxRuleIconLen},
+		{"IconDTO.Name", reflect.TypeFor[ruleshttp.IconDTO](), []string{"Name"}, "maxLength", domain.MaxIconNameLen},
 
 		{"RulePayloadDTO.Name", reflect.TypeFor[ruleshttp.RulePayloadDTO](), []string{"Name"}, "maxLength", domain.MaxRuleNameLen},
-		{"RulePayloadDTO.Icon", reflect.TypeFor[ruleshttp.RulePayloadDTO](), []string{"Icon"}, "maxLength", domain.MaxRuleIconLen},
 		{"RulePayloadDTO.UserOrGroupSID", reflect.TypeFor[ruleshttp.RulePayloadDTO](), []string{"UserOrGroupSID"}, "maxLength", domain.MaxRuleSIDLen},
 		{"PreviewRulePayloadDTO.Name", reflect.TypeFor[ruleshttp.PreviewRulePayloadDTO](), []string{"Name"}, "maxLength", domain.MaxRuleNameLen},
-		{"PreviewRulePayloadDTO.Icon", reflect.TypeFor[ruleshttp.PreviewRulePayloadDTO](), []string{"Icon"}, "maxLength", domain.MaxRuleIconLen},
 		{"PreviewRulePayloadDTO.UserOrGroupSID", reflect.TypeFor[ruleshttp.PreviewRulePayloadDTO](), []string{"UserOrGroupSID"}, "maxLength", domain.MaxRuleSIDLen},
 
 		{"CreateVariableRequest.Body.Name", reflect.TypeFor[ruleshttp.CreateVariableRequest](), []string{"Body", "Name"}, "maxLength", domain.MaxVariableNameLen},

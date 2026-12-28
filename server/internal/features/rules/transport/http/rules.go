@@ -39,7 +39,7 @@ func (h *RulesHTTPHandler) ListRules(ctx context.Context, req *ListRulesRequest)
 
 type RulePayloadDTO struct {
 	Name           string                   `json:"name" minLength:"1" maxLength:"128"`
-	Icon           *string                  `json:"icon,omitempty" maxLength:"128"`
+	Icon           *IconDTO                 `json:"icon,omitempty"`
 	Enabled        *bool                    `json:"enabled,omitempty"`
 	Collection     domain.RuleCollection    `json:"collection" enum:"exe,script,msi,appx"`
 	Action         domain.RuleAction        `json:"action" enum:"allow,deny"`
@@ -56,7 +56,7 @@ func payloadToDomain(p RulePayloadDTO) domain.Rule {
 	}
 	return domain.Rule{
 		Name:           p.Name,
-		Icon:           p.Icon,
+		Icon:           iconToDomain(p.Icon),
 		Enabled:        enabled,
 		Collection:     p.Collection,
 		Action:         p.Action,
@@ -135,7 +135,7 @@ func (h *RulesHTTPHandler) DeleteRule(ctx context.Context, req *DeleteRuleReques
 
 type PreviewRulePayloadDTO struct {
 	Name           string                   `json:"name,omitempty" maxLength:"128"`
-	Icon           *string                  `json:"icon,omitempty" maxLength:"128"`
+	Icon           *IconDTO                 `json:"icon,omitempty"`
 	Enabled        *bool                    `json:"enabled,omitempty"`
 	Collection     domain.RuleCollection    `json:"collection" enum:"exe,script,msi,appx"`
 	Action         domain.RuleAction        `json:"action" enum:"allow,deny"`
@@ -152,7 +152,7 @@ func previewPayloadToDomain(p PreviewRulePayloadDTO) domain.Rule {
 	}
 	return domain.Rule{
 		Name:           p.Name,
-		Icon:           p.Icon,
+		Icon:           iconToDomain(p.Icon),
 		Enabled:        enabled,
 		Collection:     p.Collection,
 		Action:         p.Action,
@@ -207,6 +207,8 @@ func ruleHTTPError(ctx context.Context, err error, notFoundMsg, fallbackMsg stri
 		return response.Error(ctx, err, unknownVar.Error())
 	}
 	switch {
+	case errors.Is(err, domain.ErrInvalidIcon):
+		return response.Error(ctx, err, "invalid icon")
 	case errors.Is(err, domain.ErrRuleGroupMissing):
 		return response.Error(ctx, err, "one or more rule groups do not exist in this workspace")
 	case errors.Is(err, domain.ErrInvalidGroupID):

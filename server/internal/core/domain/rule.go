@@ -40,7 +40,6 @@ const (
 	MaxRuleGroupDepth   = 6
 	MaxRuleNameLen      = 128
 	MaxRuleGroupNameLen = 128
-	MaxRuleIconLen      = 128
 	MaxRuleSIDLen       = 64
 	MaxVariableNameLen  = 64
 	MaxVariableValueLen = 512
@@ -110,12 +109,17 @@ type VariableRefBlocker struct {
 	GroupNames []string
 }
 
+type RuleGroupNode struct {
+	ID       int64
+	ParentID *int64
+}
+
 type RuleGroup struct {
 	ID          int64
 	WorkspaceID int64
 	ParentID    *int64
 	Name        string
-	Icon        *string
+	Icon        *Icon
 	Enabled     bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -125,7 +129,7 @@ type Rule struct {
 	ID             int64
 	WorkspaceID    int64
 	Name           string
-	Icon           *string
+	Icon           *Icon
 	Enabled        bool
 	Collection     RuleCollection
 	Action         RuleAction

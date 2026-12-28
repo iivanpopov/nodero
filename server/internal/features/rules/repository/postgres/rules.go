@@ -54,13 +54,17 @@ func (r *RulesRepository) CreateRule(ctx context.Context, workspaceID, userID in
 	if err != nil {
 		return nil, err
 	}
+	rawIcon, err := marshalIcon(rule.Icon)
+	if err != nil {
+		return nil, err
+	}
 	opCtx, cancel := r.withOpTimeout(ctx)
 	defer cancel()
 
 	row, err := r.queries(opCtx).CreateRule(opCtx, sqlc.CreateRuleParams{
 		ID:             workspaceID,
 		Name:           rule.Name,
-		Icon:           rule.Icon,
+		Icon:           rawIcon,
 		Enabled:        rule.Enabled,
 		Collection:     string(rule.Collection),
 		Action:         string(rule.Action),
@@ -84,12 +88,16 @@ func (r *RulesRepository) UpdateRule(ctx context.Context, id, workspaceID, userI
 	if err != nil {
 		return nil, err
 	}
+	rawIcon, err := marshalIcon(rule.Icon)
+	if err != nil {
+		return nil, err
+	}
 	opCtx, cancel := r.withOpTimeout(ctx)
 	defer cancel()
 
 	row, err := r.queries(opCtx).UpdateRule(opCtx, sqlc.UpdateRuleParams{
 		Name:           rule.Name,
-		Icon:           rule.Icon,
+		Icon:           rawIcon,
 		Enabled:        rule.Enabled,
 		Collection:     string(rule.Collection),
 		Action:         string(rule.Action),

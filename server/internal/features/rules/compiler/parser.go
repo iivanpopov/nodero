@@ -17,7 +17,6 @@ type VarToken struct {
 
 var (
 	varNameRegex = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
-	iconRegex    = regexp.MustCompile(`^logos:[a-z0-9-]+$`)
 	sidRegex     = regexp.MustCompile(`^S-1-\d+(-\d+)+$`)
 	versionRegex = regexp.MustCompile(`^(\*|\d+\.\d+\.\d+\.\d+)$`)
 	rawEnvRegex  = regexp.MustCompile(`%[A-Za-z0-9_()]+%`)
@@ -127,19 +126,6 @@ func ValidateVariableValues(values []string) error {
 	return nil
 }
 
-func ValidateIcon(icon *string) error {
-	if icon == nil {
-		return nil
-	}
-	if len(*icon) > domain.MaxRuleIconLen {
-		return templateErrorf("icon exceeds %d characters", domain.MaxRuleIconLen)
-	}
-	if !iconRegex.MatchString(*icon) {
-		return templateErrorf("invalid icon %q: must match ^logos:[a-z0-9-]+$", *icon)
-	}
-	return nil
-}
-
 // ValidateRuleInput validates a rule and returns unique referenced user variable names (excluding built-ins).
 func ValidateRuleInput(rule domain.Rule) ([]string, error) {
 	_, userRefs, err := validateRuleAndTokens(rule)
@@ -156,8 +142,10 @@ func validateRuleAndTokens(rule domain.Rule) ([]VarToken, []string, error) {
 	if utf8.RuneCountInString(rule.Name) > domain.MaxRuleNameLen {
 		return nil, nil, templateErrorf("rule name exceeds %d characters", domain.MaxRuleNameLen)
 	}
-	if err := ValidateIcon(rule.Icon); err != nil {
-		return nil, nil, err
+	if rule.Icon != nil {
+		if err := rule.Icon.Validate(); err != nil {
+			return nil, nil, err
+		}
 	}
 
 	switch rule.Collection {

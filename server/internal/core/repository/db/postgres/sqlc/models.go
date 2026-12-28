@@ -49,7 +49,7 @@ type Rule struct {
 	ID             int64      `json:"id"`
 	WorkspaceID    int64      `json:"workspace_id"`
 	Name           string     `json:"name"`
-	Icon           *string    `json:"icon"`
+	Icon           []byte     `json:"icon"`
 	Enabled        bool       `json:"enabled"`
 	Collection     string     `json:"collection"`
 	Action         string     `json:"action"`
@@ -66,7 +66,7 @@ type RuleGroup struct {
 	WorkspaceID int64      `json:"workspace_id"`
 	ParentID    *int64     `json:"parent_id"`
 	Name        string     `json:"name"`
-	Icon        *string    `json:"icon"`
+	Icon        []byte     `json:"icon"`
 	Enabled     bool       `json:"enabled"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`

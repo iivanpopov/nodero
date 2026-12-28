@@ -99,29 +99,10 @@ func TestValidateVariableValues(t *testing.T) {
 	}
 }
 
-func TestValidateIcon(t *testing.T) {
-	t.Run("Should accept nil and valid logos icon ids", func(t *testing.T) {
-		for _, icon := range []*string{nil, new("logos:chrome"), new("logos:visual-studio-code"), new("logos:edge")} {
-			if err := compiler.ValidateIcon(icon); err != nil {
-				t.Errorf("ValidateIcon(%v) unexpected error: %v", icon, err)
-			}
-		}
-	})
-
-	t.Run("Should reject invalid icon ids", func(t *testing.T) {
-		tooLong := "logos:" + strings.Repeat("a", 123)
-		for _, icon := range []string{"", "chrome", "hugeicons:home", "logos:Chrome", "logos:bad_icon", "logos:../x", tooLong} {
-			if err := compiler.ValidateIcon(new(icon)); err == nil {
-				t.Errorf("ValidateIcon(%q) expected error, got nil", icon)
-			}
-		}
-	})
-}
-
 func TestValidateRuleInput(t *testing.T) {
 	t.Run("Should return only unique user variable names for valid rule", func(t *testing.T) {
 		rule := pathRule(1, "Block browsers", domain.RuleCollectionExe, domain.RuleActionDeny, `{{local_appdata}}\{{browser}}\{{browser}}.exe`)
-		rule.Icon = new("logos:chrome")
+		rule.Icon = &domain.Icon{Collection: domain.IconCollectionLogos, Name: "chrome"}
 
 		refs, err := compiler.ValidateRuleInput(rule)
 		if err != nil {

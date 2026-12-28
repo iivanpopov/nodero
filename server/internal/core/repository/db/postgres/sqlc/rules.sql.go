@@ -51,23 +51,23 @@ RETURNING id, workspace_id, name, icon, enabled, collection, action, condition_t
 `
 
 type CreateRuleParams struct {
-	ID             int64   `json:"id"`
-	Name           string  `json:"name"`
-	Icon           *string `json:"icon"`
-	Enabled        bool    `json:"enabled"`
-	Collection     string  `json:"collection"`
-	Action         string  `json:"action"`
-	ConditionType  string  `json:"condition_type"`
-	Condition      []byte  `json:"condition"`
-	UserOrGroupSid string  `json:"user_or_group_sid"`
-	UserID         int64   `json:"user_id"`
+	ID             int64  `json:"id"`
+	Name           string `json:"name"`
+	Icon           []byte `json:"icon"`
+	Enabled        bool   `json:"enabled"`
+	Collection     string `json:"collection"`
+	Action         string `json:"action"`
+	ConditionType  string `json:"condition_type"`
+	Condition      []byte `json:"condition"`
+	UserOrGroupSid string `json:"user_or_group_sid"`
+	UserID         int64  `json:"user_id"`
 }
 
 type CreateRuleRow struct {
 	ID             int64     `json:"id"`
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
-	Icon           *string   `json:"icon"`
+	Icon           []byte    `json:"icon"`
 	Enabled        bool      `json:"enabled"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
@@ -120,12 +120,12 @@ RETURNING id, workspace_id, parent_id, name, icon, enabled, created_at, updated_
 `
 
 type CreateRuleGroupParams struct {
-	ID       int64   `json:"id"`
-	ParentID *int64  `json:"parent_id"`
-	Name     string  `json:"name"`
-	Icon     *string `json:"icon"`
-	Enabled  bool    `json:"enabled"`
-	UserID   int64   `json:"user_id"`
+	ID       int64  `json:"id"`
+	ParentID *int64 `json:"parent_id"`
+	Name     string `json:"name"`
+	Icon     []byte `json:"icon"`
+	Enabled  bool   `json:"enabled"`
+	UserID   int64  `json:"user_id"`
 }
 
 type CreateRuleGroupRow struct {
@@ -133,7 +133,7 @@ type CreateRuleGroupRow struct {
 	WorkspaceID int64     `json:"workspace_id"`
 	ParentID    *int64    `json:"parent_id"`
 	Name        string    `json:"name"`
-	Icon        *string   `json:"icon"`
+	Icon        []byte    `json:"icon"`
 	Enabled     bool      `json:"enabled"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -400,7 +400,7 @@ type GetRuleByIDRow struct {
 	ID             int64     `json:"id"`
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
-	Icon           *string   `json:"icon"`
+	Icon           []byte    `json:"icon"`
 	Enabled        bool      `json:"enabled"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
@@ -454,7 +454,7 @@ type GetRuleGroupByIDRow struct {
 	WorkspaceID int64     `json:"workspace_id"`
 	ParentID    *int64    `json:"parent_id"`
 	Name        string    `json:"name"`
-	Icon        *string   `json:"icon"`
+	Icon        []byte    `json:"icon"`
 	Enabled     bool      `json:"enabled"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -650,7 +650,7 @@ type ListActiveRulesReferencingVariableRow struct {
 	ID             int64     `json:"id"`
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
-	Icon           *string   `json:"icon"`
+	Icon           []byte    `json:"icon"`
 	Enabled        bool      `json:"enabled"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
@@ -716,7 +716,7 @@ type ListRuleGroupsByWorkspaceIDRow struct {
 	WorkspaceID int64     `json:"workspace_id"`
 	ParentID    *int64    `json:"parent_id"`
 	Name        string    `json:"name"`
-	Icon        *string   `json:"icon"`
+	Icon        []byte    `json:"icon"`
 	Enabled     bool      `json:"enabled"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -794,7 +794,7 @@ type ListRulesByWorkspaceIDRow struct {
 	ID             int64     `json:"id"`
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
-	Icon           *string   `json:"icon"`
+	Icon           []byte    `json:"icon"`
 	Enabled        bool      `json:"enabled"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
@@ -986,24 +986,24 @@ RETURNING r.id, r.workspace_id, r.name, r.icon, r.enabled, r.collection, r.actio
 `
 
 type UpdateRuleParams struct {
-	Name           string  `json:"name"`
-	Icon           *string `json:"icon"`
-	Enabled        bool    `json:"enabled"`
-	Collection     string  `json:"collection"`
-	Action         string  `json:"action"`
-	ConditionType  string  `json:"condition_type"`
-	Condition      []byte  `json:"condition"`
-	UserOrGroupSid string  `json:"user_or_group_sid"`
-	ID             int64   `json:"id"`
-	WorkspaceID    int64   `json:"workspace_id"`
-	UserID         int64   `json:"user_id"`
+	Name           string `json:"name"`
+	Icon           []byte `json:"icon"`
+	Enabled        bool   `json:"enabled"`
+	Collection     string `json:"collection"`
+	Action         string `json:"action"`
+	ConditionType  string `json:"condition_type"`
+	Condition      []byte `json:"condition"`
+	UserOrGroupSid string `json:"user_or_group_sid"`
+	ID             int64  `json:"id"`
+	WorkspaceID    int64  `json:"workspace_id"`
+	UserID         int64  `json:"user_id"`
 }
 
 type UpdateRuleRow struct {
 	ID             int64     `json:"id"`
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
-	Icon           *string   `json:"icon"`
+	Icon           []byte    `json:"icon"`
 	Enabled        bool      `json:"enabled"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
@@ -1063,13 +1063,13 @@ RETURNING rg.id, rg.workspace_id, rg.parent_id, rg.name, rg.icon, rg.enabled, rg
 `
 
 type UpdateRuleGroupParams struct {
-	ParentID    *int64  `json:"parent_id"`
-	Name        string  `json:"name"`
-	Icon        *string `json:"icon"`
-	Enabled     bool    `json:"enabled"`
-	ID          int64   `json:"id"`
-	WorkspaceID int64   `json:"workspace_id"`
-	UserID      int64   `json:"user_id"`
+	ParentID    *int64 `json:"parent_id"`
+	Name        string `json:"name"`
+	Icon        []byte `json:"icon"`
+	Enabled     bool   `json:"enabled"`
+	ID          int64  `json:"id"`
+	WorkspaceID int64  `json:"workspace_id"`
+	UserID      int64  `json:"user_id"`
 }
 
 type UpdateRuleGroupRow struct {
@@ -1077,7 +1077,7 @@ type UpdateRuleGroupRow struct {
 	WorkspaceID int64     `json:"workspace_id"`
 	ParentID    *int64    `json:"parent_id"`
 	Name        string    `json:"name"`
-	Icon        *string   `json:"icon"`
+	Icon        []byte    `json:"icon"`
 	Enabled     bool      `json:"enabled"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`

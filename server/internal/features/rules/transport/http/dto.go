@@ -23,12 +23,43 @@ type VariableDTO struct {
 	UpdatedAt   time.Time `json:"updated_at"`
 }
 
+type IconDTO struct {
+	Collection domain.IconCollection `json:"collection" enum:"logos,hugeicons"`
+	Name       string                `json:"name" minLength:"1" maxLength:"64"`
+	Color      *string               `json:"color,omitempty" minLength:"7" maxLength:"7"`
+	Blend      *domain.IconBlendMode `json:"blend,omitempty" enum:"hard-light,color,multiply,screen,overlay,mask"`
+}
+
+func iconToDomain(dto *IconDTO) *domain.Icon {
+	if dto == nil {
+		return nil
+	}
+	return &domain.Icon{
+		Collection: dto.Collection,
+		Name:       dto.Name,
+		Color:      dto.Color,
+		Blend:      dto.Blend,
+	}
+}
+
+func iconFromDomain(icon *domain.Icon) *IconDTO {
+	if icon == nil {
+		return nil
+	}
+	return &IconDTO{
+		Collection: icon.Collection,
+		Name:       icon.Name,
+		Color:      icon.Color,
+		Blend:      icon.Blend,
+	}
+}
+
 type RuleGroupDTO struct {
 	ID          int64     `json:"id"`
 	WorkspaceID int64     `json:"workspace_id"`
 	ParentID    *int64    `json:"parent_id,omitempty"`
 	Name        string    `json:"name"`
-	Icon        *string   `json:"icon,omitempty"`
+	Icon        *IconDTO  `json:"icon,omitempty"`
 	Enabled     bool      `json:"enabled"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -63,7 +94,7 @@ type RuleDTO struct {
 	ID             int64                    `json:"id"`
 	WorkspaceID    int64                    `json:"workspace_id"`
 	Name           string                   `json:"name"`
-	Icon           *string                  `json:"icon,omitempty"`
+	Icon           *IconDTO                 `json:"icon,omitempty"`
 	Enabled        bool                     `json:"enabled"`
 	Collection     domain.RuleCollection    `json:"collection" enum:"exe,script,msi,appx"`
 	Action         domain.RuleAction        `json:"action" enum:"allow,deny"`
@@ -118,7 +149,7 @@ func ruleGroupDTOFromDomain(g domain.RuleGroup) RuleGroupDTO {
 		WorkspaceID: g.WorkspaceID,
 		ParentID:    g.ParentID,
 		Name:        g.Name,
-		Icon:        g.Icon,
+		Icon:        iconFromDomain(g.Icon),
 		Enabled:     g.Enabled,
 		CreatedAt:   g.CreatedAt,
 		UpdatedAt:   g.UpdatedAt,
@@ -184,7 +215,7 @@ func ruleDTOFromDomain(r domain.Rule) RuleDTO {
 		ID:             r.ID,
 		WorkspaceID:    r.WorkspaceID,
 		Name:           r.Name,
-		Icon:           r.Icon,
+		Icon:           iconFromDomain(r.Icon),
 		Enabled:        r.Enabled,
 		Collection:     r.Collection,
 		Action:         r.Action,
