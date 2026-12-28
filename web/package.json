@@ -10,8 +10,11 @@
     "#api": "./generated/api/index.ts"
   },
   "scripts": {
+    "predev": "node scripts/build-icons.mjs",
     "dev": "vp dev",
+    "prebuild": "node scripts/build-icons.mjs",
     "build": "vp build",
+    "generate:icons": "node scripts/build-icons.mjs",
     "deploy": "vp build && cf deploy ./build",
     "deploy:dev": "vp build && cf deploy ./build --mode dev",
     "preview": "vp preview",

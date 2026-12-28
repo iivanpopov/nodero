@@ -1,0 +1,319 @@
+<script lang="ts">
+  import { AlertDialog, Button, Combobox, Dialog, Field, Input, Spinner } from "@nodero/ui"
+  import { createMutation } from "@tanstack/svelte-query"
+
+  import IconCheck from "~icons/hugeicons/tick-02"
+  import IconUnfoldMore from "~icons/hugeicons/unfold-more"
+
+  import type { IconDTO, RuleGroupDTO } from "#api"
+  import {
+    deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationOptions,
+    patchApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationOptions,
+    postApiV1WorkspacesWorkspaceIdRuleGroupsMutationOptions,
+  } from "#api"
+  import { formatApiError } from "#common/lib/api-error.ts"
+  import { toResult } from "#common/lib/result.ts"
+
+  import RuleIconPicker from "./rule-icon-picker.svelte"
+
+  interface Props {
+    workspaceId: number
+    groups: RuleGroupDTO[]
+    onSaved: () => Promise<void> | void
+  }
+
+  let { workspaceId, groups, onSaved }: Props = $props()
+
+  let dialog = $state<HTMLDialogElement | null>(null)
+  let confirmDialog = $state<HTMLDialogElement | null>(null)
+  let editingGroup = $state<RuleGroupDTO | null>(null)
+  let name = $state("")
+  let parentId = $state("")
+  let icon = $state<IconDTO | null>(null)
+  let formError = $state("")
+  let deleteError = $state("")
+
+  const createGroupMutation = createMutation(() =>
+    postApiV1WorkspacesWorkspaceIdRuleGroupsMutationOptions(),
+  )
+  const updateGroupMutation = createMutation(() =>
+    patchApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationOptions(),
+  )
+  const deleteGroupMutation = createMutation(() =>
+    deleteApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationOptions(),
+  )
+
+  const isSubmitting = $derived(createGroupMutation.isPending || updateGroupMutation.isPending)
+
+  const parentOptions = $derived([
+    { value: "", label: "None (top-level)" },
+    ...(editingGroup ? groups.filter((group) => group.id !== editingGroup?.id) : groups).map(
+      (group) => ({ value: String(group.id), label: group.name }),
+    ),
+  ])
+
+  const selectedParentLabel = $derived(
+    parentOptions.find((option) => option.value === parentId)?.label ?? "None (top-level)",
+  )
+
+  export const openCreate = (initialParentId: number | null = null) => {
+    editingGroup = null
+    name = ""
+    parentId = initialParentId ? String(initialParentId) : ""
+    icon = null
+    formError = ""
+    dialog?.showModal()
+  }
+
+  export const openEdit = (group: RuleGroupDTO) => {
+    editingGroup = group
+    name = group.name
+    parentId = group.parent_id ? String(group.parent_id) : ""
+    icon = group.icon ?? null
+    formError = ""
+    dialog?.showModal()
+  }
+
+  const handleSubmit = async (event: SubmitEvent) => {
+    event.preventDefault()
+    if (isSubmitting) return
+    formError = ""
+
+    const trimmedName = name.trim()
+    if (!trimmedName) {
+      formError = "Group name is required."
+      return
+    }
+
+    const parsedParentId = parentId ? Number(parentId) : undefined
+
+    const savedGroup = editingGroup
+      ? await toResult(
+          updateGroupMutation.mutateAsync({
+            path: { workspace_id: workspaceId, id: editingGroup.id },
+            body: {
+              name: trimmedName,
+              parent_id: parsedParentId,
+              icon: icon ?? undefined,
+              enabled: editingGroup.enabled,
+            },
+          }),
+        )
+      : await toResult(
+          createGroupMutation.mutateAsync({
+            path: { workspace_id: workspaceId },
+            body: {
+              name: trimmedName,
+              parent_id: parsedParentId,
+              icon: icon ?? undefined,
+              enabled: true,
+            },
+          }),
+        )
+
+    if (!savedGroup.ok) {
+      formError = formatApiError(savedGroup.error, "Failed to save rule group.")
+      return
+    }
+
+    dialog?.close()
+    await onSaved()
+  }
+
+  const handleDelete = async () => {
+    if (!editingGroup || deleteGroupMutation.isPending) return
+    deleteError = ""
+    const deleted = await toResult(
+      deleteGroupMutation.mutateAsync({
+        path: { workspace_id: workspaceId, id: editingGroup.id },
+      }),
+    )
+    if (!deleted.ok) {
+      deleteError = formatApiError(deleted.error, "Failed to delete rule group.")
+      return
+    }
+    confirmDialog?.close()
+    dialog?.close()
+    await onSaved()
+  }
+</script>
+
+<Dialog.Root>
+  <Dialog.Popup aria-label={editingGroup ? "Edit rule group" : "Create rule group"}>
+    {#snippet render(dialogProps)}
+      <dialog {...dialogProps} bind:this={dialog}>
+        <form class="form" onsubmit={handleSubmit}>
+          <Dialog.Title>{editingGroup ? "Edit rule group" : "Create rule group"}</Dialog.Title>
+
+          <div class="body">
+            <Field.Root>
+              <Field.Label>Name</Field.Label>
+              <Input bind:value={name} placeholder="Browsers" maxlength={128} required />
+            </Field.Root>
+
+            <div class="field">
+              <span class="label">Parent group</span>
+              <Combobox.Root bind:value={parentId}>
+                <Combobox.Trigger class="select">
+                  {#snippet render(triggerProps)}
+                    <Button {...triggerProps} variant="outline" class="picker">
+                      <span class="value">{selectedParentLabel}</span>
+                      <IconUnfoldMore class="chevron" aria-hidden="true" />
+                    </Button>
+                  {/snippet}
+                </Combobox.Trigger>
+
+                <Combobox.Popup side="bottom" align="start">
+                  <Combobox.List aria-label="Parent rule group">
+                    {#each parentOptions as option (option.value)}
+                      <Combobox.Item value={option.value} label={option.label}>
+                        <span>{option.label}</span>
+                        <Combobox.ItemIndicator>
+                          <IconCheck />
+                        </Combobox.ItemIndicator>
+                      </Combobox.Item>
+                    {/each}
+                  </Combobox.List>
+                </Combobox.Popup>
+              </Combobox.Root>
+            </div>
+
+            <div class="field">
+              <span class="label">Icon</span>
+              <RuleIconPicker value={icon} onChange={(next) => (icon = next)} />
+            </div>
+
+            {#if formError}
+              <p class="error" role="alert">{formError}</p>
+            {/if}
+          </div>
+
+          <div class="footer">
+            {#if editingGroup}
+              <Button
+                variant="danger"
+                onclick={() => {
+                  deleteError = ""
+                  confirmDialog?.showModal()
+                }}
+              >
+                Delete
+              </Button>
+            {/if}
+            <div class="actions">
+              <Button variant="ghost" onclick={() => dialog?.close()}>Cancel</Button>
+              <Button
+                variant="brand"
+                type="submit"
+                aria-disabled={isSubmitting ? "true" : undefined}
+                aria-busy={isSubmitting ? "true" : undefined}
+              >
+                {#if isSubmitting}
+                  <Spinner size="sm" />
+                {/if}
+                {editingGroup ? "Save" : "Create"}
+              </Button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+    {/snippet}
+  </Dialog.Popup>
+</Dialog.Root>
+
+<AlertDialog.Root>
+  <AlertDialog.Popup aria-label="Delete rule group">
+    {#snippet render(dialogProps)}
+      <dialog {...dialogProps} bind:this={confirmDialog}>
+        <AlertDialog.Title>Delete rule group?</AlertDialog.Title>
+        <AlertDialog.Description>
+          Nested subgroups and group links will be soft-deleted. Rules remain in the workspace.
+        </AlertDialog.Description>
+        {#if deleteError}
+          <p class="error" role="alert">{deleteError}</p>
+        {/if}
+        <div class="footer">
+          <div class="actions">
+            <Button variant="ghost" onclick={() => confirmDialog?.close()}>Cancel</Button>
+            <Button
+              variant="danger"
+              onclick={handleDelete}
+              aria-busy={deleteGroupMutation.isPending ? "true" : undefined}
+            >
+              {#if deleteGroupMutation.isPending}
+                <Spinner size="sm" />
+              {/if}
+              Delete
+            </Button>
+          </div>
+        </div>
+      </dialog>
+    {/snippet}
+  </AlertDialog.Popup>
+</AlertDialog.Root>
+
+<style>
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+
+    :global(.picker) {
+      justify-content: space-between;
+      inline-size: 100%;
+      max-inline-size: none;
+    }
+
+    :global(.chevron) {
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
+  }
+
+  .value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .label {
+    font-size: var(--typography-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--foreground);
+  }
+
+  .error {
+    font-size: var(--control-font);
+    color: var(--danger);
+  }
+
+  .footer {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+
+    :global(.nds-button) {
+      flex-shrink: 0;
+      width: auto;
+    }
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-inline-start: auto;
+  }
+</style>
