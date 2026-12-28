@@ -1,5 +1,7 @@
 export * as AlertDialog from "./components/alert-dialog"
 export { Button, type ButtonProps } from "./components/button"
+export { Checkbox, type CheckboxProps } from "./components/checkbox"
+export * as Collapsible from "./components/collapsible"
 export * as Combobox from "./components/combobox"
 export * as Dialog from "./components/dialog"
 export * as Drawer from "./components/drawer"
@@ -8,6 +10,8 @@ export * as Menu from "./components/menu"
 export * as Popover from "./components/popover"
 export { Switch, type SwitchProps } from "./components/switch"
 export * as Table from "./components/table"
+export * as Tabs from "./components/tabs"
+export * as Tooltip from "./components/tooltip"
 export { isActivationKey, isAriaDisabled } from "./internal/aria"
 export {
   getNextListIndex,

@@ -10,18 +10,18 @@ export interface PopoverRootStateOptions {
 }
 
 export class PopoverRootState {
-  readonly #options: PopoverRootStateOptions
-  #open = $state(false)
+  private readonly options: PopoverRootStateOptions
+  private internalOpen = $state(false)
   popup = $state<HTMLElement>()
   customTriggerId = $state<string>()
   openByKeyboard = false
 
   constructor(options: PopoverRootStateOptions) {
-    this.#options = options
+    this.options = options
   }
 
   get id(): string {
-    return this.#options.id()
+    return this.options.id()
   }
 
   get triggerId(): string {
@@ -29,18 +29,18 @@ export class PopoverRootState {
   }
 
   get mode(): PopoverMode {
-    return this.#options.mode()
+    return this.options.mode()
   }
 
   get open(): boolean {
-    return this.#options.open ? this.#options.open() : this.#open
+    return this.options.open ? this.options.open() : this.internalOpen
   }
 
   set open(next: boolean) {
-    if (this.#options.setOpen) {
-      this.#options.setOpen(next)
+    if (this.options.setOpen) {
+      this.options.setOpen(next)
     } else {
-      this.#open = next
+      this.internalOpen = next
     }
   }
 }

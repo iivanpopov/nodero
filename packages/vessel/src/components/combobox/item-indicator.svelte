@@ -7,7 +7,7 @@
 
   let { render, children, ...external }: ComboboxItemIndicatorProps = $props()
 
-  const itemCtx = getComboboxItemContext()
+  const ctx = getComboboxItemContext()
 
   const internal: HTMLAttributes<HTMLSpanElement> = {
     "aria-hidden": "true",
@@ -16,7 +16,7 @@
   let merged = $derived(mergeProps(internal, external))
 </script>
 
-{#if itemCtx.selected}
+{#if ctx.selected}
   {#if render}
     {@render render(merged)}
   {:else}

@@ -6,12 +6,12 @@
 
   let { id, mode = "auto", children }: PopoverRootProps = $props()
 
-  setPopoverContext(
-    new PopoverRootState({
-      id: () => id ?? generatedId,
-      mode: () => mode,
-    }),
-  )
+  const state = new PopoverRootState({
+    id: () => id ?? generatedId,
+    mode: () => mode,
+  })
+
+  setPopoverContext(state)
 </script>
 
 {@render children?.()}

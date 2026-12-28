@@ -8,25 +8,25 @@ export interface FieldRootStateOptions {
 }
 
 export class FieldRootState {
-  readonly #options: FieldRootStateOptions
-  readonly #descriptionIds = new SvelteSet<string>()
-  readonly #errorIds = new SvelteSet<string>()
+  private readonly options: FieldRootStateOptions
+  private readonly descriptionIds = new SvelteSet<string>()
+  private readonly errorIds = new SvelteSet<string>()
   customControlId = $state<string>()
 
   constructor(options: FieldRootStateOptions) {
-    this.#options = options
+    this.options = options
   }
 
   get controlId(): string {
-    return this.customControlId ?? this.#options.controlId()
+    return this.customControlId ?? this.options.controlId()
   }
 
   get invalid(): boolean {
-    return this.#options.invalid() || this.#errorIds.size > 0
+    return this.options.invalid() || this.errorIds.size > 0
   }
 
   get disabled(): boolean {
-    return this.#options.disabled()
+    return this.options.disabled()
   }
 
   getDescribedBy = (external?: string | null): string | undefined => {
@@ -36,25 +36,25 @@ export class FieldRootState {
         if (token) ids.add(token)
       }
     }
-    for (const id of this.#descriptionIds) ids.add(id)
-    for (const id of this.#errorIds) ids.add(id)
+    for (const id of this.descriptionIds) ids.add(id)
+    for (const id of this.errorIds) ids.add(id)
     return ids.size > 0 ? [...ids].join(" ") : undefined
   }
 
   registerDescription = (id: string) => {
-    this.#descriptionIds.add(id)
+    this.descriptionIds.add(id)
   }
 
   unregisterDescription = (id: string) => {
-    this.#descriptionIds.delete(id)
+    this.descriptionIds.delete(id)
   }
 
   registerError = (id: string) => {
-    this.#errorIds.add(id)
+    this.errorIds.add(id)
   }
 
   unregisterError = (id: string) => {
-    this.#errorIds.delete(id)
+    this.errorIds.delete(id)
   }
 }
 

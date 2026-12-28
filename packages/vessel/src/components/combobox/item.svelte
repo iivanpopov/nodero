@@ -48,11 +48,11 @@
     }
   })
 
-  setComboboxItemContext(
-    new ComboboxItemState({
-      selected: () => selected,
-    }),
-  )
+  const itemState = new ComboboxItemState({
+    selected: () => selected,
+  })
+
+  setComboboxItemContext(itemState)
 
   const handleMouseDown: NonNullable<ComboboxItemProps["onmousedown"]> = (event) => {
     // WHY: Keep focus on the search input until click completes so pointer selection does not flicker blur.

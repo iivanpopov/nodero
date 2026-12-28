@@ -18,19 +18,19 @@ export interface ComboboxRootStateOptions {
 }
 
 export class ComboboxRootState {
-  readonly #options: ComboboxRootStateOptions
-  readonly #items = new SvelteMap<string, ComboboxItemRecord>()
+  private readonly options: ComboboxRootStateOptions
+  private readonly items = new SvelteMap<string, ComboboxItemRecord>()
 
   query = $state("")
   activeItemId = $state<string | undefined>()
   customTriggerId = $state<string>()
 
   constructor(options: ComboboxRootStateOptions) {
-    this.#options = options
+    this.options = options
   }
 
   get id(): string {
-    return this.#options.id()
+    return this.options.id()
   }
 
   get triggerId(): string {
@@ -46,15 +46,15 @@ export class ComboboxRootState {
   }
 
   get value(): string {
-    return this.#options.value()
+    return this.options.value()
   }
 
   set value(next: string) {
-    this.#options.setValue(next)
+    this.options.setValue(next)
   }
 
   get open(): boolean {
-    return this.#options.open()
+    return this.options.open()
   }
 
   matchesItem = (item: Pick<ComboboxItemRecord, "value" | "label" | "keywords">): boolean => {
@@ -67,7 +67,7 @@ export class ComboboxRootState {
 
   readonly visibleCount = $derived.by(() => {
     let count = 0
-    for (const item of this.#items.values()) {
+    for (const item of this.items.values()) {
       if (this.matchesItem(item)) count += 1
     }
     return count
@@ -76,18 +76,18 @@ export class ComboboxRootState {
   readonly selectedLabel = $derived.by(() => {
     const current = this.value
     if (!current) return ""
-    for (const item of this.#items.values()) {
+    for (const item of this.items.values()) {
       if (item.value === current) return item.label
     }
     return current
   })
 
   registerItem = (item: ComboboxItemRecord) => {
-    this.#items.set(item.id, item)
+    this.items.set(item.id, item)
   }
 
   unregisterItem = (id: string) => {
-    this.#items.delete(id)
+    this.items.delete(id)
   }
 
   close = ({ restoreFocus = false }: { restoreFocus?: boolean } = {}) => {
@@ -102,7 +102,7 @@ export class ComboboxRootState {
 
   select = (nextValue: string) => {
     this.value = nextValue
-    this.#options.onValueChange?.(nextValue)
+    this.options.onValueChange?.(nextValue)
     this.close({ restoreFocus: true })
   }
 }
@@ -112,14 +112,14 @@ export interface ComboboxItemStateOptions {
 }
 
 export class ComboboxItemState {
-  readonly #options: ComboboxItemStateOptions
+  private readonly options: ComboboxItemStateOptions
 
   constructor(options: ComboboxItemStateOptions) {
-    this.#options = options
+    this.options = options
   }
 
   get selected(): boolean {
-    return this.#options.selected()
+    return this.options.selected()
   }
 }
 

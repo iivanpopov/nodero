@@ -9,14 +9,15 @@
 
   let { id: externalId, render, children, ...external }: ComboboxGroupLabelProps = $props()
 
-  const groupCtx = getComboboxGroupContext()
+  const ctx = getComboboxGroupContext()
+
   const id = $derived(externalId ?? generatedId)
 
   $effect(() => {
     const currentId = id
-    groupCtx.labelId = currentId
+    ctx.labelId = currentId
     return () => {
-      if (groupCtx.labelId === currentId) groupCtx.labelId = undefined
+      if (ctx.labelId === currentId) ctx.labelId = undefined
     }
   })
 

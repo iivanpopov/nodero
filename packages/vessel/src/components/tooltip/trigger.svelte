@@ -1,0 +1,56 @@
+<script lang="ts">
+  import type { HTMLButtonAttributes } from "svelte/elements"
+
+  import type { TooltipTriggerProps } from "./types"
+  import { mergeProps } from "../../internal/merge-props"
+  import { getTooltipContext } from "./tooltip.svelte"
+
+  let {
+    content,
+    placement,
+    render,
+    children,
+    onpointerenter: externalPointerEnter,
+    onpointerleave: externalPointerLeave,
+    onfocus: externalFocus,
+    onblur: externalBlur,
+    ...external
+  }: TooltipTriggerProps = $props()
+
+  const ctx = getTooltipContext()
+
+  const internal: HTMLButtonAttributes = $derived({
+    type: render ? undefined : "button",
+    "aria-describedby": ctx.id,
+    onpointerenter: (event: PointerEvent & { currentTarget: HTMLButtonElement }) => {
+      externalPointerEnter?.(event)
+      if (event.defaultPrevented) return
+      ctx.show(event.currentTarget, content, placement)
+    },
+    onpointerleave: (event: PointerEvent & { currentTarget: HTMLButtonElement }) => {
+      externalPointerLeave?.(event)
+      if (event.defaultPrevented) return
+      ctx.hide(event.currentTarget)
+    },
+    onfocus: (event: FocusEvent & { currentTarget: HTMLButtonElement }) => {
+      externalFocus?.(event)
+      if (event.defaultPrevented) return
+      ctx.show(event.currentTarget, content, placement)
+    },
+    onblur: (event: FocusEvent & { currentTarget: HTMLButtonElement }) => {
+      externalBlur?.(event)
+      if (event.defaultPrevented) return
+      ctx.hide(event.currentTarget)
+    },
+  })
+
+  let merged = $derived(mergeProps(internal, external))
+</script>
+
+{#if render}
+  {@render render(merged)}
+{:else}
+  <button {...merged}>
+    {@render children?.()}
+  </button>
+{/if}

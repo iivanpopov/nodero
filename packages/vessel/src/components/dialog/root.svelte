@@ -6,12 +6,12 @@
 
   let { id, closedby = "any", children }: DialogRootProps = $props()
 
-  setDialogContext(
-    new DialogRootState({
-      id: () => id ?? generatedId,
-      closedby: () => closedby,
-    }),
-  )
+  const state = new DialogRootState({
+    id: () => id ?? generatedId,
+    closedby: () => closedby,
+  })
+
+  setDialogContext(state)
 </script>
 
 {@render children?.()}

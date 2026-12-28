@@ -17,6 +17,7 @@
   }: PopoverPopupProps = $props()
 
   const ctx = getPopoverContext()
+
   const popupAttachmentKey = createAttachmentKey()
 
   const attachPopup: Attachment<HTMLElement> = (node) => {

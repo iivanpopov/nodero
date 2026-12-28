@@ -10,6 +10,7 @@
   let { id: externalId, render, children, errors, ...external }: FieldErrorProps = $props()
 
   const ctx = getFieldContext()
+
   const id = $derived(externalId ?? generatedId)
 
   const getErrorMessage = (item: FieldErrorItem): string => {

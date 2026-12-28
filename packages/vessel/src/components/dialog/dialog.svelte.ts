@@ -8,18 +8,18 @@ export interface DialogRootStateOptions {
 }
 
 export class DialogRootState {
-  readonly #options: DialogRootStateOptions
+  private readonly options: DialogRootStateOptions
 
   constructor(options: DialogRootStateOptions) {
-    this.#options = options
+    this.options = options
   }
 
   get id(): string {
-    return this.#options.id()
+    return this.options.id()
   }
 
   get closedby(): DialogClosedBy {
-    return this.#options.closedby()
+    return this.options.closedby()
   }
 }
 

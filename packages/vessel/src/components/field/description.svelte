@@ -10,6 +10,7 @@
   let { id: externalId, render, children, ...external }: FieldDescriptionProps = $props()
 
   const ctx = getFieldContext()
+
   const id = $derived(externalId ?? generatedId)
 
   $effect(() => {

@@ -10,30 +10,30 @@ export interface DrawerRootStateOptions {
 }
 
 export class DrawerRootState {
-  readonly #options: DrawerRootStateOptions
+  private readonly options: DrawerRootStateOptions
 
   dialog = $state<HTMLDialogElement>()
   scroller = $state<HTMLElement>()
   sheet = $state<HTMLElement>()
 
   constructor(options: DrawerRootStateOptions) {
-    this.#options = options
+    this.options = options
   }
 
   get id(): string {
-    return this.#options.id()
+    return this.options.id()
   }
 
   get side(): DrawerSide {
-    return this.#options.side()
+    return this.options.side()
   }
 
   get open(): boolean {
-    return this.#options.open()
+    return this.options.open()
   }
 
   setOpen = (next: boolean) => {
-    this.#options.setOpen(next)
+    this.options.setOpen(next)
   }
 
   show = () => {

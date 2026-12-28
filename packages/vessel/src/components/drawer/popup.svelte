@@ -16,26 +16,27 @@
     ...external
   }: DrawerPopupProps = $props()
 
-  const drawerCtx = getDrawerContext()
+  const ctx = getDrawerContext()
+
   const dialogAttachmentKey = createAttachmentKey()
 
   const attachDialog: Attachment<HTMLDialogElement> = (node) => {
-    drawerCtx.dialog = node
-    drawerCtx.scroller = node.querySelector<HTMLElement>('[data-slot="scroller"]') ?? undefined
-    drawerCtx.sheet = node.querySelector<HTMLElement>('[data-slot="sheet"]') ?? undefined
+    ctx.dialog = node
+    ctx.scroller = node.querySelector<HTMLElement>('[data-slot="scroller"]') ?? undefined
+    ctx.sheet = node.querySelector<HTMLElement>('[data-slot="sheet"]') ?? undefined
 
     return () => {
-      if (drawerCtx.dialog === node) {
-        drawerCtx.dialog = undefined
-        drawerCtx.scroller = undefined
-        drawerCtx.sheet = undefined
+      if (ctx.dialog === node) {
+        ctx.dialog = undefined
+        ctx.scroller = undefined
+        ctx.sheet = undefined
       }
     }
   }
 
   $effect(() => {
-    const root = drawerCtx.dialog
-    const sheet = drawerCtx.sheet
+    const root = ctx.dialog
+    const sheet = ctx.sheet
     if (!root || !sheet) return
     const visibleThreshold = 1 / window.innerWidth
 
@@ -45,10 +46,10 @@
         if (!entry) return
         if (entry.intersectionRatio < visibleThreshold) {
           if (root.open) root.close()
-          drawerCtx.setOpen(false)
+          ctx.setOpen(false)
         }
         if (entry.intersectionRatio === 1) {
-          drawerCtx.setOpen(true)
+          ctx.setOpen(true)
         }
       },
       { root, threshold: [visibleThreshold, 1] },
@@ -59,15 +60,15 @@
   })
 
   const handleClick: NonNullable<DrawerPopupProps["onclick"]> = (event) => {
-    const clickedOutside = drawerCtx.sheet
-      ? event.target instanceof Node && !drawerCtx.sheet.contains(event.target)
+    const clickedOutside = ctx.sheet
+      ? event.target instanceof Node && !ctx.sheet.contains(event.target)
       : event.target === event.currentTarget
 
     externalClick?.(event)
     if (event.defaultPrevented) return
     // WHY: The viewport-sized dialog captures backdrop taps directly, so check containment before externalClick can unmount descendants.
     if (clickedOutside) {
-      drawerCtx.close()
+      ctx.close()
     }
   }
 
@@ -76,19 +77,19 @@
     if (event.defaultPrevented) return
     if (event.cancelable) {
       event.preventDefault()
-      drawerCtx.close()
+      ctx.close()
     }
   }
 
   const handleClose: NonNullable<DrawerPopupProps["onclose"]> = (event) => {
-    drawerCtx.setOpen(false)
+    ctx.setOpen(false)
     externalClose?.(event)
   }
 
   const internal: HTMLDialogAttributes & Record<symbol, Attachment<HTMLDialogElement>> = $derived({
-    id: drawerCtx.id,
+    id: ctx.id,
     class: "vsl-drawer",
-    "data-side": drawerCtx.side,
+    "data-side": ctx.side,
     onclick: handleClick,
     oncancel: handleCancel,
     onclose: handleClose,
