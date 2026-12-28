@@ -13,6 +13,8 @@
   --border-highlight: #8a8c8b;
   --muted-foreground: #bcbdbc;
   --backdrop: rgb(0 0 0 / 50%);
+  --scrollbar-thumb: #6f7170;
+  --scrollbar-track: transparent;
 
   --hover-subtle: color-mix(in oklab, var(--foreground) 6%, transparent);
   --hover-item: color-mix(in oklab, var(--foreground) 10%, transparent);
@@ -52,4 +54,28 @@
   --icon-md: 18px;
   --icon-lg: 20px;
   --icon-stroke-width: 1.8;
+
+  --color-picker-black: #000;
+  --color-picker-white: #fff;
+  --color-picker-thumb-ring: 0 1px 4px rgb(0 0 0 / 35%);
+  --color-picker-hue-gradient: linear-gradient(
+    to right,
+    #f00 0%,
+    #ff0 17%,
+    #0f0 33%,
+    #0ff 50%,
+    #00f 67%,
+    #f0f 83%,
+    #f00 100%
+  );
+  --color-picker-wheel-gradient: conic-gradient(
+    from 0deg,
+    #f26569,
+    #facc15,
+    #34d59a,
+    #7dd3fc,
+    #a78bfa,
+    #f472b6,
+    #f26569
+  );
 }
