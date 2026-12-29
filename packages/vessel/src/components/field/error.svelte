@@ -1,7 +1,19 @@
+<script module lang="ts">
+  import type { FieldErrorItem } from "./types"
+
+  const getErrorMessage = (item: FieldErrorItem): string => {
+    if (typeof item === "string") return item
+    if (item && typeof item === "object" && typeof item.message === "string") {
+      return item.message
+    }
+    return ""
+  }
+</script>
+
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements"
 
-  import type { FieldErrorItem, FieldErrorProps } from "./types"
+  import type { FieldErrorProps } from "./types"
   import { mergeProps } from "../../internal/merge-props"
   import { getFieldContext } from "./field.svelte"
 
@@ -12,14 +24,6 @@
   const ctx = getFieldContext()
 
   const id = $derived(externalId ?? generatedId)
-
-  const getErrorMessage = (item: FieldErrorItem): string => {
-    if (typeof item === "string") return item
-    if (item && typeof item === "object" && typeof item.message === "string") {
-      return item.message
-    }
-    return ""
-  }
 
   const message = $derived.by(() => {
     if (!errors || errors.length === 0) return ""

@@ -1,3 +1,11 @@
+<script module lang="ts">
+  const getEnabledItems = (popup: HTMLElement) => [
+    ...popup.querySelectorAll<HTMLElement>(
+      '[role="menuitem"]:not(:disabled):not([aria-disabled="true"])',
+    ),
+  ]
+</script>
+
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements"
 
@@ -10,12 +18,6 @@
   let { render, children, side = "bottom", align = "start", ...external }: MenuPopupProps = $props()
 
   const ctx = getPopoverContext()
-
-  const getEnabledItems = (popup: HTMLElement) => [
-    ...popup.querySelectorAll<HTMLElement>(
-      '[role="menuitem"]:not(:disabled):not([aria-disabled="true"])',
-    ),
-  ]
 
   const handleToggle = (event: ToggleEvent & { currentTarget: HTMLDivElement }) => {
     if (event.newState !== "open" || !event.source?.matches(":focus-visible")) return

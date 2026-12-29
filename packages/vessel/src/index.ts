@@ -12,6 +12,7 @@ export * as Popover from "./components/popover"
 export { Switch, type SwitchProps } from "./components/switch"
 export * as Table from "./components/table"
 export * as Tabs from "./components/tabs"
+export * as TimeInput from "./components/time-input"
 export * as Tooltip from "./components/tooltip"
 export { isActivationKey, isAriaDisabled } from "./internal/aria"
 export {
