@@ -4,7 +4,6 @@
 
   let {
     checked = $bindable(false),
-    indeterminate = $bindable(false),
     onclick: externalClick,
     onkeydown: externalKeyDown,
     onkeyup: externalKeyUp,
@@ -40,10 +39,11 @@
 
   const handleChange: NonNullable<CheckboxProps["onchange"]> = (event) => {
     if (ariaDisabled) {
-      event.currentTarget.checked = Boolean(checked)
-      event.currentTarget.indeterminate = Boolean(indeterminate)
+      event.currentTarget.checked = checked === true
+      event.currentTarget.indeterminate = checked === "indeterminate"
       return
     }
+    checked = event.currentTarget.checked
     externalChange?.(event)
   }
 </script>
@@ -51,8 +51,8 @@
 <input
   {...external}
   type="checkbox"
-  bind:checked
-  bind:indeterminate
+  checked={checked === true}
+  indeterminate={checked === "indeterminate"}
   onclick={handleClick}
   onkeydown={handleKeyDown}
   onkeyup={handleKeyUp}

@@ -1,6 +1,6 @@
 export * as AlertDialog from "./components/alert-dialog"
 export { Button, type ButtonProps } from "./components/button"
-export { Checkbox, type CheckboxProps } from "./components/checkbox"
+export { Checkbox, type CheckboxProps, type CheckboxState } from "./components/checkbox"
 export * as Collapsible from "./components/collapsible"
 export * as ColorPicker from "./components/color-picker"
 export * as Combobox from "./components/combobox"
