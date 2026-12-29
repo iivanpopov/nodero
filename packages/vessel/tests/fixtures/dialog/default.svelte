@@ -8,7 +8,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     closedby?: Dialog.ClosedBy
     closeCommand?: "close" | "request-close"
     closeValue?: string

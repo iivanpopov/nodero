@@ -8,7 +8,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     value?: string
     onValueChange?: (value: string) => void
     onSelectItem?: (value: string) => void

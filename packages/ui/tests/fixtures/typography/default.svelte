@@ -9,7 +9,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     variant?: TypographyProps["variant"]
     muted?: boolean
     attachments?: AttachmentLog

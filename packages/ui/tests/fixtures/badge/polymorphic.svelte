@@ -9,7 +9,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     variant?: BadgeProps["variant"]
     mono?: boolean
     attachments?: AttachmentLog

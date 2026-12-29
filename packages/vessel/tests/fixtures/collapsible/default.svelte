@@ -8,7 +8,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     open?: boolean
     disabled?: boolean
     attachments?: AttachmentLog
