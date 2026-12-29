@@ -6,7 +6,7 @@
     "prepare": "lefthook install --reset-hooks-path",
     "fmt": "vp fmt",
     "lint": "vp lint",
-    "lint:css": "stylelint --allow-empty-input '{web,desktop,packages/*}/src/**/*.{css,svelte}'",
+    "lint:css": "stylelint --allow-empty-input '{web,packages/*}/src/**/*.{css,svelte}'",
     "check": "vp check && pnpm lint:css",
     "setup:local": "bash scripts/setup-local.sh",
     "test": "pnpm --filter web test"

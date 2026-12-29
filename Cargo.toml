@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/proto", "crates/shared", "master", "slave", "desktop/src-tauri"]
+members = ["crates/proto", "crates/shared", "master", "slave"]
 default-members = ["crates/proto", "crates/shared", "master", "slave"]
 resolver = "3"
 

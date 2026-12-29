@@ -21,17 +21,6 @@ description = "Build slave"
 dir = "slave"
 run = 'cargo build --locked --profile "${ENV:-release}" -p slave'
 
-[tasks.desktop-build]
-description = "Build the Tauri desktop app"
-dir = "desktop"
-run = '''
-if [ "${ENV:-release}" = dev ]; then
-  pnpm tauri build --debug
-else
-  pnpm tauri build
-fi
-'''
-
 [tasks.server-run]
 description = "Run the Go API server"
 dir = "server"
