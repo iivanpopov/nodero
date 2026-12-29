@@ -7,14 +7,7 @@
   import { Popup as PopoverPopup } from "../popover"
   import { getPopoverContext } from "../popover/popover.svelte"
 
-  let {
-    render,
-    children,
-    side = "bottom",
-    align = "start",
-    sideOffset,
-    ...external
-  }: MenuPopupProps = $props()
+  let { render, children, side = "bottom", align = "start", ...external }: MenuPopupProps = $props()
 
   const ctx = getPopoverContext()
 
@@ -55,9 +48,9 @@
 </script>
 
 {#if render}
-  <PopoverPopup {side} {align} {sideOffset} {render} {...merged} />
+  <PopoverPopup {side} {align} {render} {...merged} />
 {:else}
-  <PopoverPopup {side} {align} {sideOffset} {...merged}>
+  <PopoverPopup {side} {align} {...merged}>
     {@render children?.()}
   </PopoverPopup>
 {/if}

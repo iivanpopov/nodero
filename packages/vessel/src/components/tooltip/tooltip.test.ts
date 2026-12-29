@@ -12,7 +12,7 @@ import TooltipPolymorphic from "../../../tests/fixtures/tooltip/polymorphic.svel
 import { render } from "../../../tests/render"
 
 describeContract({ default: TooltipDefault, polymorphic: TooltipPolymorphic }, (variant) => {
-  it("Should open immediately at first trigger without gliding and glide to second trigger", async () => {
+  it("Should open natively anchored at first trigger and re-anchor to second trigger", async () => {
     await userEvent.hover(document.body, { position: { x: 4, y: 4 } })
     render(variant.component, { hideDelay: 120 })
 
@@ -28,32 +28,27 @@ describeContract({ default: TooltipDefault, polymorphic: TooltipPolymorphic }, (
 
     expect(popup.matches(":popover-open")).toBe(true)
     expect(Object.hasOwn(popup.dataset, "open")).toBe(true)
-    expect(Object.hasOwn(popup.dataset, "gliding")).toBe(false)
-    const firstX = Number.parseFloat(popup.style.getPropertyValue("--tooltip-x"))
+    const firstLeft = popup.getBoundingClientRect().left
 
     await userEvent.hover(second)
 
     expect(popup.matches(":popover-open")).toBe(true)
-    expect(Object.hasOwn(popup.dataset, "gliding")).toBe(true)
-    const secondX = Number.parseFloat(popup.style.getPropertyValue("--tooltip-x"))
-    expect(secondX).toBeGreaterThan(firstX)
+    const secondLeft = popup.getBoundingClientRect().left
+    expect(secondLeft).toBeGreaterThan(firstLeft)
   })
 
-  it("Should close on Escape and reset gliding state", async () => {
+  it("Should close on Escape", async () => {
     render(variant.component, { hideDelay: 120 })
 
     const first = page.getByTestId("trigger-first").element()
-    const second = page.getByTestId("trigger-second").element()
     const popup = page.getByTestId("popup").element() as HTMLElement
 
     await userEvent.hover(first)
-    await userEvent.hover(second)
-    expect(Object.hasOwn(popup.dataset, "gliding")).toBe(true)
+    expect(popup.matches(":popover-open")).toBe(true)
 
     await userEvent.keyboard("{Escape}")
     expect(popup.matches(":popover-open")).toBe(false)
     expect(Object.hasOwn(popup.dataset, "open")).toBe(false)
-    expect(Object.hasOwn(popup.dataset, "gliding")).toBe(false)
   })
 
   it("Should support class, style, --style-props, and @attach on every part", () => {

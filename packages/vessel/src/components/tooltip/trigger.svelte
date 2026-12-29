@@ -20,7 +20,7 @@
   const ctx = getTooltipContext()
 
   const internal: HTMLButtonAttributes = $derived({
-    type: render ? undefined : "button",
+    ...(render ? {} : { type: "button" }),
     "aria-describedby": ctx.id,
     onpointerenter: (event: PointerEvent & { currentTarget: HTMLButtonElement }) => {
       externalPointerEnter?.(event)

@@ -5,7 +5,6 @@ import type { TooltipPlacement } from "./types"
 export interface TooltipRootStateOptions {
   readonly id: () => string
   readonly hideDelay: () => number
-  readonly offset: () => number
 }
 
 export class TooltipRootState {
@@ -14,11 +13,8 @@ export class TooltipRootState {
 
   popup = $state<HTMLElement>()
   open = $state(false)
-  gliding = $state(false)
   text = $state("")
   placement = $state<TooltipPlacement>("top")
-  x = $state(0)
-  y = $state(0)
   activeTrigger: HTMLElement | null = null
 
   constructor(options: TooltipRootStateOptions) {
@@ -41,34 +37,22 @@ export class TooltipRootState {
     const popup = this.popup
     if (!popup?.isConnected) return
 
-    const rect = target.getBoundingClientRect()
-    const offset = this.options.offset()
-    const nextPlacement: TooltipPlacement = preferredPlacement ?? (rect.top < 44 ? "bottom" : "top")
-    const nextX = rect.left + rect.width / 2
-    const nextY = nextPlacement === "bottom" ? rect.bottom + offset : rect.top - offset
+    const nextPlacement: TooltipPlacement = preferredPlacement ?? "top"
     const wasOpen = popup.matches(":popover-open")
-    const isMoving = wasOpen && this.activeTrigger !== null && this.activeTrigger !== target
+    const changedTrigger = this.activeTrigger !== target
 
     this.activeTrigger = target
     this.text = content
     this.placement = nextPlacement
-    this.x = nextX
-    this.y = nextY
-    this.gliding = isMoving
     this.open = true
 
-    popup.style.setProperty("--tooltip-x", `${nextX}px`)
-    popup.style.setProperty("--tooltip-y", `${nextY}px`)
     popup.dataset.placement = nextPlacement
 
-    if (isMoving) {
-      popup.dataset.gliding = ""
-    } else {
-      delete popup.dataset.gliding
-    }
-
-    if (!wasOpen) {
-      popup.showPopover()
+    if (wasOpen && changedTrigger) {
+      popup.hidePopover()
+      popup.showPopover({ source: target })
+    } else if (!wasOpen) {
+      popup.showPopover({ source: target })
     }
   }
 
@@ -78,7 +62,6 @@ export class TooltipRootState {
     this.hideTimer = setTimeout(() => {
       this.hideTimer = null
       this.open = false
-      this.gliding = false
       this.activeTrigger = null
       if (this.popup?.isConnected && this.popup.matches(":popover-open")) {
         this.popup.hidePopover()
@@ -90,7 +73,6 @@ export class TooltipRootState {
     if (!isOpen) {
       this.clearHideTimer()
       this.open = false
-      this.gliding = false
       this.activeTrigger = null
     }
   }

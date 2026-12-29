@@ -32,7 +32,7 @@
   }
 
   const internal: HTMLButtonAttributes = $derived({
-    type: render ? undefined : "button",
+    ...(render ? {} : { type: "button" }),
     onclick: handleClick,
     onkeydown: handleKeyDown,
   })

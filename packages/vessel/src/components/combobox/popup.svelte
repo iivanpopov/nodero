@@ -13,7 +13,6 @@
     children,
     side = "bottom",
     align = "start",
-    sideOffset,
     ontoggle: externalToggle,
     onkeydown: externalKeyDown,
     ...external
@@ -69,9 +68,9 @@
 </script>
 
 {#if render}
-  <PopoverPopup {side} {align} {sideOffset} {render} {...merged} />
+  <PopoverPopup {side} {align} {render} {...merged} />
 {:else}
-  <PopoverPopup {side} {align} {sideOffset} {...merged}>
+  <PopoverPopup {side} {align} {...merged}>
     {@render children?.()}
   </PopoverPopup>
 {/if}

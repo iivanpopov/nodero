@@ -27,7 +27,6 @@
       popover: "hint",
       role: "tooltip",
       "data-open": ctx.open ? "" : undefined,
-      "data-gliding": ctx.gliding ? "" : undefined,
       "data-placement": ctx.placement,
       ontoggle: (event: ToggleEvent) => {
         ctx.handleToggle(event.newState === "open")
@@ -53,15 +52,34 @@
 <style>
   @layer vessel {
     :global(.vsl-tooltip) {
-      position: fixed;
-      inset: 0 auto auto 0;
-      margin: 0;
-      pointer-events: none;
-      transform: translate(-50%, -100%);
-      translate: var(--tooltip-x, 0) var(--tooltip-y, 0);
+      --vessel-tooltip-offset: 6px;
 
-      &[data-placement="bottom"] {
-        transform: translate(-50%, 0);
+      max-inline-size: calc(100dvw - 16px);
+      pointer-events: none;
+
+      @supports (position-area: block-start) {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        margin-block-end: var(--vessel-tooltip-offset);
+        position-area: block-start;
+        position-try-fallbacks:
+          flip-block,
+          block-start span-inline-start,
+          block-start span-inline-end,
+          block-end span-inline-start,
+          block-end span-inline-end;
+
+        &[data-placement="bottom"] {
+          margin-block: var(--vessel-tooltip-offset) 0;
+          position-area: block-end;
+          position-try-fallbacks:
+            flip-block,
+            block-end span-inline-start,
+            block-end span-inline-end,
+            block-start span-inline-start,
+            block-start span-inline-end;
+        }
       }
     }
   }

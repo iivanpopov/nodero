@@ -4,6 +4,7 @@
   import { createAttachmentKey } from "svelte/attachments"
 
   import type { PopoverPopupProps } from "./types"
+  import { stopPropagation } from "../../internal/events"
   import { mergeProps } from "../../internal/merge-props"
   import { getPopoverContext } from "./popover.svelte"
 
@@ -12,7 +13,6 @@
     children,
     side = "bottom",
     align = "center",
-    sideOffset,
     ...external
   }: PopoverPopupProps = $props()
 
@@ -34,7 +34,9 @@
       popover: ctx.mode,
       "data-side": side,
       "data-align": align,
-      style: sideOffset === undefined ? undefined : `--vessel-popover-offset: ${sideOffset}px;`,
+      onpointerdown: stopPropagation,
+      onmousedown: stopPropagation,
+      onclick: stopPropagation,
       ontoggle: (event: ToggleEvent) => {
         ctx.open = event.newState === "open"
       },

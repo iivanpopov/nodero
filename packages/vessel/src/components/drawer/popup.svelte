@@ -4,6 +4,7 @@
   import { createAttachmentKey } from "svelte/attachments"
 
   import type { DrawerPopupProps } from "./types"
+  import { stopPropagation } from "../../internal/events"
   import { mergeProps } from "../../internal/merge-props"
   import { getDrawerContext } from "./drawer.svelte"
 
@@ -60,6 +61,7 @@
   })
 
   const handleClick: NonNullable<DrawerPopupProps["onclick"]> = (event) => {
+    event.stopPropagation()
     const clickedOutside = ctx.sheet
       ? event.target instanceof Node && !ctx.sheet.contains(event.target)
       : event.target === event.currentTarget
@@ -90,6 +92,8 @@
     id: ctx.id,
     class: "vsl-drawer",
     "data-side": ctx.side,
+    onpointerdown: stopPropagation,
+    onmousedown: stopPropagation,
     onclick: handleClick,
     oncancel: handleCancel,
     onclose: handleClose,

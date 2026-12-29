@@ -76,7 +76,11 @@ describeContract({ default: PopoverDefault, polymorphic: PopoverPolymorphic }, (
   })
 
   it("Should position below the trigger aligned to the start with custom offset", async () => {
-    render(component, { side: "bottom", align: "start", sideOffset: 12 })
+    render(component, {
+      side: "bottom",
+      align: "start",
+      popupStyle: "--vessel-popover-offset: 12px",
+    })
     await page.getByTestId("trigger").click()
     await expect.element(page.getByTestId("popup")).toBeVisible()
 
@@ -159,7 +163,10 @@ describeContract({ default: PopoverDefault, polymorphic: PopoverPolymorphic }, (
 
   it("Should support class, style, --style-props, and @attach on every part", async () => {
     const attachments: AttachmentLog = {}
-    const mounted = render(component, { sideOffset: 10, attachments })
+    const mounted = render(component, {
+      popupStyle: "--vessel-popover-offset: 10px",
+      attachments,
+    })
 
     await page.getByTestId("trigger").click()
     await expect.element(page.getByTestId("popup")).toBeVisible()

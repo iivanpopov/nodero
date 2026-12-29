@@ -22,7 +22,6 @@ export type PopoverPopupProps = HTMLAttributes<HTMLDivElement> &
   PolymorphicProps & {
     side?: PopoverSide
     align?: PopoverAlign
-    sideOffset?: number
   }
 
 export type PopoverTitleProps = SvelteHTMLElements["h2"] & PolymorphicProps
