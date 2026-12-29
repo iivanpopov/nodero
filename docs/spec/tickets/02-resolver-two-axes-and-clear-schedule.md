@@ -11,13 +11,13 @@ Refactor `policyResolver` to separate enabled-state inheritance and schedule inh
 
 ## Deliverables
 
-1. **Axis 1 helper (`resolveEnabled`)**:
-   - Evaluates `globalOff` -> `device` -> `device-group` -> `Not attached`.
-   - Applies `bindings.GroupRules[rule.ID]` at the `device-group` layer and `bindings.Rules[rule.ID]` at the `device` layer.
-2. **Axis 2 helper (`resolveSchedule`)**:
-   - Tracks each layer (`device`, `device-group`, `rule-group`) as a 3-state value: `unset`, `schedule(id)`, or `cleared`.
-   - Picks the first non-`unset` layer in priority order `device > device-group > rule-group`.
-   - Stops searching lower layers when a higher layer is `cleared` (effective schedule = `nil`, runs 24x7).
+1. **Axis 1 (enabled/disabled resolution)**:
+   - Evaluate independently in order: global disabled state -> device layer -> device-group layer -> `Not attached`.
+   - Apply device-group rule overrides at the device-group layer and device rule overrides at the device layer.
+2. **Axis 2 (schedule resolution)**:
+   - Track each layer (`device`, `device-group`, `rule-group`) as a 3-state value: unset, assigned schedule, or explicitly cleared.
+   - Pick the first non-unset layer in priority order `device > device-group > rule-group`.
+   - Stop searching lower layers when a higher layer is explicitly cleared (effective schedule is absent, runs 24x7).
 3. **Final state assembly**:
    - Preserves reason order: `globalOff` -> `Off: device` -> `Off: device group` -> `Not attached` -> `Off: schedule` -> `Active`.
    - Keeps `PolicyNotAttached` as the fallback reason.

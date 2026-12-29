@@ -57,42 +57,32 @@ Schedule state mapping (identical across API and DB):
 
 ### Changes
 
-- Add table `device_group_rules` (symmetric with `device_rules`):
-  - `device_group_id BIGINT NOT NULL REFERENCES device_groups (id) ON DELETE CASCADE`
-  - `rule_id BIGINT NOT NULL REFERENCES rules (id) ON DELETE CASCADE`
-  - `override TEXT NOT NULL CHECK (override IN ('on', 'off'))`
-  - `schedule_id BIGINT REFERENCES schedules (id) ON DELETE SET NULL`
-  - `clear_schedule BOOLEAN NOT NULL DEFAULT FALSE`
-  - `deleted_at TIMESTAMPTZ`
-  - Unique partial index on `(device_group_id, rule_id) WHERE deleted_at IS NULL`
-  - Partial index on `(schedule_id) WHERE schedule_id IS NOT NULL`
-- Add `clear_schedule BOOLEAN NOT NULL DEFAULT FALSE` to:
+- Add table `device_group_rules` (symmetric with `device_rules`), storing a device group reference, a rule reference, an override (`on` or `off`), an optional schedule reference (cleared on schedule delete), a `clear_schedule` boolean flag (defaulting to false), and a soft-delete timestamp.
+- Enforce active uniqueness per `(device_group_id, rule_id)` among non-deleted rows, and index non-null schedule references.
+- Add a `clear_schedule` boolean column (defaulting to false) to:
   - `rule_groups`
   - `device_group_rule_groups`
   - `device_rule_groups`
   - `device_rules`
 
-### Invariants (enforced in both service -> `400` and DB `CHECK`)
+### Invariants (enforced in both service -> `400` and database constraints)
 
-1. **No conflicting schedule state** (all 5 tables):
-   `CHECK (NOT (clear_schedule AND schedule_id IS NOT NULL))`
-2. **No schedule on `off` bindings** (all 4 binding tables):
-   `CHECK (override = 'on' OR (NOT clear_schedule AND schedule_id IS NULL))`
-3. **No schedule on globally disabled rule group** (`rule_groups`):
-   `CHECK (is_active OR (NOT clear_schedule AND schedule_id IS NULL))`
-   When setting `is_active: false` via `PUT /rule-groups/{id}/policy`, the request must omit `schedule_id` and `clear_schedule`, and the SQL update sets `schedule_id = NULL, clear_schedule = FALSE` so disabling an already-scheduled group succeeds without violating the `CHECK`.
+1. **No conflicting schedule state** (all 5 tables): a row cannot simultaneously have `clear_schedule` enabled and a schedule reference set.
+2. **No schedule on `off` bindings** (all 4 binding tables): an `off` binding cannot have a schedule reference or `clear_schedule` enabled.
+3. **No schedule on globally disabled rule group** (`rule_groups`): an inactive rule group cannot have a schedule reference or `clear_schedule` enabled.
+   When disabling a rule group via `PUT /rule-groups/{id}/policy`, the request must omit `schedule_id` and `clear_schedule`, and the persistence layer clears any previously stored schedule and `clear_schedule` flag in the same update so disabling a scheduled group succeeds.
 4. **No schedule on `inherit` bindings** (API/service):
-   when `override == "inherit"`, both `schedule_id == nil` and `clear_schedule == false` are required.
+   when `override` is `inherit`, neither `schedule_id` nor `clear_schedule: true` may be provided.
 5. **Delete & concurrency behavior**:
-   - `Set*Policy` / binding writes hold `LockSchedule` (`FOR SHARE`) until commit whenever `schedule_id != nil`, preventing a concurrent `DeleteSchedule` from leaving a stale reference.
-   - `ON DELETE SET NULL` on `schedule_id` turns `(false, 42)` into `(false, NULL)` (inherit) without breaking any `CHECK`.
-   - `DeleteSchedule` soft-deletes the schedule and runs `UnlinkSchedule` in the same transaction, resetting `schedule_id = NULL` in all 5 tables (`WHERE schedule_id = $1`, which leaves `clear_schedule = TRUE` rows untouched).
-   - `DeleteBindingsForRule` soft-deletes rows in both `device_group_rules` and `device_rules`.
-   - `DeleteBindingsForRuleGroups` soft-deletes rows in both `device_group_rule_groups` and `device_rule_groups`.
+   - Binding and rule-group policy writes hold a shared lock on the referenced schedule until commit whenever `schedule_id` is set, preventing a concurrent schedule delete from leaving a stale reference.
+   - Deleting a schedule at the DB level resets the schedule reference to null, turning a scheduled row into inherit without violating any constraint.
+   - `DeleteSchedule` soft-deletes the schedule and unlinks all references to that schedule across all 5 tables in the same transaction, leaving unrelated `clear_schedule` rows untouched.
+   - Deleting a rule soft-deletes its bindings in both `device_group_rules` and `device_rules`.
+   - Deleting a rule group subtree soft-deletes its bindings in both `device_group_rule_groups` and `device_rule_groups`.
 
 ## 3. Semantics: Two Independent Inheritance Axes
 
-Availability (`on`/`off`) and schedule (`schedule_id`/`clear_schedule`) are resolved independently. In the current `resolver.go` both axes are coupled inside `policyPath.resolve`; implementation should split them into explicit, separate helpers (e.g. `resolveEnabled` and `resolveSchedule`). The only coupling between the axes is the invariant above: you cannot attach or clear a schedule on an `off` binding.
+Availability (`on`/`off`) and schedule (`schedule_id`/`clear_schedule`) are resolved independently. In the current resolver both axes are coupled together; implementation should evaluate them as separate, independent steps. The only coupling between the axes is the invariant above: you cannot attach or clear a schedule on an `off` binding.
 
 ### What each level controls
 
@@ -207,6 +197,6 @@ In Go these are implemented as table-driven `t.Run(...)` subtests asserting obse
 - Keep `-- name: IsWorkspaceMember :one` in `workspaces/repository/postgres/queries/workspaces.sql` and `(*RulesRepository).IsWorkspaceMember` in `rules/repository/postgres/repository.go`.
 - Keep all `RulesRepository` methods directly in `rules/service/service.go` (no single-use embedded sub-interfaces).
 - Inline `IsWorkspaceMember` checks in service methods (no `requireMember` wrapper).
-- Store only active schedule IDs in `activeSchedules` (`if schedule.ActiveAt(at) { ... = true }`).
+- Store only active schedule IDs in the active-schedule lookup map.
 - Validate referencing rules on `UpdateVariable` under `LockWorkspaceVariables` advisory lock so updates cannot exceed `MaxTemplateFanOut`.
 - Format/regenerate SQL bindings with `sqlc` (`v1.31.1`) when available in `PATH` (`mise run sql-fmt`).

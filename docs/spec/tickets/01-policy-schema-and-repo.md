@@ -12,20 +12,19 @@ Add the `device_group_rules` binding table and `clear_schedule` support across a
 ## Deliverables
 
 1. **Migration** (new Goose migration under `server/migrations/`):
-   - Create `device_group_rules` symmetric with `device_rules`:
-     `device_group_id`, `rule_id`, `override CHECK (override IN ('on', 'off'))`, `schedule_id REFERENCES schedules (id) ON DELETE SET NULL`, `clear_schedule BOOLEAN NOT NULL DEFAULT FALSE`, `deleted_at TIMESTAMPTZ`.
-   - Add unique partial index `(device_group_id, rule_id) WHERE deleted_at IS NULL` and partial index `(schedule_id) WHERE schedule_id IS NOT NULL`.
-   - Add `clear_schedule BOOLEAN NOT NULL DEFAULT FALSE` to `rule_groups`, `device_group_rule_groups`, `device_rule_groups`, and `device_rules`.
-   - Add `CHECK (NOT (clear_schedule AND schedule_id IS NOT NULL))` to all 5 tables.
-   - Add `CHECK (override = 'on' OR (NOT clear_schedule AND schedule_id IS NULL))` to all 4 binding tables.
-   - Add `CHECK (is_active OR (NOT clear_schedule AND schedule_id IS NULL))` to `rule_groups`.
+   - Create `device_group_rules` symmetric with `device_rules` (device group, rule, `on`/`off` override, nullable schedule reference that clears on schedule delete, `clear_schedule` boolean defaulting to false, soft-delete timestamp).
+   - Enforce active uniqueness per `(device_group_id, rule_id)` among non-deleted rows and index non-null schedule references.
+   - Add a `clear_schedule` boolean column (defaulting to false) to `rule_groups`, `device_group_rule_groups`, `device_rule_groups`, and `device_rules`.
+   - Enforce database constraint on all 5 tables: a row cannot have both `clear_schedule` enabled and a schedule reference set.
+   - Enforce database constraint on all 4 binding tables: an `off` binding cannot have a schedule reference or `clear_schedule` enabled.
+   - Enforce database constraint on `rule_groups`: an inactive rule group cannot have a schedule reference or `clear_schedule` enabled.
 2. **Domain** (`server/internal/core/domain/`):
    - Add `ClearSchedule bool` to `Binding` and `RuleGroup`.
    - Add `GroupRules map[int64]Binding` to `Bindings`.
 3. **SQL & `sqlc`** (`server/internal/features/rules/repository/postgres/queries/policy.sql` + `sqlc` bindings):
    - Add `ListGroupRuleBindings`, `SetGroupRuleBinding`, `RemoveGroupRuleBinding`.
-   - Update `SetGroupBinding`, `SetDeviceBinding`, `SetRuleBinding`, `SetGroupPolicy` to persist `clear_schedule` (and clear `schedule_id = NULL, clear_schedule = FALSE` when `SetGroupPolicy` sets `is_active = false`).
-   - Update `UnlinkSchedule` to clear `schedule_id = NULL` in all 5 tables (`WHERE schedule_id = $1`).
+   - Update binding and rule-group policy writes to persist `clear_schedule` (and clear any stored schedule and `clear_schedule` flag when disabling a rule group).
+   - Update schedule unlinking to clear references to the deleted schedule across all 5 tables.
    - Update `DeleteBindingsForRule` to soft-delete in both `device_group_rules` and `device_rules`.
    - Keep `IsWorkspaceMember` query in `workspaces/repository/postgres/queries/workspaces.sql`.
 4. **Repository** (`server/internal/features/rules/repository/postgres/`):
