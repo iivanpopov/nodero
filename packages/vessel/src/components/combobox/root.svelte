@@ -9,20 +9,13 @@
     id,
     mode = "auto",
     value = $bindable(""),
-    open = $bindable(false),
     onValueChange,
-    onOpenChange,
     children,
   }: ComboboxRootProps = $props()
 
   const popover = new PopoverRootState({
     id: () => id ?? generatedId,
     mode: () => mode,
-    open: () => open,
-    setOpen: (next) => {
-      open = next
-    },
-    onOpenChange: (next) => onOpenChange?.(next),
   })
 
   const state = new ComboboxRootState({

@@ -53,10 +53,6 @@ export class ComboboxRootState {
     this.options.setValue(next)
   }
 
-  get open(): boolean {
-    return this.popover.open
-  }
-
   matchesItem = (item: Pick<ComboboxItemRecord, "value" | "label" | "keywords">): boolean => {
     const normalizedQuery = this.query.trim().toLowerCase()
     if (!normalizedQuery) return true

@@ -10,26 +10,19 @@
 
   export interface Props {
     value?: string
-    open?: boolean
     onValueChange?: (value: string) => void
     onSelectItem?: (value: string) => void
     attachments?: AttachmentLog
   }
 
-  let {
-    value = $bindable("alpha"),
-    open = $bindable(false),
-    onValueChange,
-    onSelectItem,
-    attachments,
-  }: Props = $props()
+  let { value = $bindable("alpha"), onValueChange, onSelectItem, attachments }: Props = $props()
 
   const attach = $derived(createAttachmentTracker(attachments))
   const apiClass = [SVELTE_API_CLASS, SVELTE_API_CONDITIONAL_CLASS]
 </script>
 
 <div style="display: grid; place-items: center; min-height: 100dvh; padding: 24px;">
-  <Combobox.Root bind:value bind:open {onValueChange}>
+  <Combobox.Root bind:value {onValueChange}>
     <Combobox.Trigger
       class={apiClass}
       style={SVELTE_API_STYLE}
@@ -160,6 +153,4 @@
       />
     </Combobox.Popup>
   </Combobox.Root>
-
-  <button type="button" data-testid="external-toggle" onclick={() => (open = !open)}>Toggle</button>
 </div>

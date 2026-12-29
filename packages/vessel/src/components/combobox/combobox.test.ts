@@ -169,14 +169,22 @@ describeContract(
       await expect.element(page.getByTestId(getCheckTestId("beta"))).toBeVisible()
     })
 
-    it("Should sync controlled bind:open state with DOM popover", async () => {
+    it("Should reflect native dismissal on the trigger, input and popup", async () => {
       render(component)
+      const trigger = page.getByTestId(TRIGGER_TEST_ID)
+      const input = page.getByTestId(INPUT_TEST_ID)
       const popup = page.getByTestId(POPUP_TEST_ID)
 
-      await page.getByTestId("external-toggle").click()
-      await expect.element(popup).toBeVisible()
+      await trigger.click()
+      await expect.element(popup).toHaveAttribute("data-open")
+      await expect.element(input).toHaveAttribute("aria-expanded", "true")
 
-      await page.getByTestId("external-toggle").click()
+      const element = popup.element() as HTMLElement
+      element.hidePopover()
+      await expect.element(trigger).toHaveAttribute("aria-expanded", "false")
+      await expect.element(input).toHaveAttribute("aria-expanded", "false")
+      await expect.element(trigger).not.toHaveAttribute("data-open")
+      await expect.element(popup).not.toHaveAttribute("data-open")
       await expect.element(popup).not.toBeVisible()
     })
 

@@ -206,29 +206,27 @@ describeContract({ default: PopoverDefault, polymorphic: PopoverPolymorphic }, (
   })
 })
 
-it("Should control a popup without a declarative trigger and notify once per change", async () => {
-  const onOpenChange = vi.fn()
-  render(PopoverApi, { onOpenChange })
+it("Should control a popup without a declarative trigger and forward native toggles", async () => {
+  const ontoggle = vi.fn<(event: ToggleEvent) => void>()
+  render(PopoverApi, { ontoggle })
   const popup = page.getByTestId("popup")
-  const state = page.getByTestId("state")
 
   await page.getByTestId("show").click()
   await page.getByTestId("show").click()
-  await expect.element(popup).toBeVisible()
-  await expect.element(state).toHaveTextContent("true")
+  await expect.element(popup).toHaveAttribute("data-open")
   await page.getByTestId("toggle").click()
-  await expect.element(popup).not.toBeVisible()
-  await expect.element(state).toHaveTextContent("false")
+  await expect.element(popup).not.toHaveAttribute("data-open")
   await page.getByTestId("toggle").click()
-  await expect.element(popup).toBeVisible()
+  await expect.element(popup).toHaveAttribute("data-open")
   await page.getByTestId("hide").click()
+  await expect.element(popup).not.toHaveAttribute("data-open")
   await expect.element(popup).not.toBeVisible()
-  expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]])
-
-  await page.getByTestId("bind").click()
-  await expect.element(popup).toBeVisible()
-  await page.getByTestId("bind").click()
-  await expect.element(popup).not.toBeVisible()
+  expect(ontoggle.mock.calls.map(([event]) => event.newState)).toEqual([
+    "open",
+    "closed",
+    "open",
+    "closed",
+  ])
 })
 
 it("Should close the first auto popover when another auto popover opens", async () => {

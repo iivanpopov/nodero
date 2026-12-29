@@ -5,18 +5,15 @@ import type { PopoverMode } from "./types"
 export interface PopoverRootStateOptions {
   readonly id: () => string
   readonly mode: () => PopoverMode
-  readonly open?: () => boolean
-  readonly setOpen?: (open: boolean) => void
-  readonly onOpenChange?: (open: boolean) => void
 }
 
 export class PopoverRootState {
   private readonly options: PopoverRootStateOptions
-  private internalOpen = $state(false)
-  popup = $state<HTMLElement>()
-  trigger = $state<HTMLElement>()
+  open = $state(false)
+  popup?: HTMLElement
+  trigger?: HTMLElement
   customTriggerId = $state<string>()
-  source = $state<Element | null>(null)
+  source: Element | null = null
 
   constructor(options: PopoverRootStateOptions) {
     this.options = options
@@ -34,18 +31,6 @@ export class PopoverRootState {
     return this.options.mode()
   }
 
-  get open(): boolean {
-    return this.options.open?.() ?? this.internalOpen
-  }
-
-  private update(open: boolean, source: Element | null): void {
-    this.source = open ? source : null
-    if (this.open === open) return
-    if (this.options.setOpen) this.options.setOpen(open)
-    else this.internalOpen = open
-    this.options.onOpenChange?.(open)
-  }
-
   show = (source = this.trigger): void => {
     const popup = this.popup
     if (!popup?.isConnected) return
@@ -55,13 +40,13 @@ export class PopoverRootState {
       popup.hidePopover()
     }
     popup.showPopover({ source })
-    this.update(popup.matches(":popover-open"), source ?? null)
+    // WHY: A trigger can lose hover before the browser dispatches toggle.
+    this.source = popup.matches(":popover-open") ? (source ?? null) : null
   }
 
   hide = (): void => {
     const popup = this.popup
     if (popup?.matches(":popover-open")) popup.hidePopover()
-    this.update(false, null)
   }
 
   toggle = (source?: HTMLElement): void => {
@@ -69,15 +54,9 @@ export class PopoverRootState {
     else this.show(source)
   }
 
-  sync(): void {
-    const popup = this.popup
-    if (!popup || this.open === popup.matches(":popover-open")) return
-    if (this.open) this.show()
-    else this.hide()
-  }
-
   handleToggle(event: ToggleEvent): void {
-    this.update(event.newState === "open", event.source)
+    this.open = event.newState === "open"
+    this.source = this.open ? event.source : null
   }
 }
 

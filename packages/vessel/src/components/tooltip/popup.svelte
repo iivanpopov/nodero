@@ -17,6 +17,9 @@
         class: "vsl-tooltip",
         role: "tooltip",
         "data-placement": ctx.placement,
+        ontoggle: (event: ToggleEvent) => {
+          if (event.newState === "closed") ctx.clearHideTimer()
+        },
       },
       external,
     ),

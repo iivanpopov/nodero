@@ -21,9 +21,6 @@ export class TooltipRootState {
     this.popover = new PopoverRootState({
       id: options.id,
       mode: () => "hint",
-      onOpenChange: (open) => {
-        if (!open) this.clearHideTimer()
-      },
     })
   }
 

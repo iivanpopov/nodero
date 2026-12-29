@@ -18,7 +18,7 @@
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
 
     event.preventDefault()
-    if (ctx.open) {
+    if (ctx.popover.open) {
       ctx.popover.popup?.querySelector<HTMLElement>(`#${CSS.escape(ctx.inputId)}`)?.focus()
       return
     }
@@ -29,9 +29,9 @@
   const internal: HTMLButtonAttributes = $derived({
     id: `${ctx.id}-trigger`,
     "aria-haspopup": "listbox",
-    "aria-expanded": ctx.open ? "true" : "false",
+    "aria-expanded": ctx.popover.open ? "true" : "false",
     "aria-controls": ctx.listId,
-    "data-open": ctx.open ? "" : undefined,
+    "data-open": ctx.popover.open ? "" : undefined,
     onkeydown: handleKeyDown,
   })
 

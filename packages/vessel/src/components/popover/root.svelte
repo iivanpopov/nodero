@@ -4,22 +4,11 @@
 
   const generatedId = $props.id()
 
-  let {
-    id = generatedId,
-    mode = "auto",
-    open = $bindable(false),
-    onOpenChange,
-    children,
-  }: PopoverRootProps = $props()
+  let { id = generatedId, mode = "auto", children }: PopoverRootProps = $props()
 
   const state = new PopoverRootState({
     id: () => id,
     mode: () => mode,
-    open: () => open,
-    setOpen: (next) => {
-      open = next
-    },
-    onOpenChange: (next) => onOpenChange?.(next),
   })
 
   setPopoverContext(state)

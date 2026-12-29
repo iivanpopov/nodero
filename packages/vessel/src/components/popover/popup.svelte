@@ -19,8 +19,6 @@
 
   const ctx = getPopoverContext()
 
-  $effect(() => ctx.sync())
-
   const popupAttachmentKey = createAttachmentKey()
 
   const attachPopup: Attachment<HTMLElement> = (node) => {
