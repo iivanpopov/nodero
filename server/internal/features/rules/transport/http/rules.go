@@ -40,7 +40,7 @@ func (h *RulesHTTPHandler) ListRules(ctx context.Context, req *ListRulesRequest)
 type RulePayloadDTO struct {
 	Name           string                   `json:"name" minLength:"1" maxLength:"128"`
 	Icon           *IconDTO                 `json:"icon,omitempty"`
-	Enabled        *bool                    `json:"enabled,omitempty"`
+	IsActive       *bool                    `json:"is_active,omitempty"`
 	Collection     domain.RuleCollection    `json:"collection" enum:"exe,script,msi,appx"`
 	Action         domain.RuleAction        `json:"action" enum:"allow,deny"`
 	ConditionType  domain.RuleConditionType `json:"condition_type" enum:"path,publisher,hash"`
@@ -50,14 +50,14 @@ type RulePayloadDTO struct {
 }
 
 func payloadToDomain(p RulePayloadDTO) domain.Rule {
-	enabled := true
-	if p.Enabled != nil {
-		enabled = *p.Enabled
+	is_active := true
+	if p.IsActive != nil {
+		is_active = *p.IsActive
 	}
 	return domain.Rule{
 		Name:           p.Name,
 		Icon:           iconToDomain(p.Icon),
-		Enabled:        enabled,
+		IsActive:       is_active,
 		Collection:     p.Collection,
 		Action:         p.Action,
 		ConditionType:  p.ConditionType,
@@ -136,7 +136,7 @@ func (h *RulesHTTPHandler) DeleteRule(ctx context.Context, req *DeleteRuleReques
 type PreviewRulePayloadDTO struct {
 	Name           string                   `json:"name,omitempty" maxLength:"128"`
 	Icon           *IconDTO                 `json:"icon,omitempty"`
-	Enabled        *bool                    `json:"enabled,omitempty"`
+	IsActive       *bool                    `json:"is_active,omitempty"`
 	Collection     domain.RuleCollection    `json:"collection" enum:"exe,script,msi,appx"`
 	Action         domain.RuleAction        `json:"action" enum:"allow,deny"`
 	ConditionType  domain.RuleConditionType `json:"condition_type" enum:"path,publisher,hash"`
@@ -146,14 +146,14 @@ type PreviewRulePayloadDTO struct {
 }
 
 func previewPayloadToDomain(p PreviewRulePayloadDTO) domain.Rule {
-	enabled := true
-	if p.Enabled != nil {
-		enabled = *p.Enabled
+	is_active := true
+	if p.IsActive != nil {
+		is_active = *p.IsActive
 	}
 	return domain.Rule{
 		Name:           p.Name,
 		Icon:           iconToDomain(p.Icon),
-		Enabled:        enabled,
+		IsActive:       is_active,
 		Collection:     p.Collection,
 		Action:         p.Action,
 		ConditionType:  p.ConditionType,

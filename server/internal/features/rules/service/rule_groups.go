@@ -18,6 +18,7 @@ func (s *RulesService) ListRuleGroups(ctx context.Context, workspaceID, userID i
 	if !ok {
 		return nil, fmt.Errorf("workspace %d: %w", workspaceID, apperr.ErrNotFound)
 	}
+
 	return s.repo.ListRuleGroups(ctx, workspaceID, userID)
 }
 
@@ -27,12 +28,13 @@ func (s *RulesService) CreateRuleGroup(
 	parentID *int64,
 	name string,
 	icon *domain.Icon,
-	enabled bool,
+	is_active bool,
 ) (*domain.RuleGroup, error) {
 	name = strings.TrimSpace(name)
 	if name == "" || utf8.RuneCountInString(name) > domain.MaxRuleGroupNameLen {
 		return nil, domain.ErrInvalidRuleGroupName
 	}
+
 	icon = normalizeOptionalIcon(icon)
 	if icon != nil {
 		if err := icon.Validate(); err != nil {
@@ -59,10 +61,12 @@ func (s *RulesService) CreateRuleGroup(
 			if err != nil {
 				return err
 			}
+
 			parentMap := make(map[int64]*int64, len(nodes))
 			for _, node := range nodes {
 				parentMap[node.ID] = node.ParentID
 			}
+
 			depth, err := nodeDepth(parentMap, *parentID)
 			if err != nil {
 				return err
@@ -72,12 +76,13 @@ func (s *RulesService) CreateRuleGroup(
 			}
 		}
 
-		created, err = s.repo.CreateRuleGroup(txCtx, workspaceID, userID, parentID, name, icon, enabled)
+		created, err = s.repo.CreateRuleGroup(txCtx, workspaceID, userID, parentID, name, icon, is_active)
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
+
 	return created, nil
 }
 
@@ -87,12 +92,13 @@ func (s *RulesService) UpdateRuleGroup(
 	parentID *int64,
 	name string,
 	icon *domain.Icon,
-	enabled bool,
+	is_active bool,
 ) (*domain.RuleGroup, error) {
 	name = strings.TrimSpace(name)
 	if name == "" || utf8.RuneCountInString(name) > domain.MaxRuleGroupNameLen {
 		return nil, domain.ErrInvalidRuleGroupName
 	}
+
 	icon = normalizeOptionalIcon(icon)
 	if icon != nil {
 		if err := icon.Validate(); err != nil {
@@ -117,10 +123,12 @@ func (s *RulesService) UpdateRuleGroup(
 		if err := s.repo.LockRuleGroupTree(txCtx, workspaceID); err != nil {
 			return err
 		}
+
 		nodes, err := s.repo.GetRuleGroupTree(txCtx, workspaceID)
 		if err != nil {
 			return err
 		}
+
 		parentMap := make(map[int64]*int64, len(nodes))
 		children := make(map[int64][]int64, len(nodes))
 		for _, node := range nodes {
@@ -129,6 +137,7 @@ func (s *RulesService) UpdateRuleGroup(
 				children[*node.ParentID] = append(children[*node.ParentID], node.ID)
 			}
 		}
+
 		if _, exists := parentMap[id]; !exists {
 			return fmt.Errorf("rule group %d: %w", id, apperr.ErrNotFound)
 		}
@@ -137,6 +146,7 @@ func (s *RulesService) UpdateRuleGroup(
 			if _, exists := parentMap[*parentID]; !exists {
 				return fmt.Errorf("parent rule group %d: %w", *parentID, apperr.ErrNotFound)
 			}
+
 			cur := *parentID
 			for {
 				if cur == id {
@@ -148,6 +158,7 @@ func (s *RulesService) UpdateRuleGroup(
 				}
 				cur = *parent
 			}
+
 			parentDepth, err := nodeDepth(parentMap, *parentID)
 			if err != nil {
 				return err
@@ -157,12 +168,13 @@ func (s *RulesService) UpdateRuleGroup(
 			}
 		}
 
-		updated, err = s.repo.UpdateRuleGroup(txCtx, id, workspaceID, userID, parentID, name, icon, enabled)
+		updated, err = s.repo.UpdateRuleGroup(txCtx, id, workspaceID, userID, parentID, name, icon, is_active)
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
+
 	return updated, nil
 }
 
@@ -184,6 +196,7 @@ func (s *RulesService) DeleteRuleGroup(ctx context.Context, id, workspaceID, use
 		if err != nil {
 			return err
 		}
+
 		found := false
 		for _, node := range nodes {
 			if node.ID == id {
@@ -203,6 +216,7 @@ func (s *RulesService) DeleteRuleGroup(ctx context.Context, id, workspaceID, use
 		if rows == 0 {
 			return fmt.Errorf("rule group %d: %w", id, apperr.ErrNotFound)
 		}
+
 		return nil
 	})
 }
@@ -211,11 +225,13 @@ func nodeDepth(nodes map[int64]*int64, id int64) (int, error) {
 	depth := 1
 	cur := id
 	visited := map[int64]bool{}
+
 	for {
 		if visited[cur] {
 			return 0, domain.ErrRuleGroupCycle
 		}
 		visited[cur] = true
+
 		parent, ok := nodes[cur]
 		if !ok {
 			return 0, fmt.Errorf("parent rule group %d: %w", cur, apperr.ErrNotFound)
@@ -223,6 +239,7 @@ func nodeDepth(nodes map[int64]*int64, id int64) (int, error) {
 		if parent == nil {
 			return depth, nil
 		}
+
 		depth++
 		cur = *parent
 	}
@@ -235,6 +252,7 @@ func subtreeHeight(children map[int64][]int64, rootID int64) int {
 			maxChild = height
 		}
 	}
+
 	return 1 + maxChild
 }
 
@@ -245,8 +263,10 @@ func collectSubtreeIDs(nodes []domain.RuleGroupNode, rootID int64) []int64 {
 			children[*node.ParentID] = append(children[*node.ParentID], node.ID)
 		}
 	}
+
 	var ids []int64
 	visited := make(map[int64]bool, len(nodes))
+
 	var walk func(id int64)
 	walk = func(id int64) {
 		if visited[id] {
@@ -254,10 +274,12 @@ func collectSubtreeIDs(nodes []domain.RuleGroupNode, rootID int64) []int64 {
 		}
 		visited[id] = true
 		ids = append(ids, id)
+
 		for _, cid := range children[id] {
 			walk(cid)
 		}
 	}
 	walk(rootID)
+
 	return ids
 }

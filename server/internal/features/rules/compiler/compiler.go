@@ -161,12 +161,12 @@ func CompileRule(rule domain.Rule, vars map[string][]string) ([]domain.CompiledR
 }
 
 // CompilePolicy builds a deterministic, deduplicated policy for a single device.
-// On CanonicalKey collisions the first enabled rule wins; output is sorted by CanonicalKey.
+// On CanonicalKey collisions the first is_active rule wins; output is sorted by CanonicalKey.
 func CompilePolicy(rules []domain.Rule, vars map[string][]string) ([]domain.CompiledRule, error) {
 	seen := make(map[string]domain.CompiledRule, len(rules))
 
 	for _, rule := range rules {
-		if !rule.Enabled {
+		if !rule.IsActive {
 			continue
 		}
 		compiled, err := CompileRule(rule, vars)

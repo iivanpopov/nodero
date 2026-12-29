@@ -37,7 +37,7 @@ INSERT INTO
         workspace_id,
         name,
         icon,
-        enabled,
+        is_active,
         collection,
         action,
         condition_type,
@@ -64,7 +64,7 @@ RETURNING
     workspace_id,
     name,
     icon,
-    enabled,
+    is_active,
     collection,
     action,
     condition_type,
@@ -78,7 +78,7 @@ type CreateRuleParams struct {
 	ID             int64  `json:"id"`
 	Name           string `json:"name"`
 	Icon           []byte `json:"icon"`
-	Enabled        bool   `json:"enabled"`
+	IsActive       bool   `json:"is_active"`
 	Collection     string `json:"collection"`
 	Action         string `json:"action"`
 	ConditionType  string `json:"condition_type"`
@@ -92,7 +92,7 @@ type CreateRuleRow struct {
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
 	Icon           []byte    `json:"icon"`
-	Enabled        bool      `json:"enabled"`
+	IsActive       bool      `json:"is_active"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
 	ConditionType  string    `json:"condition_type"`
@@ -107,7 +107,7 @@ func (q *Queries) CreateRule(ctx context.Context, arg CreateRuleParams) (CreateR
 		arg.ID,
 		arg.Name,
 		arg.Icon,
-		arg.Enabled,
+		arg.IsActive,
 		arg.Collection,
 		arg.Action,
 		arg.ConditionType,
@@ -121,7 +121,7 @@ func (q *Queries) CreateRule(ctx context.Context, arg CreateRuleParams) (CreateR
 		&i.WorkspaceID,
 		&i.Name,
 		&i.Icon,
-		&i.Enabled,
+		&i.IsActive,
 		&i.Collection,
 		&i.Action,
 		&i.ConditionType,
@@ -134,7 +134,7 @@ func (q *Queries) CreateRule(ctx context.Context, arg CreateRuleParams) (CreateR
 }
 
 const createRuleGroup = `-- name: CreateRuleGroup :one
-INSERT INTO rule_groups (workspace_id, parent_id, name, icon, enabled)
+INSERT INTO rule_groups (workspace_id, parent_id, name, icon, is_active)
 SELECT
     w.id,
     $2,
@@ -146,7 +146,7 @@ INNER JOIN workspace_members AS m ON m.workspace_id = w.id
 WHERE
     w.id = $1
     AND m.user_id = $6
-RETURNING id, workspace_id, parent_id, name, icon, enabled, schedule_id, created_at, updated_at
+RETURNING id, workspace_id, parent_id, name, icon, is_active, schedule_id, created_at, updated_at
 `
 
 type CreateRuleGroupParams struct {
@@ -154,7 +154,7 @@ type CreateRuleGroupParams struct {
 	ParentID *int64 `json:"parent_id"`
 	Name     string `json:"name"`
 	Icon     []byte `json:"icon"`
-	Enabled  bool   `json:"enabled"`
+	IsActive bool   `json:"is_active"`
 	UserID   int64  `json:"user_id"`
 }
 
@@ -164,7 +164,7 @@ type CreateRuleGroupRow struct {
 	ParentID    *int64    `json:"parent_id"`
 	Name        string    `json:"name"`
 	Icon        []byte    `json:"icon"`
-	Enabled     bool      `json:"enabled"`
+	IsActive    bool      `json:"is_active"`
 	ScheduleID  *int64    `json:"schedule_id"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -176,7 +176,7 @@ func (q *Queries) CreateRuleGroup(ctx context.Context, arg CreateRuleGroupParams
 		arg.ParentID,
 		arg.Name,
 		arg.Icon,
-		arg.Enabled,
+		arg.IsActive,
 		arg.UserID,
 	)
 	var i CreateRuleGroupRow
@@ -186,7 +186,7 @@ func (q *Queries) CreateRuleGroup(ctx context.Context, arg CreateRuleGroupParams
 		&i.ParentID,
 		&i.Name,
 		&i.Icon,
-		&i.Enabled,
+		&i.IsActive,
 		&i.ScheduleID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -408,7 +408,7 @@ SELECT
     r.workspace_id,
     r.name,
     r.icon,
-    r.enabled,
+    r.is_active,
     r.collection,
     r.action,
     r.condition_type,
@@ -449,7 +449,7 @@ type GetRuleByIDRow struct {
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
 	Icon           []byte    `json:"icon"`
-	Enabled        bool      `json:"enabled"`
+	IsActive       bool      `json:"is_active"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
 	ConditionType  string    `json:"condition_type"`
@@ -468,7 +468,7 @@ func (q *Queries) GetRuleByID(ctx context.Context, arg GetRuleByIDParams) (GetRu
 		&i.WorkspaceID,
 		&i.Name,
 		&i.Icon,
-		&i.Enabled,
+		&i.IsActive,
 		&i.Collection,
 		&i.Action,
 		&i.ConditionType,
@@ -488,7 +488,7 @@ SELECT
     rg.parent_id,
     rg.name,
     rg.icon,
-    rg.enabled,
+    rg.is_active,
     rg.schedule_id,
     rg.created_at,
     rg.updated_at
@@ -513,7 +513,7 @@ type GetRuleGroupByIDRow struct {
 	ParentID    *int64    `json:"parent_id"`
 	Name        string    `json:"name"`
 	Icon        []byte    `json:"icon"`
-	Enabled     bool      `json:"enabled"`
+	IsActive    bool      `json:"is_active"`
 	ScheduleID  *int64    `json:"schedule_id"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -528,7 +528,7 @@ func (q *Queries) GetRuleGroupByID(ctx context.Context, arg GetRuleGroupByIDPara
 		&i.ParentID,
 		&i.Name,
 		&i.Icon,
-		&i.Enabled,
+		&i.IsActive,
 		&i.ScheduleID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -693,7 +693,7 @@ SELECT
     r.workspace_id,
     r.name,
     r.icon,
-    r.enabled,
+    r.is_active,
     r.collection,
     r.action,
     r.condition_type,
@@ -727,7 +727,7 @@ type ListActiveRulesReferencingVariableRow struct {
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
 	Icon           []byte    `json:"icon"`
-	Enabled        bool      `json:"enabled"`
+	IsActive       bool      `json:"is_active"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
 	ConditionType  string    `json:"condition_type"`
@@ -752,7 +752,7 @@ func (q *Queries) ListActiveRulesReferencingVariable(ctx context.Context, variab
 			&i.WorkspaceID,
 			&i.Name,
 			&i.Icon,
-			&i.Enabled,
+			&i.IsActive,
 			&i.Collection,
 			&i.Action,
 			&i.ConditionType,
@@ -779,7 +779,7 @@ SELECT
     rg.parent_id,
     rg.name,
     rg.icon,
-    rg.enabled,
+    rg.is_active,
     rg.schedule_id,
     rg.created_at,
     rg.updated_at
@@ -803,7 +803,7 @@ type ListRuleGroupsByWorkspaceIDRow struct {
 	ParentID    *int64    `json:"parent_id"`
 	Name        string    `json:"name"`
 	Icon        []byte    `json:"icon"`
-	Enabled     bool      `json:"enabled"`
+	IsActive    bool      `json:"is_active"`
 	ScheduleID  *int64    `json:"schedule_id"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -824,7 +824,7 @@ func (q *Queries) ListRuleGroupsByWorkspaceID(ctx context.Context, arg ListRuleG
 			&i.ParentID,
 			&i.Name,
 			&i.Icon,
-			&i.Enabled,
+			&i.IsActive,
 			&i.ScheduleID,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -845,7 +845,7 @@ SELECT
     r.workspace_id,
     r.name,
     r.icon,
-    r.enabled,
+    r.is_active,
     r.collection,
     r.action,
     r.condition_type,
@@ -885,7 +885,7 @@ type ListRulesByWorkspaceIDRow struct {
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
 	Icon           []byte    `json:"icon"`
-	Enabled        bool      `json:"enabled"`
+	IsActive       bool      `json:"is_active"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
 	ConditionType  string    `json:"condition_type"`
@@ -910,7 +910,7 @@ func (q *Queries) ListRulesByWorkspaceID(ctx context.Context, arg ListRulesByWor
 			&i.WorkspaceID,
 			&i.Name,
 			&i.Icon,
-			&i.Enabled,
+			&i.IsActive,
 			&i.Collection,
 			&i.Action,
 			&i.ConditionType,
@@ -1066,7 +1066,7 @@ UPDATE rules r
 SET
     name = $1,
     icon = $2,
-    enabled = $3,
+    is_active = $3,
     collection = $4,
     action = $5,
     condition_type = $6,
@@ -1085,7 +1085,7 @@ RETURNING
     r.workspace_id,
     r.name,
     r.icon,
-    r.enabled,
+    r.is_active,
     r.collection,
     r.action,
     r.condition_type,
@@ -1098,7 +1098,7 @@ RETURNING
 type UpdateRuleParams struct {
 	Name           string `json:"name"`
 	Icon           []byte `json:"icon"`
-	Enabled        bool   `json:"enabled"`
+	IsActive       bool   `json:"is_active"`
 	Collection     string `json:"collection"`
 	Action         string `json:"action"`
 	ConditionType  string `json:"condition_type"`
@@ -1114,7 +1114,7 @@ type UpdateRuleRow struct {
 	WorkspaceID    int64     `json:"workspace_id"`
 	Name           string    `json:"name"`
 	Icon           []byte    `json:"icon"`
-	Enabled        bool      `json:"enabled"`
+	IsActive       bool      `json:"is_active"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
 	ConditionType  string    `json:"condition_type"`
@@ -1128,7 +1128,7 @@ func (q *Queries) UpdateRule(ctx context.Context, arg UpdateRuleParams) (UpdateR
 	row := q.db.QueryRow(ctx, updateRule,
 		arg.Name,
 		arg.Icon,
-		arg.Enabled,
+		arg.IsActive,
 		arg.Collection,
 		arg.Action,
 		arg.ConditionType,
@@ -1144,7 +1144,7 @@ func (q *Queries) UpdateRule(ctx context.Context, arg UpdateRuleParams) (UpdateR
 		&i.WorkspaceID,
 		&i.Name,
 		&i.Icon,
-		&i.Enabled,
+		&i.IsActive,
 		&i.Collection,
 		&i.Action,
 		&i.ConditionType,
@@ -1162,7 +1162,7 @@ SET
     parent_id = $1,
     name = $2,
     icon = $3,
-    enabled = $4,
+    is_active = $4,
     updated_at = CURRENT_TIMESTAMP
 FROM workspace_members AS m
 WHERE
@@ -1177,7 +1177,7 @@ RETURNING
     rg.parent_id,
     rg.name,
     rg.icon,
-    rg.enabled,
+    rg.is_active,
     rg.schedule_id,
     rg.created_at,
     rg.updated_at
@@ -1187,7 +1187,7 @@ type UpdateRuleGroupParams struct {
 	ParentID    *int64 `json:"parent_id"`
 	Name        string `json:"name"`
 	Icon        []byte `json:"icon"`
-	Enabled     bool   `json:"enabled"`
+	IsActive    bool   `json:"is_active"`
 	ID          int64  `json:"id"`
 	WorkspaceID int64  `json:"workspace_id"`
 	UserID      int64  `json:"user_id"`
@@ -1199,7 +1199,7 @@ type UpdateRuleGroupRow struct {
 	ParentID    *int64    `json:"parent_id"`
 	Name        string    `json:"name"`
 	Icon        []byte    `json:"icon"`
-	Enabled     bool      `json:"enabled"`
+	IsActive    bool      `json:"is_active"`
 	ScheduleID  *int64    `json:"schedule_id"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -1210,7 +1210,7 @@ func (q *Queries) UpdateRuleGroup(ctx context.Context, arg UpdateRuleGroupParams
 		arg.ParentID,
 		arg.Name,
 		arg.Icon,
-		arg.Enabled,
+		arg.IsActive,
 		arg.ID,
 		arg.WorkspaceID,
 		arg.UserID,
@@ -1222,7 +1222,7 @@ func (q *Queries) UpdateRuleGroup(ctx context.Context, arg UpdateRuleGroupParams
 		&i.ParentID,
 		&i.Name,
 		&i.Icon,
-		&i.Enabled,
+		&i.IsActive,
 		&i.ScheduleID,
 		&i.CreatedAt,
 		&i.UpdatedAt,

@@ -40,7 +40,7 @@ type DeviceGroup struct {
 type DeviceGroupRuleGroup struct {
 	DeviceGroupID int64      `json:"device_group_id"`
 	RuleGroupID   int64      `json:"rule_group_id"`
-	Enabled       bool       `json:"enabled"`
+	Override      string     `json:"override"`
 	ScheduleID    *int64     `json:"schedule_id"`
 	DeletedAt     *time.Time `json:"deleted_at"`
 }
@@ -48,8 +48,7 @@ type DeviceGroupRuleGroup struct {
 type DeviceRule struct {
 	DeviceID   int64      `json:"device_id"`
 	RuleID     int64      `json:"rule_id"`
-	Mode       string     `json:"mode"`
-	Enabled    bool       `json:"enabled"`
+	Override   string     `json:"override"`
 	ScheduleID *int64     `json:"schedule_id"`
 	DeletedAt  *time.Time `json:"deleted_at"`
 }
@@ -57,8 +56,7 @@ type DeviceRule struct {
 type DeviceRuleGroup struct {
 	DeviceID    int64      `json:"device_id"`
 	RuleGroupID int64      `json:"rule_group_id"`
-	Mode        string     `json:"mode"`
-	Enabled     bool       `json:"enabled"`
+	Override    string     `json:"override"`
 	ScheduleID  *int64     `json:"schedule_id"`
 	DeletedAt   *time.Time `json:"deleted_at"`
 }
@@ -76,7 +74,7 @@ type Rule struct {
 	WorkspaceID    int64      `json:"workspace_id"`
 	Name           string     `json:"name"`
 	Icon           []byte     `json:"icon"`
-	Enabled        bool       `json:"enabled"`
+	IsActive       bool       `json:"is_active"`
 	Collection     string     `json:"collection"`
 	Action         string     `json:"action"`
 	ConditionType  string     `json:"condition_type"`
@@ -93,7 +91,7 @@ type RuleGroup struct {
 	ParentID    *int64     `json:"parent_id"`
 	Name        string     `json:"name"`
 	Icon        []byte     `json:"icon"`
-	Enabled     bool       `json:"enabled"`
+	IsActive    bool       `json:"is_active"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 	DeletedAt   *time.Time `json:"deleted_at"`

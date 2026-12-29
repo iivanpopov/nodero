@@ -321,28 +321,6 @@ func (q *Queries) GetDeviceGroupsByWorkspaceID(ctx context.Context, arg GetDevic
 	return items, nil
 }
 
-const isWorkspaceMember = `-- name: IsWorkspaceMember :one
-SELECT EXISTS(
-    SELECT 1
-    FROM workspace_members
-    WHERE
-        workspace_id = $1
-        AND user_id = $2
-)
-`
-
-type IsWorkspaceMemberParams struct {
-	WorkspaceID int64 `json:"workspace_id"`
-	UserID      int64 `json:"user_id"`
-}
-
-func (q *Queries) IsWorkspaceMember(ctx context.Context, arg IsWorkspaceMemberParams) (bool, error) {
-	row := q.db.QueryRow(ctx, isWorkspaceMember, arg.WorkspaceID, arg.UserID)
-	var exists bool
-	err := row.Scan(&exists)
-	return exists, err
-}
-
 const updateDeviceGroup = `-- name: UpdateDeviceGroup :one
 UPDATE device_groups dg
 SET name = $1

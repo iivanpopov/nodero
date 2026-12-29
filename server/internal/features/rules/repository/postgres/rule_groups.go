@@ -55,7 +55,7 @@ func (r *RulesRepository) GetRuleGroupTree(ctx context.Context, workspaceID int6
 	return out, nil
 }
 
-func (r *RulesRepository) CreateRuleGroup(ctx context.Context, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, enabled bool) (*domain.RuleGroup, error) {
+func (r *RulesRepository) CreateRuleGroup(ctx context.Context, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, is_active bool) (*domain.RuleGroup, error) {
 	rawIcon, err := marshalIcon(icon)
 	if err != nil {
 		return nil, err
@@ -68,7 +68,7 @@ func (r *RulesRepository) CreateRuleGroup(ctx context.Context, workspaceID, user
 		ParentID: parentID,
 		Name:     name,
 		Icon:     rawIcon,
-		Enabled:  enabled,
+		IsActive: is_active,
 		UserID:   userID,
 	})
 	if err != nil {
@@ -81,7 +81,7 @@ func (r *RulesRepository) CreateRuleGroup(ctx context.Context, workspaceID, user
 	return &group, nil
 }
 
-func (r *RulesRepository) UpdateRuleGroup(ctx context.Context, id, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, enabled bool) (*domain.RuleGroup, error) {
+func (r *RulesRepository) UpdateRuleGroup(ctx context.Context, id, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, is_active bool) (*domain.RuleGroup, error) {
 	rawIcon, err := marshalIcon(icon)
 	if err != nil {
 		return nil, err
@@ -93,7 +93,7 @@ func (r *RulesRepository) UpdateRuleGroup(ctx context.Context, id, workspaceID, 
 		ParentID:    parentID,
 		Name:        name,
 		Icon:        rawIcon,
-		Enabled:     enabled,
+		IsActive:    is_active,
 		ID:          id,
 		WorkspaceID: workspaceID,
 		UserID:      userID,
@@ -122,6 +122,9 @@ func (r *RulesRepository) DeleteRuleGroups(ctx context.Context, workspaceID int6
 	})
 	if err != nil {
 		return 0, fmt.Errorf("delete rule groups: %w", r.mapError(err))
+	}
+	if err := q.DeleteBindingsForRuleGroups(opCtx, ids); err != nil {
+		return 0, fmt.Errorf("delete group bindings: %w", r.mapError(err))
 	}
 	return rows, nil
 }

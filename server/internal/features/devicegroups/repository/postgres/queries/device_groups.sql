@@ -1,12 +1,3 @@
--- name: IsWorkspaceMember :one
-SELECT EXISTS(
-    SELECT 1
-    FROM workspace_members
-    WHERE
-        workspace_id = $1
-        AND user_id = $2
-);
-
 -- name: DeviceGroupExistsForUser :one
 SELECT EXISTS(
     SELECT 1

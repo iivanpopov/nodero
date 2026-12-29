@@ -43,7 +43,7 @@ type CreateRuleGroupRequest struct {
 		ParentID *int64   `json:"parent_id,omitempty"`
 		Name     string   `json:"name" minLength:"1" maxLength:"128"`
 		Icon     *IconDTO `json:"icon,omitempty"`
-		Enabled  *bool    `json:"enabled,omitempty"`
+		IsActive *bool    `json:"is_active,omitempty"`
 	}
 }
 
@@ -57,12 +57,12 @@ func (h *RulesHTTPHandler) CreateRuleGroup(ctx context.Context, req *CreateRuleG
 		return nil, response.Error(ctx, err, "unauthorized")
 	}
 
-	enabled := true
-	if req.Body.Enabled != nil {
-		enabled = *req.Body.Enabled
+	is_active := true
+	if req.Body.IsActive != nil {
+		is_active = *req.Body.IsActive
 	}
 
-	created, err := h.service.CreateRuleGroup(ctx, req.WorkspaceID, session.UserID, req.Body.ParentID, req.Body.Name, iconToDomain(req.Body.Icon), enabled)
+	created, err := h.service.CreateRuleGroup(ctx, req.WorkspaceID, session.UserID, req.Body.ParentID, req.Body.Name, iconToDomain(req.Body.Icon), is_active)
 	if err != nil {
 		return nil, ruleGroupHTTPError(ctx, err, "workspace or parent rule group not found", "failed to create rule group")
 	}
@@ -77,7 +77,7 @@ type UpdateRuleGroupRequest struct {
 		ParentID *int64   `json:"parent_id,omitempty"`
 		Name     string   `json:"name" minLength:"1" maxLength:"128"`
 		Icon     *IconDTO `json:"icon,omitempty"`
-		Enabled  bool     `json:"enabled"`
+		IsActive bool     `json:"is_active"`
 	}
 }
 
@@ -87,7 +87,7 @@ func (h *RulesHTTPHandler) UpdateRuleGroup(ctx context.Context, req *UpdateRuleG
 		return nil, response.Error(ctx, err, "unauthorized")
 	}
 
-	updated, err := h.service.UpdateRuleGroup(ctx, req.ID, req.WorkspaceID, session.UserID, req.Body.ParentID, req.Body.Name, iconToDomain(req.Body.Icon), req.Body.Enabled)
+	updated, err := h.service.UpdateRuleGroup(ctx, req.ID, req.WorkspaceID, session.UserID, req.Body.ParentID, req.Body.Name, iconToDomain(req.Body.Icon), req.Body.IsActive)
 	if err != nil {
 		return nil, ruleGroupHTTPError(ctx, err, "rule group not found", "failed to update rule group")
 	}

@@ -65,7 +65,7 @@ func (r *RulesRepository) CreateRule(ctx context.Context, workspaceID, userID in
 		ID:             workspaceID,
 		Name:           rule.Name,
 		Icon:           rawIcon,
-		Enabled:        rule.Enabled,
+		IsActive:       rule.IsActive,
 		Collection:     string(rule.Collection),
 		Action:         string(rule.Action),
 		ConditionType:  string(rule.ConditionType),
@@ -98,7 +98,7 @@ func (r *RulesRepository) UpdateRule(ctx context.Context, id, workspaceID, userI
 	row, err := r.queries(opCtx).UpdateRule(opCtx, sqlc.UpdateRuleParams{
 		Name:           rule.Name,
 		Icon:           rawIcon,
-		Enabled:        rule.Enabled,
+		IsActive:       rule.IsActive,
 		Collection:     string(rule.Collection),
 		Action:         string(rule.Action),
 		ConditionType:  string(rule.ConditionType),
@@ -182,6 +182,9 @@ func (r *RulesRepository) DeleteRule(ctx context.Context, id, workspaceID, userI
 	}
 	if rows == 0 {
 		return fmt.Errorf("delete rule: %w", apperr.ErrNotFound)
+	}
+	if err := q.DeleteBindingsForRule(opCtx, id); err != nil {
+		return fmt.Errorf("delete rule bindings: %w", r.mapError(err))
 	}
 	if _, err := q.DeleteRuleGroupLinksByRuleID(opCtx, id); err != nil {
 		return fmt.Errorf("delete rule links: %w", r.mapError(err))

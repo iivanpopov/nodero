@@ -8,13 +8,24 @@ import (
 
 type RulesRepository interface {
 	WithinTransaction(ctx context.Context, fn func(ctx context.Context) error) error
+	WithinReadSnapshot(ctx context.Context, fn func(ctx context.Context) error) error
 	IsWorkspaceMember(ctx context.Context, workspaceID, userID int64) (bool, error)
+
+	ListSchedules(ctx context.Context, workspaceID int64) ([]domain.Schedule, error)
+	SaveSchedule(ctx context.Context, workspaceID int64, schedule domain.Schedule) (domain.Schedule, error)
+	DeleteSchedule(ctx context.Context, workspaceID, id int64) error
+	LockSchedule(ctx context.Context, workspaceID, id int64) error
+	ReadPolicyScope(ctx context.Context, workspaceID, id int64, forDevice bool) (domain.PolicyScope, error)
+	LockPolicyScope(ctx context.Context, workspaceID, id int64, forDevice bool) (domain.PolicyScope, error)
+	ListBindings(ctx context.Context, scope domain.PolicyScope) (domain.Bindings, error)
+	SetGroupPolicy(ctx context.Context, workspaceID, id int64, binding domain.Binding) error
+	SetBinding(ctx context.Context, scope domain.PolicyScope, targetID int64, isRule bool, binding domain.Binding) error
 
 	ListRuleGroups(ctx context.Context, workspaceID, userID int64) ([]domain.RuleGroup, error)
 	LockRuleGroupTree(ctx context.Context, workspaceID int64) error
 	GetRuleGroupTree(ctx context.Context, workspaceID int64) ([]domain.RuleGroupNode, error)
-	CreateRuleGroup(ctx context.Context, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, enabled bool) (*domain.RuleGroup, error)
-	UpdateRuleGroup(ctx context.Context, id, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, enabled bool) (*domain.RuleGroup, error)
+	CreateRuleGroup(ctx context.Context, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, is_active bool) (*domain.RuleGroup, error)
+	UpdateRuleGroup(ctx context.Context, id, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, is_active bool) (*domain.RuleGroup, error)
 	DeleteRuleGroups(ctx context.Context, workspaceID int64, ids []int64) (int64, error)
 
 	ListRules(ctx context.Context, workspaceID, userID int64) ([]domain.Rule, error)

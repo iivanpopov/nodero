@@ -115,12 +115,13 @@ type RuleGroupNode struct {
 }
 
 type RuleGroup struct {
+	ScheduleID  *int64
 	ID          int64
 	WorkspaceID int64
 	ParentID    *int64
 	Name        string
 	Icon        *Icon
-	Enabled     bool
+	IsActive    bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }
@@ -130,7 +131,7 @@ type Rule struct {
 	WorkspaceID    int64
 	Name           string
 	Icon           *Icon
-	Enabled        bool
+	IsActive       bool
 	Collection     RuleCollection
 	Action         RuleAction
 	ConditionType  RuleConditionType

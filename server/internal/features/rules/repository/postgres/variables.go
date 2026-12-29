@@ -9,20 +9,6 @@ import (
 	"server/internal/core/repository/db/postgres/sqlc"
 )
 
-func (r *RulesRepository) IsWorkspaceMember(ctx context.Context, workspaceID, userID int64) (bool, error) {
-	opCtx, cancel := r.withOpTimeout(ctx)
-	defer cancel()
-
-	ok, err := r.queries(opCtx).IsWorkspaceMember(opCtx, sqlc.IsWorkspaceMemberParams{
-		WorkspaceID: workspaceID,
-		UserID:      userID,
-	})
-	if err != nil {
-		return false, fmt.Errorf("check workspace member: %w", r.mapError(err))
-	}
-	return ok, nil
-}
-
 func (r *RulesRepository) ListVariables(ctx context.Context, workspaceID, userID int64) ([]domain.Variable, error) {
 	opCtx, cancel := r.withOpTimeout(ctx)
 	defer cancel()

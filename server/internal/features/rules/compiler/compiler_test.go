@@ -18,7 +18,7 @@ func pathRule(id int64, name string, collection domain.RuleCollection, action do
 	return domain.Rule{
 		ID:             id,
 		Name:           name,
-		Enabled:        true,
+		IsActive:       true,
 		Collection:     collection,
 		Action:         action,
 		ConditionType:  domain.RuleConditionPath,
@@ -387,7 +387,7 @@ func TestCompilePolicy(t *testing.T) {
 		rChrome1 := pathRule(1, "Chrome A", domain.RuleCollectionExe, domain.RuleActionDeny, `{{program_files}}\{{target}}\chrome.exe`)
 		rChrome2 := pathRule(2, "Chrome B", domain.RuleCollectionExe, domain.RuleActionDeny, `{{program_files}}//Google/CHROME.EXE`)
 		rDisabled := pathRule(3, "Disabled", domain.RuleCollectionExe, domain.RuleActionDeny, `{{missing}}\x.exe`)
-		rDisabled.Enabled = false
+		rDisabled.IsActive = false
 		rAllowChrome := pathRule(4, "Allow Chrome", domain.RuleCollectionExe, domain.RuleActionAllow, `{{program_files}}\Google\chrome.exe`)
 		rScriptChrome := pathRule(5, "Script Chrome", domain.RuleCollectionScript, domain.RuleActionDeny, `{{program_files}}\Google\chrome.exe`)
 		rOtherSID := pathRule(6, "Users SID", domain.RuleCollectionExe, domain.RuleActionDeny, `{{program_files}}\Google\chrome.exe`)
@@ -458,7 +458,7 @@ func TestCompilePolicy(t *testing.T) {
 		hashA := domain.Rule{
 			ID:             1,
 			Name:           "Hash A",
-			Enabled:        true,
+			IsActive:       true,
 			Collection:     domain.RuleCollectionExe,
 			Action:         domain.RuleActionDeny,
 			ConditionType:  domain.RuleConditionHash,
@@ -470,7 +470,7 @@ func TestCompilePolicy(t *testing.T) {
 		hashB := domain.Rule{
 			ID:             2,
 			Name:           "Hash B",
-			Enabled:        true,
+			IsActive:       true,
 			Collection:     domain.RuleCollectionExe,
 			Action:         domain.RuleActionDeny,
 			ConditionType:  domain.RuleConditionHash,
@@ -482,7 +482,7 @@ func TestCompilePolicy(t *testing.T) {
 		pubA := domain.Rule{
 			ID:             3,
 			Name:           "Pub A",
-			Enabled:        true,
+			IsActive:       true,
 			Collection:     domain.RuleCollectionAppx,
 			Action:         domain.RuleActionDeny,
 			ConditionType:  domain.RuleConditionPublisher,
@@ -494,7 +494,7 @@ func TestCompilePolicy(t *testing.T) {
 		pubB := domain.Rule{
 			ID:             4,
 			Name:           "Pub B",
-			Enabled:        true,
+			IsActive:       true,
 			Collection:     domain.RuleCollectionAppx,
 			Action:         domain.RuleActionDeny,
 			ConditionType:  domain.RuleConditionPublisher,
