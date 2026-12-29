@@ -21,7 +21,7 @@
         cursor: pointer;
         background: transparent;
         border: 1px solid transparent;
-        border-radius: var(--rounded-md);
+        border-radius: var(--radius-sm);
         transition:
           color var(--transition-fast),
           background-color var(--transition-fast),

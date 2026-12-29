@@ -32,11 +32,12 @@
       justify-content: center;
       padding: var(--spacing-2xl) var(--spacing-xl);
       text-align: center;
-      border-radius: var(--rounded-lg);
+      border-radius: var(--radius-lg);
 
       &[data-variant="dashed"] {
-        background-color: color-mix(in oklab, var(--surface) 40%, transparent);
-        border: 1px dashed var(--border);
+        padding: var(--spacing-xl) var(--spacing-lg);
+        background-color: transparent;
+        border: 1px dashed var(--border-control);
       }
 
       &[data-variant="plain"] {

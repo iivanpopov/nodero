@@ -16,7 +16,7 @@
     attachments?: AttachmentLog
   }
 
-  let { variant = "outline", ariaDisabled = false, onClick, attachments }: Props = $props()
+  let { variant = "secondary", ariaDisabled = false, onClick, attachments }: Props = $props()
 
   const attach = $derived(createAttachmentTracker(attachments))
 </script>

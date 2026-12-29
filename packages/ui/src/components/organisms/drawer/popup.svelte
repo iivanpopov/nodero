@@ -19,7 +19,7 @@
         & [data-slot="sheet"] {
           color: var(--foreground);
           text-align: start;
-          background: var(--background);
+          background: var(--surface);
         }
 
         &[data-side="left"] [data-slot="sheet"] {

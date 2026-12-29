@@ -25,7 +25,7 @@
         cursor: pointer;
         background-color: var(--background);
         border: 1px solid var(--border-highlight);
-        border-radius: var(--rounded-full);
+        border-radius: var(--radius-full);
         transition:
           background-color var(--transition-fast) ease,
           border-color var(--transition-fast) ease;
@@ -38,18 +38,18 @@
           height: 16px;
           content: "";
           background-color: var(--muted-foreground);
-          border-radius: var(--rounded-full);
+          border-radius: var(--radius-full);
           transition:
             translate var(--transition-fast) ease,
             background-color var(--transition-fast) ease;
         }
 
         &:checked {
-          background-color: var(--brand);
-          border-color: var(--brand);
+          background-color: var(--brand-surface);
+          border-color: var(--brand-border);
 
           &::before {
-            background-color: var(--background);
+            background-color: var(--foreground);
             translate: 16px 0;
           }
 
@@ -67,19 +67,17 @@
         }
 
         &:checked:hover:not(:disabled, [aria-disabled="true"]) {
-          --switch-checked-hover: color-mix(in oklab, var(--brand) 88%, var(--foreground));
-
-          background-color: var(--switch-checked-hover);
-          border-color: var(--switch-checked-hover);
+          background-color: var(--brand-surface-hover);
+          border-color: color-mix(in oklab, var(--brand) 65%, transparent);
 
           &::before {
-            background-color: var(--background);
+            background-color: var(--foreground);
           }
         }
 
         &:focus-visible {
-          outline: 2px solid transparent;
-          border-color: var(--foreground);
+          outline: var(--focus-outline);
+          outline-offset: 2px;
         }
 
         &[data-size="sm"] {

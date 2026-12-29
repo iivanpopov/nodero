@@ -8,7 +8,7 @@ type CopyButtonContentProps =
 export type CopyButtonProps = HTMLButtonAttributes &
   CopyButtonContentProps & {
     value: string
-    variant?: "ghost" | "outline"
+    variant?: "ghost" | "secondary"
     size?: "sm" | "md"
     label?: string
     copiedLabel?: string

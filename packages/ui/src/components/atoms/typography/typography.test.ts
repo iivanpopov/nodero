@@ -15,15 +15,21 @@ import { render } from "../../../../tests/render"
 describeContract(
   { default: TypographyDefault, polymorphic: TypographyPolymorphic },
   ({ component }) => {
-    it("Should apply variant and muted tokens", () => {
-      const titleSize = resolveToken("fontSize", "--typography-xl")
-      const mutedColor = resolveToken("color", "--muted-foreground")
-      render(component, { variant: "title", muted: true })
+    it.each([
+      ["title", "--typography-xl", "500", "--foreground"],
+      ["heading", "--typography-lg", "500", "--foreground"],
+      ["body", "--typography-md", "500", "--foreground"],
+      ["description", "--typography-md", "500", "--muted-foreground"],
+      ["caption", "--typography-sm", "400", "--muted-foreground"],
+    ] as const)("Should apply %s typography tokens", (variant, size, weight, color) => {
+      render(component, { variant })
 
       const el = page.getByTestId("typography").element()
+      const style = getComputedStyle(el)
       expect(el.classList.contains("nds-typography")).toBe(true)
-      expect(getComputedStyle(el).fontSize).toBe(titleSize)
-      expect(getComputedStyle(el).color).toBe(mutedColor)
+      expect(style.fontSize).toBe(resolveToken("fontSize", size))
+      expect(style.fontWeight).toBe(weight)
+      expect(style.color).toBe(resolveToken("color", color))
     })
 
     it("Should support class, style, --style-props, and @attach", () => {

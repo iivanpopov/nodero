@@ -19,7 +19,7 @@
         background:
           linear-gradient(to top, var(--color-picker-black), transparent),
           linear-gradient(to right, var(--color-picker-white), transparent), var(--color-picker-hue);
-        border-radius: var(--rounded-md);
+        border-radius: var(--radius-md);
 
         &::after {
           position: absolute;
@@ -31,7 +31,7 @@
           content: "";
           background-color: var(--color-picker-value);
           border: 2px solid var(--color-picker-white);
-          border-radius: var(--rounded-full);
+          border-radius: var(--radius-full);
           box-shadow: var(--color-picker-thumb-ring);
           translate: -50% -50%;
         }

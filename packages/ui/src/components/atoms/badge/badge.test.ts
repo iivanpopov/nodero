@@ -13,14 +13,13 @@ import BadgePolymorphic from "../../../../tests/fixtures/badge/polymorphic.svelt
 import { render } from "../../../../tests/render"
 
 describeContract({ default: BadgeDefault, polymorphic: BadgePolymorphic }, ({ component }) => {
-  it("Should render brand variant with brand color and mono attribute", () => {
+  it("Should render primary variant with brand color", () => {
     const brandColor = resolveToken("color", "--brand")
-    render(component, { variant: "brand", mono: true })
+    render(component, { variant: "primary" })
 
     const badge = page.getByTestId("badge").element() as HTMLElement
     expect(badge.classList.contains("nds-badge")).toBe(true)
     expect(getComputedStyle(badge).color).toBe(brandColor)
-    expect(Object.hasOwn(badge.dataset, "mono")).toBe(true)
   })
 
   it("Should render danger variant with danger color", () => {

@@ -49,9 +49,7 @@
     }
   }
 
-  $effect(() => () => {
-    if (timer) clearTimeout(timer)
-  })
+  $effect(() => () => clearTimeout(timer))
 
   const handleClick: NonNullable<CopyButtonProps["onclick"]> = (event) => {
     if (ariaDisabled) return
@@ -142,7 +140,7 @@
       pointer-events: none;
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--rounded-md);
+      border-radius: var(--radius-sm);
       box-shadow: var(--shadow-overlay);
       opacity: 0;
       translate: -50% 4px;

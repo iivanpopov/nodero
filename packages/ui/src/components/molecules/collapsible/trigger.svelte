@@ -21,7 +21,7 @@
         cursor: pointer;
         user-select: none;
         list-style: none;
-        border-radius: var(--rounded-md);
+        border-radius: var(--radius-md);
 
         &::-webkit-details-marker {
           display: none;

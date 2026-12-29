@@ -15,7 +15,7 @@
         position: sticky;
         inset-block-start: 0;
         z-index: 1;
-        background-color: color-mix(in oklab, var(--surface) 72%, var(--background));
+        background-color: var(--surface);
       }
 
       .nds-table-header tr > * {

@@ -12,7 +12,7 @@
     text-align: start;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--rounded-lg);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-overlay);
     opacity: 0;
     transition-timing-function: ease-out;

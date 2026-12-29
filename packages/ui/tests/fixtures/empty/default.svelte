@@ -59,6 +59,6 @@
     data-testid="actions"
     {@attach attach("actions")}
   >
-    <Button variant="brand">Create device group</Button>
+    <Button variant="primary">Create device group</Button>
   </Empty.Actions>
 </Empty.Root>

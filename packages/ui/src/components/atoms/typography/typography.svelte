@@ -4,12 +4,11 @@
 
   import type { TypographyProps } from "./types"
 
-  let { render, children, variant = "body", muted = false, ...external }: TypographyProps = $props()
+  let { render, children, variant = "body", ...external }: TypographyProps = $props()
 
   const internal: HTMLAttributes<HTMLElement> = $derived({
     class: "nds-typography",
     "data-variant": variant,
-    "data-muted": muted || undefined,
   })
 
   let merged = $derived(mergeProps(internal, external))
@@ -34,24 +33,25 @@
       .nds-typography {
         &[data-variant="title"] {
           font-size: var(--typography-xl);
-          font-weight: 425;
+          font-weight: 500;
           line-height: 1.08;
-          letter-spacing: -0.035em;
+          letter-spacing: -0.03em;
           text-wrap: balance;
         }
 
         &[data-variant="heading"] {
           font-size: var(--typography-lg);
           font-weight: 500;
-          line-height: 1.2;
-          letter-spacing: -0.025em;
+          line-height: 1.25;
+          letter-spacing: -0.02em;
           text-wrap: balance;
         }
 
-        &[data-variant="body"] {
+        &[data-variant="body"],
+        &[data-variant="description"] {
           font-size: var(--typography-md);
           font-weight: 500;
-          line-height: 1.5;
+          line-height: 1.4;
           letter-spacing: -0.01em;
           text-wrap: pretty;
         }
@@ -60,11 +60,10 @@
           font-size: var(--typography-sm);
           font-weight: 400;
           line-height: 1.5;
-          letter-spacing: 0.01em;
         }
       }
 
-      :where(.nds-typography[data-muted]) {
+      :where(.nds-typography[data-variant="description"], .nds-typography[data-variant="caption"]) {
         color: var(--muted-foreground);
       }
     }

@@ -4,20 +4,12 @@
 
   import type { BadgeProps } from "./types"
 
-  let {
-    render,
-    children,
-    variant = "neutral",
-    size = "sm",
-    mono = false,
-    ...external
-  }: BadgeProps = $props()
+  let { render, children, variant = "default", size = "sm", ...external }: BadgeProps = $props()
 
   const internal: HTMLAttributes<HTMLSpanElement> = $derived({
     class: "nds-badge",
     "data-variant": variant,
     "data-size": size,
-    "data-mono": mono ? "" : undefined,
   })
 
   let merged = $derived(mergeProps(internal, external))
@@ -44,7 +36,7 @@
       color: var(--muted-foreground);
       white-space: nowrap;
       border: 1px solid var(--border);
-      border-radius: var(--rounded-full);
+      border-radius: var(--radius-sm);
 
       &[data-size="sm"] {
         padding: 0.25rem 0.5rem;
@@ -55,20 +47,15 @@
         font-size: var(--control-font);
       }
 
-      &[data-mono] {
-        font-family: var(--font-mono);
-        font-weight: 400;
-      }
-
-      &[data-variant="brand"] {
+      &[data-variant="primary"] {
         color: var(--brand);
-        background-color: color-mix(in oklab, var(--brand) 12%, transparent);
-        border-color: color-mix(in oklab, var(--brand) 35%, transparent);
+        background-color: var(--brand-tint);
+        border-color: var(--brand-tint-border);
       }
 
       &[data-variant="danger"] {
         color: var(--danger);
-        background-color: color-mix(in oklab, var(--danger) 12%, transparent);
+        background-color: var(--danger-surface);
         border-color: var(--danger-border);
       }
     }

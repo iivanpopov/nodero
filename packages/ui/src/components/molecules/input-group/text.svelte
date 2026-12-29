@@ -4,18 +4,10 @@
 
   import type { InputGroupTextProps } from "./types"
 
-  let {
-    mono = false,
-    selectable = false,
-    render,
-    children,
-    ...external
-  }: InputGroupTextProps = $props()
+  let { render, children, ...external }: InputGroupTextProps = $props()
 
   const internal: HTMLAttributes<HTMLSpanElement> = $derived({
     class: "nds-input-group-text",
-    "data-mono": mono ? "" : undefined,
-    "data-selectable": selectable ? "" : undefined,
   })
 
   let merged = $derived(mergeProps(internal, external))
@@ -41,11 +33,8 @@
         color: var(--foreground);
         word-break: break-all;
 
-        &[data-mono] {
+        &:is(code) {
           font-family: var(--font-mono);
-        }
-
-        &[data-selectable] {
           user-select: all;
         }
       }

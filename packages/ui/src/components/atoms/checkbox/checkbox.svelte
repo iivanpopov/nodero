@@ -3,23 +3,19 @@
 
   import type { CheckboxProps } from "./types"
 
-  let {
-    checked = $bindable(false),
-    indeterminate = $bindable(false),
-    class: className,
-    ...external
-  }: CheckboxProps = $props()
+  let { checked = $bindable(false), class: className, ...external }: CheckboxProps = $props()
 </script>
 
-<VesselCheckbox {...external} class={["nds-checkbox", className]} bind:checked bind:indeterminate />
+<VesselCheckbox {...external} class={["nds-checkbox", className]} bind:checked />
 
 <style>
   @layer nds {
     :global {
       .nds-checkbox {
-        --checkbox-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>");
-        --checkbox-dash: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><line x1='5' y1='12' x2='19' y2='12'/></svg>");
+        --checkbox-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ededed' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>");
+        --checkbox-dash: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ededed' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><line x1='5' y1='12' x2='19' y2='12'/></svg>");
 
+        position: relative;
         display: inline-grid;
         flex-shrink: 0;
         place-content: center;
@@ -30,16 +26,22 @@
         cursor: pointer;
         background-color: var(--background);
         border: 1px solid var(--border-highlight);
-        border-radius: var(--rounded-md);
+        border-radius: var(--radius-xs);
         transition:
           background-color var(--transition-fast) ease,
           border-color var(--transition-fast) ease;
+
+        &::after {
+          position: absolute;
+          inset: -10px;
+          content: "";
+        }
 
         &::before {
           inline-size: 11px;
           aspect-ratio: 1;
           content: "";
-          background-color: var(--background);
+          background-color: var(--foreground);
           mask: var(--checkbox-icon) no-repeat center / contain;
           scale: 0;
           transition: scale var(--transition-fast) ease;
@@ -48,15 +50,15 @@
         &:checked {
           --checkbox-icon: var(--checkbox-check);
 
-          background-color: var(--brand);
-          border-color: var(--brand);
+          background-color: var(--brand-surface);
+          border-color: var(--brand-border);
         }
 
         &:indeterminate {
           --checkbox-icon: var(--checkbox-dash);
 
-          background-color: var(--brand);
-          border-color: var(--brand);
+          background-color: var(--brand-surface);
+          border-color: var(--brand-border);
         }
 
         &:is(:checked, :indeterminate)::before {
@@ -69,7 +71,7 @@
         }
 
         &:focus-visible {
-          outline: 2px solid var(--foreground);
+          outline: var(--focus-outline);
           outline-offset: 2px;
         }
 

@@ -21,7 +21,7 @@
         cursor: pointer;
         background-color: var(--color-picker-swatch, var(--surface));
         border: 1px solid var(--border);
-        border-radius: var(--rounded-full);
+        border-radius: var(--radius-full);
 
         &:hover {
           border-color: var(--border-highlight);

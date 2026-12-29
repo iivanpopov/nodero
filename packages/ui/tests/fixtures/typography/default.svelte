@@ -11,18 +11,16 @@
 
   interface Props {
     variant?: TypographyProps["variant"]
-    muted?: boolean
     attachments?: AttachmentLog
   }
 
-  let { variant = "body", muted = false, attachments }: Props = $props()
+  let { variant, attachments }: Props = $props()
 
   const attach = $derived(createAttachmentTracker(attachments))
 </script>
 
 <Typography
   {variant}
-  {muted}
   class={[SVELTE_API_CLASS, SVELTE_API_CONDITIONAL_CLASS]}
   style={SVELTE_API_STYLE}
   --test-api-token="typography"

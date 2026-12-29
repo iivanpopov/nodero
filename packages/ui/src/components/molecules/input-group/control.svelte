@@ -38,6 +38,7 @@
         outline: none;
         background: transparent;
         border: 0;
+        box-shadow: none;
 
         &::placeholder {
           color: var(--muted-foreground);

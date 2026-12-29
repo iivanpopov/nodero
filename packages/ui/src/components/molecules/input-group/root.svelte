@@ -6,7 +6,7 @@
 
   let {
     size = "md",
-    variant = "outline",
+    variant = "default",
     invalid = false,
     disabled = false,
     render,
@@ -50,9 +50,9 @@
         padding-inline: var(--input-group-px);
         font-size: var(--input-group-font);
         color: var(--foreground);
-        background-color: var(--background);
-        border: 1px solid var(--border);
-        border-radius: var(--rounded-md);
+        background-color: var(--control);
+        border: 1px solid var(--border-control);
+        border-radius: var(--radius-md);
         transition:
           border-color var(--transition-fast),
           background-color var(--transition-fast);
@@ -65,7 +65,7 @@
 
         &[data-size="lg"] {
           --input-group-height: var(--control-lg);
-          --input-group-font: var(--typography-md);
+          --input-group-font: var(--control-font);
           --input-group-px: var(--spacing-lg);
         }
 
@@ -77,14 +77,14 @@
           padding-inline-end: var(--spacing-xs);
         }
 
-        &:hover:not([data-disabled], :has(:focus-visible)) {
+        &:hover:not([data-disabled], :focus-within) {
           border-color: var(--border-highlight);
         }
 
-        &:has(.nds-input-group-control:focus-visible) {
-          outline: 2px solid transparent;
-          background-color: var(--hover-subtle);
-          border-color: var(--foreground);
+        &:focus-within {
+          outline: none;
+          border-color: var(--focus-border);
+          box-shadow: var(--focus-ring);
         }
 
         &[data-invalid],
@@ -101,12 +101,13 @@
             border-color: var(--danger);
           }
 
-          &:has(.nds-input-group-control:focus-visible) {
+          &:focus-within {
             background-color: var(--hover-subtle);
-            border-color: var(--foreground);
+            border-color: var(--focus-border);
+            box-shadow: var(--focus-ring);
           }
 
-          &:hover:not([data-disabled], :has(:focus-visible)) {
+          &:hover:not([data-disabled], :focus-within) {
             background-color: var(--hover-subtle);
             border-color: transparent;
           }

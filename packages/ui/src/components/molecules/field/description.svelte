@@ -13,9 +13,9 @@
     :global(.nds-field-description) {
       max-width: 60ch;
       font-size: var(--typography-sm);
+      font-weight: 400;
       line-height: 1.5;
       color: var(--muted-foreground);
-      letter-spacing: 0.01em;
       text-wrap: pretty;
     }
   }

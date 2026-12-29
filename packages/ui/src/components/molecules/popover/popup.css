@@ -1,4 +1,10 @@
 @layer nds {
+  @position-try --nds-below-trigger {
+    justify-self: anchor-center;
+    margin-inline: var(--spacing-sm);
+    position-area: block-end span-all;
+  }
+
   .nds-popover-popup {
     gap: var(--spacing-xs);
     max-width: min(calc(100dvw - var(--spacing-lg)), 24rem);
@@ -9,14 +15,23 @@
     color: var(--foreground);
     text-align: start;
     background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--rounded-lg);
-    box-shadow: var(--shadow-overlay);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
     opacity: 0;
     transition-timing-function: ease-out;
     transition-duration: var(--transition-fast);
     transition-property: opacity, scale, overlay, display;
     transition-behavior: allow-discrete;
+
+    &[data-side="bottom"]:not([data-align="center"]) {
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        --nds-below-trigger,
+        --nds-below-trigger flip-block;
+    }
 
     @media (prefers-reduced-motion: no-preference) {
       scale: 0.97;

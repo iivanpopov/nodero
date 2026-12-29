@@ -7,7 +7,7 @@ import CheckboxDefault from "../../../../tests/fixtures/checkbox/default.svelte"
 import { render } from "../../../../tests/render"
 
 it("Should apply nds-checkbox class and animate checked and indeterminate states", async () => {
-  render(CheckboxDefault, { indeterminate: true })
+  render(CheckboxDefault, { checked: "indeterminate" })
 
   const input = page.getByTestId("checkbox").element() as HTMLInputElement
   expect(input.classList.contains("nds-checkbox")).toBe(true)

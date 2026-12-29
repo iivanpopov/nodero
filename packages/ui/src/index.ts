@@ -1,7 +1,7 @@
 export * as AlertDialog from "./components/organisms/alert-dialog"
 export { Badge, type BadgeProps } from "./components/atoms/badge"
 export { Button, type ButtonProps } from "./components/atoms/button"
-export { Checkbox, type CheckboxProps } from "./components/atoms/checkbox"
+export { Checkbox, type CheckboxProps, type CheckboxState } from "./components/atoms/checkbox"
 export * as Collapsible from "./components/molecules/collapsible"
 export * as ColorPicker from "./components/molecules/color-picker"
 export * as Combobox from "./components/molecules/combobox"

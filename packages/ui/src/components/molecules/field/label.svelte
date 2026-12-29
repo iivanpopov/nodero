@@ -14,7 +14,7 @@
       font-size: var(--typography-sm);
       font-weight: 500;
       line-height: 1.4;
-      color: var(--foreground);
+      color: var(--label-foreground);
     }
 
     :global(.nds-field[data-disabled] .nds-field-label) {

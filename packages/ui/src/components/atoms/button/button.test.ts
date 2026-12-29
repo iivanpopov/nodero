@@ -16,15 +16,15 @@ import { render } from "../../../../tests/render"
 const BUTTON_TEST_ID = "button"
 
 describeContract({ default: ButtonDefault, polymorphic: ButtonPolymorphic }, ({ component }) => {
-  it("Should render brand variant with brand background and dark foreground", () => {
-    const brandColor = resolveToken("color", "--brand")
-    const backgroundColor = resolveToken("color", "--background")
-    render(component, { variant: "brand" })
+  it("Should render primary variant with brand-surface background and light foreground", () => {
+    const brandSurfaceColor = resolveToken("color", "--brand-surface")
+    const foregroundColor = resolveToken("color", "--foreground")
+    render(component, { variant: "primary" })
     const button = page.getByTestId(BUTTON_TEST_ID).element()
 
     expect(button.classList.contains("nds-button")).toBe(true)
-    expect(getComputedStyle(button).backgroundColor).toBe(brandColor)
-    expect(getComputedStyle(button).color).toBe(backgroundColor)
+    expect(getComputedStyle(button).backgroundColor).toBe(brandSurfaceColor)
+    expect(getComputedStyle(button).color).toBe(foregroundColor)
   })
 
   it("Should render danger variant in danger color and tint on hover", async () => {

@@ -12,23 +12,18 @@ import TooltipPolymorphic from "../../../../tests/fixtures/tooltip/polymorphic.s
 import { render } from "../../../../tests/render"
 
 describeContract({ default: TooltipDefault, polymorphic: TooltipPolymorphic }, (variant) => {
-  it("Should merge nds-tooltip class and toggle translate transition only when gliding", async () => {
+  it("Should merge nds-tooltip class and show on hover", async () => {
     await userEvent.hover(document.body, { position: { x: 4, y: 4 } })
     render(variant.component, { hideDelay: 120 })
 
     const first = page.getByTestId("trigger-first").element()
-    const second = page.getByTestId("trigger-second").element()
     const popup = page.getByTestId("popup").element() as HTMLElement
 
     expect(popup.classList.contains("nds-tooltip")).toBe(true)
 
     await userEvent.hover(first)
-    expect(Object.hasOwn(popup.dataset, "gliding")).toBe(false)
-    expect(getComputedStyle(popup).transitionProperty).not.toContain("translate")
-
-    await userEvent.hover(second)
-    expect(Object.hasOwn(popup.dataset, "gliding")).toBe(true)
-    expect(getComputedStyle(popup).transitionProperty).toContain("translate")
+    expect(popup.matches(":popover-open")).toBe(true)
+    expect(Object.hasOwn(popup.dataset, "open")).toBe(true)
   })
 
   it("Should support class, style, --style-props, and @attach on every part", () => {

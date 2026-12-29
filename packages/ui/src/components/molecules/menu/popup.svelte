@@ -15,7 +15,8 @@
     :global {
       .nds-popover-popup.nds-menu-popup {
         gap: var(--spacing-xs);
-        min-width: 12rem;
+        inline-size: min(12.5rem, calc(100dvw - 16px));
+        min-inline-size: 11.875rem;
         padding: var(--spacing-xs);
 
         &:focus-visible {

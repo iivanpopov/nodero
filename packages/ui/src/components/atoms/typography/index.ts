@@ -1,2 +1,2 @@
 export { default as Typography } from "./typography.svelte"
-export type { TypographyProps } from "./types"
+export type { TypographyProps, TypographyVariant } from "./types"

@@ -18,7 +18,8 @@
     :global {
       .nds-popover-popup.nds-combobox-popup {
         gap: var(--spacing-xs);
-        min-width: 14rem;
+        min-inline-size: min(anchor-size(inline), calc(100dvw - 16px));
+        max-inline-size: calc(100dvw - 16px);
         padding: var(--spacing-xs);
 
         &:focus-visible {

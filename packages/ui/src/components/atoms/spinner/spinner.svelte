@@ -35,7 +35,7 @@
       height: var(--icon-sm);
       border: 2px solid color-mix(in oklab, currentColor 28%, transparent);
       border-top-color: currentColor;
-      border-radius: var(--rounded-full);
+      border-radius: var(--radius-full);
       animation: nds-spin 0.65s linear infinite;
 
       &[data-size="md"] {

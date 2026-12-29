@@ -49,8 +49,6 @@
     {@attach attach("control")}
   />
   <InputGroup.Text
-    mono
-    selectable
     class={apiClass}
     style={SVELTE_API_STYLE}
     --test-api-token="text"
