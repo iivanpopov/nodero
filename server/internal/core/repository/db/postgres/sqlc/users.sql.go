@@ -23,7 +23,10 @@ func (q *Queries) CreateUser(ctx context.Context, email string) (int64, error) {
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, email, created_at
+SELECT
+    id,
+    email,
+    created_at
 FROM users
 WHERE email = $1
 `
@@ -36,7 +39,10 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, email, created_at
+SELECT
+    id,
+    email,
+    created_at
 FROM users
 WHERE id = $1
 `
@@ -49,7 +55,11 @@ func (q *Queries) GetUserByID(ctx context.Context, id int64) (User, error) {
 }
 
 const userExistsByEmail = `-- name: UserExistsByEmail :one
-SELECT EXISTS(SELECT 1 FROM users WHERE email = $1)
+SELECT EXISTS(
+    SELECT 1
+    FROM users
+    WHERE email = $1
+)
 `
 
 func (q *Queries) UserExistsByEmail(ctx context.Context, email string) (bool, error) {

@@ -12,7 +12,9 @@ import (
 const countWorkspacesByUserID = `-- name: CountWorkspacesByUserID :one
 SELECT COUNT(*)
 FROM workspace_members
-WHERE user_id = $1 AND role = 'owner'
+WHERE
+    user_id = $1
+    AND role = 'owner'
 `
 
 func (q *Queries) CountWorkspacesByUserID(ctx context.Context, userID int64) (int64, error) {
@@ -63,10 +65,11 @@ func (q *Queries) CreateWorkspaceMember(ctx context.Context, arg CreateWorkspace
 const deleteWorkspace = `-- name: DeleteWorkspace :execrows
 DELETE FROM workspaces w
 USING workspace_members m
-WHERE w.id = m.workspace_id
-  AND w.id = $1
-  AND m.user_id = $2
-  AND m.role = 'owner'
+WHERE
+    w.id = m.workspace_id
+    AND w.id = $1
+    AND m.user_id = $2
+    AND m.role = 'owner'
 `
 
 type DeleteWorkspaceParams struct {
@@ -83,9 +86,12 @@ func (q *Queries) DeleteWorkspace(ctx context.Context, arg DeleteWorkspaceParams
 }
 
 const getWorkspacesByUserID = `-- name: GetWorkspacesByUserID :many
-SELECT w.id, w.name, w.created_at
-FROM workspaces w
-JOIN workspace_members m ON m.workspace_id = w.id
+SELECT
+    w.id,
+    w.name,
+    w.created_at
+FROM workspaces AS w
+INNER JOIN workspace_members AS m ON m.workspace_id = w.id
 WHERE m.user_id = $1
 `
 
@@ -124,11 +130,12 @@ func (q *Queries) LockUserForWorkspaceCreate(ctx context.Context, id int64) erro
 const updateWorkspace = `-- name: UpdateWorkspace :one
 UPDATE workspaces w
 SET name = $1
-FROM workspace_members m
-WHERE w.id = m.workspace_id
-  AND w.id = $2
-  AND m.user_id = $3
-  AND m.role = 'owner'
+FROM workspace_members AS m
+WHERE
+    w.id = m.workspace_id
+    AND w.id = $2
+    AND m.user_id = $3
+    AND m.role = 'owner'
 RETURNING w.id, w.name, w.created_at
 `
 

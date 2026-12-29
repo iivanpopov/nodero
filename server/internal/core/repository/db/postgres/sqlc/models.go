@@ -37,6 +37,32 @@ type DeviceGroup struct {
 	CreatedAt   time.Time `json:"created_at"`
 }
 
+type DeviceGroupRuleGroup struct {
+	DeviceGroupID int64      `json:"device_group_id"`
+	RuleGroupID   int64      `json:"rule_group_id"`
+	Enabled       bool       `json:"enabled"`
+	ScheduleID    *int64     `json:"schedule_id"`
+	DeletedAt     *time.Time `json:"deleted_at"`
+}
+
+type DeviceRule struct {
+	DeviceID   int64      `json:"device_id"`
+	RuleID     int64      `json:"rule_id"`
+	Mode       string     `json:"mode"`
+	Enabled    bool       `json:"enabled"`
+	ScheduleID *int64     `json:"schedule_id"`
+	DeletedAt  *time.Time `json:"deleted_at"`
+}
+
+type DeviceRuleGroup struct {
+	DeviceID    int64      `json:"device_id"`
+	RuleGroupID int64      `json:"rule_group_id"`
+	Mode        string     `json:"mode"`
+	Enabled     bool       `json:"enabled"`
+	ScheduleID  *int64     `json:"schedule_id"`
+	DeletedAt   *time.Time `json:"deleted_at"`
+}
+
 type OauthAccount struct {
 	ID             int64     `json:"id"`
 	UserID         int64     `json:"user_id"`
@@ -71,6 +97,7 @@ type RuleGroup struct {
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 	DeletedAt   *time.Time `json:"deleted_at"`
+	ScheduleID  *int64     `json:"schedule_id"`
 }
 
 type RuleGroupRule struct {
@@ -83,6 +110,15 @@ type RuleGroupRule struct {
 type RuleVariableRef struct {
 	RuleID     int64 `json:"rule_id"`
 	VariableID int64 `json:"variable_id"`
+}
+
+type Schedule struct {
+	ID          int64      `json:"id"`
+	WorkspaceID int64      `json:"workspace_id"`
+	Name        string     `json:"name"`
+	Timezone    string     `json:"timezone"`
+	Windows     []byte     `json:"windows"`
+	DeletedAt   *time.Time `json:"deleted_at"`
 }
 
 type Session struct {

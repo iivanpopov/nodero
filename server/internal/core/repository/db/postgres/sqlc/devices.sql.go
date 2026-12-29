@@ -12,17 +12,39 @@ import (
 	"github.com/google/uuid"
 )
 
+const deleteBindingsForDevice = `-- name: DeleteBindingsForDevice :exec
+WITH removed AS (
+    UPDATE device_rule_groups
+    SET deleted_at = CURRENT_TIMESTAMP
+    WHERE
+        device_id = $1
+        AND deleted_at IS NULL
+)
+
+UPDATE device_rules
+SET deleted_at = CURRENT_TIMESTAMP
+WHERE
+    device_rules.device_id = $1
+    AND device_rules.deleted_at IS NULL
+`
+
+func (q *Queries) DeleteBindingsForDevice(ctx context.Context, deviceID int64) error {
+	_, err := q.db.Exec(ctx, deleteBindingsForDevice, deviceID)
+	return err
+}
+
 const deleteDevice = `-- name: DeleteDevice :execrows
 UPDATE devices d
-SET deleted_at = NOW()
-FROM device_groups dg, workspace_members m
-WHERE d.device_group_id = dg.id
-  AND dg.workspace_id = m.workspace_id
-  AND d.id = $1
-  AND d.device_group_id = $2
-  AND dg.workspace_id = $3
-  AND m.user_id = $4
-  AND d.deleted_at IS NULL
+SET deleted_at = CURRENT_TIMESTAMP
+FROM device_groups AS dg, workspace_members AS m
+WHERE
+    d.device_group_id = dg.id
+    AND dg.workspace_id = m.workspace_id
+    AND d.id = $1
+    AND d.device_group_id = $2
+    AND dg.workspace_id = $3
+    AND m.user_id = $4
+    AND d.deleted_at IS NULL
 `
 
 type DeleteDeviceParams struct {
@@ -46,14 +68,22 @@ func (q *Queries) DeleteDevice(ctx context.Context, arg DeleteDeviceParams) (int
 }
 
 const getDevicesByDeviceGroupID = `-- name: GetDevicesByDeviceGroupID :many
-SELECT d.id, d.device_group_id, d.device_id, d.note, d.status, d.last_heartbeat_at, d.created_at
-FROM devices d
-JOIN device_groups dg ON dg.id = d.device_group_id
-JOIN workspace_members m ON m.workspace_id = dg.workspace_id
-WHERE d.device_group_id = $1
-  AND dg.workspace_id = $2
-  AND m.user_id = $3
-  AND d.deleted_at IS NULL
+SELECT
+    d.id,
+    d.device_group_id,
+    d.device_id,
+    d.note,
+    d.status,
+    d.last_heartbeat_at,
+    d.created_at
+FROM devices AS d
+INNER JOIN device_groups AS dg ON dg.id = d.device_group_id
+INNER JOIN workspace_members AS m ON m.workspace_id = dg.workspace_id
+WHERE
+    d.device_group_id = $1
+    AND dg.workspace_id = $2
+    AND m.user_id = $3
+    AND d.deleted_at IS NULL
 ORDER BY d.created_at ASC, d.id ASC
 `
 
@@ -104,9 +134,10 @@ func (q *Queries) GetDevicesByDeviceGroupID(ctx context.Context, arg GetDevicesB
 const lockStaleOnlineDevices = `-- name: LockStaleOnlineDevices :many
 SELECT id
 FROM devices
-WHERE status = 'online'
-  AND last_heartbeat_at < NOW() - INTERVAL '3 minutes'
-  AND deleted_at IS NULL
+WHERE
+    status = 'online'
+    AND last_heartbeat_at < CURRENT_TIMESTAMP - INTERVAL '3 minutes'
+    AND deleted_at IS NULL
 FOR UPDATE SKIP LOCKED
 `
 
@@ -133,8 +164,9 @@ func (q *Queries) LockStaleOnlineDevices(ctx context.Context) ([]int64, error) {
 const markDevicesOffline = `-- name: MarkDevicesOffline :execrows
 UPDATE devices
 SET status = 'offline'
-WHERE id = ANY($1::bigint[])
-  AND deleted_at IS NULL
+WHERE
+    id = ANY($1::BIGINT[])
+    AND deleted_at IS NULL
 `
 
 func (q *Queries) MarkDevicesOffline(ctx context.Context, ids []int64) (int64, error) {
@@ -148,14 +180,15 @@ func (q *Queries) MarkDevicesOffline(ctx context.Context, ids []int64) (int64, e
 const updateDeviceNote = `-- name: UpdateDeviceNote :one
 UPDATE devices d
 SET note = $1
-FROM device_groups dg, workspace_members m
-WHERE d.device_group_id = dg.id
-  AND dg.workspace_id = m.workspace_id
-  AND d.id = $2
-  AND d.device_group_id = $3
-  AND dg.workspace_id = $4
-  AND m.user_id = $5
-  AND d.deleted_at IS NULL
+FROM device_groups AS dg, workspace_members AS m
+WHERE
+    d.device_group_id = dg.id
+    AND dg.workspace_id = m.workspace_id
+    AND d.id = $2
+    AND d.device_group_id = $3
+    AND dg.workspace_id = $4
+    AND m.user_id = $5
+    AND d.deleted_at IS NULL
 RETURNING d.id, d.device_group_id, d.device_id, d.note, d.status, d.last_heartbeat_at, d.created_at
 `
 
@@ -201,21 +234,23 @@ func (q *Queries) UpdateDeviceNote(ctx context.Context, arg UpdateDeviceNotePara
 const upsertDeviceStatuses = `-- name: UpsertDeviceStatuses :exec
 INSERT INTO devices (device_group_id, device_id, status, last_heartbeat_at)
 SELECT
-    $1::bigint,
+    $1::BIGINT,
     v.device_id,
     v.status,
-    CASE WHEN v.status = 'online' THEN NOW() ELSE NULL END
-FROM jsonb_to_recordset($2::jsonb) AS v (
-    device_id UUID,
-    status    VARCHAR(16)
-)
+    CASE WHEN v.status = 'online' THEN CURRENT_TIMESTAMP ELSE NULL END
+FROM
+    JSONB_TO_RECORDSET($2::JSONB)
+        AS v (
+            device_id UUID,
+            status VARCHAR(16)
+        )
 ON CONFLICT (device_group_id, device_id) WHERE deleted_at IS NULL DO UPDATE
-SET
-    status = EXCLUDED.status,
-    last_heartbeat_at = CASE
-        WHEN EXCLUDED.status = 'online' THEN NOW()
-        ELSE devices.last_heartbeat_at
-    END
+    SET
+        status = EXCLUDED.status,
+        last_heartbeat_at = CASE
+            WHEN EXCLUDED.status = 'online' THEN CURRENT_TIMESTAMP
+            ELSE devices.last_heartbeat_at
+        END
 `
 
 type UpsertDeviceStatusesParams struct {

@@ -12,12 +12,17 @@ import (
 
 const createAPIKey = `-- name: CreateAPIKey :one
 INSERT INTO api_keys (device_group_id, key_hash, key_prefix, note)
-SELECT dg.id, $2, $3, $4
-FROM device_groups dg
-JOIN workspace_members m ON m.workspace_id = dg.workspace_id
-WHERE dg.id = $1
-  AND dg.workspace_id = $5
-  AND m.user_id = $6
+SELECT
+    dg.id,
+    $2,
+    $3,
+    $4
+FROM device_groups AS dg
+INNER JOIN workspace_members AS m ON m.workspace_id = dg.workspace_id
+WHERE
+    dg.id = $1
+    AND dg.workspace_id = $5
+    AND m.user_id = $6
 RETURNING id, device_group_id, key_prefix, note, created_at
 `
 
@@ -60,10 +65,14 @@ func (q *Queries) CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) (Cre
 
 const createDeviceGroup = `-- name: CreateDeviceGroup :one
 INSERT INTO device_groups (workspace_id, name)
-SELECT w.id, $2
-FROM workspaces w
-JOIN workspace_members m ON m.workspace_id = w.id
-WHERE w.id = $1 AND m.user_id = $3
+SELECT
+    w.id,
+    $2
+FROM workspaces AS w
+INNER JOIN workspace_members AS m ON m.workspace_id = w.id
+WHERE
+    w.id = $1
+    AND m.user_id = $3
 RETURNING id, workspace_id, name, created_at
 `
 
@@ -88,12 +97,13 @@ func (q *Queries) CreateDeviceGroup(ctx context.Context, arg CreateDeviceGroupPa
 const deleteAPIKey = `-- name: DeleteAPIKey :execrows
 DELETE FROM api_keys ak
 USING device_groups dg, workspace_members m
-WHERE ak.device_group_id = dg.id
-  AND dg.workspace_id = m.workspace_id
-  AND ak.id = $1
-  AND ak.device_group_id = $2
-  AND dg.workspace_id = $3
-  AND m.user_id = $4
+WHERE
+    ak.device_group_id = dg.id
+    AND dg.workspace_id = m.workspace_id
+    AND ak.id = $1
+    AND ak.device_group_id = $2
+    AND dg.workspace_id = $3
+    AND m.user_id = $4
 `
 
 type DeleteAPIKeyParams struct {
@@ -119,10 +129,11 @@ func (q *Queries) DeleteAPIKey(ctx context.Context, arg DeleteAPIKeyParams) (int
 const deleteDeviceGroup = `-- name: DeleteDeviceGroup :execrows
 DELETE FROM device_groups dg
 USING workspace_members m
-WHERE dg.workspace_id = m.workspace_id
-  AND dg.id = $1
-  AND dg.workspace_id = $2
-  AND m.user_id = $3
+WHERE
+    dg.workspace_id = m.workspace_id
+    AND dg.id = $1
+    AND dg.workspace_id = $2
+    AND m.user_id = $3
 `
 
 type DeleteDeviceGroupParams struct {
@@ -140,13 +151,14 @@ func (q *Queries) DeleteDeviceGroup(ctx context.Context, arg DeleteDeviceGroupPa
 }
 
 const deviceGroupExistsForUser = `-- name: DeviceGroupExistsForUser :one
-SELECT EXISTS (
+SELECT EXISTS(
     SELECT 1
-    FROM device_groups dg
-    JOIN workspace_members m ON m.workspace_id = dg.workspace_id
-    WHERE dg.id = $1
-      AND dg.workspace_id = $2
-      AND m.user_id = $3
+    FROM device_groups AS dg
+    INNER JOIN workspace_members AS m ON m.workspace_id = dg.workspace_id
+    WHERE
+        dg.id = $1
+        AND dg.workspace_id = $2
+        AND m.user_id = $3
 )
 `
 
@@ -164,7 +176,9 @@ func (q *Queries) DeviceGroupExistsForUser(ctx context.Context, arg DeviceGroupE
 }
 
 const getAPIKeyByHash = `-- name: GetAPIKeyByHash :one
-SELECT id, device_group_id
+SELECT
+    id,
+    device_group_id
 FROM api_keys
 WHERE key_hash = $1
 LIMIT 1
@@ -183,13 +197,19 @@ func (q *Queries) GetAPIKeyByHash(ctx context.Context, keyHash []byte) (GetAPIKe
 }
 
 const getAPIKeysByDeviceGroupID = `-- name: GetAPIKeysByDeviceGroupID :many
-SELECT ak.id, ak.device_group_id, ak.key_prefix, ak.note, ak.created_at
-FROM api_keys ak
-JOIN device_groups dg ON dg.id = ak.device_group_id
-JOIN workspace_members m ON m.workspace_id = dg.workspace_id
-WHERE ak.device_group_id = $1
-  AND dg.workspace_id = $2
-  AND m.user_id = $3
+SELECT
+    ak.id,
+    ak.device_group_id,
+    ak.key_prefix,
+    ak.note,
+    ak.created_at
+FROM api_keys AS ak
+INNER JOIN device_groups AS dg ON dg.id = ak.device_group_id
+INNER JOIN workspace_members AS m ON m.workspace_id = dg.workspace_id
+WHERE
+    ak.device_group_id = $1
+    AND dg.workspace_id = $2
+    AND m.user_id = $3
 ORDER BY ak.created_at DESC, ak.id DESC
 `
 
@@ -239,11 +259,24 @@ SELECT
     dg.workspace_id,
     dg.name,
     dg.created_at,
-    (SELECT COUNT(*) FROM devices d WHERE d.device_group_id = dg.id AND d.deleted_at IS NULL)::bigint AS device_count,
-    (SELECT COUNT(*) FROM api_keys ak WHERE ak.device_group_id = dg.id)::bigint AS api_key_count
-FROM device_groups dg
-JOIN workspace_members m ON m.workspace_id = dg.workspace_id
-WHERE dg.workspace_id = $1 AND m.user_id = $2
+    (
+        SELECT COUNT(*)
+        FROM devices AS d
+        WHERE
+            d.device_group_id = dg.id
+            AND d.deleted_at IS NULL
+    )::BIGINT
+        AS device_count,
+    (
+        SELECT COUNT(*)
+        FROM api_keys AS ak
+        WHERE ak.device_group_id = dg.id
+    )::BIGINT AS api_key_count
+FROM device_groups AS dg
+INNER JOIN workspace_members AS m ON m.workspace_id = dg.workspace_id
+WHERE
+    dg.workspace_id = $1
+    AND m.user_id = $2
 ORDER BY dg.created_at ASC, dg.id ASC
 `
 
@@ -289,10 +322,12 @@ func (q *Queries) GetDeviceGroupsByWorkspaceID(ctx context.Context, arg GetDevic
 }
 
 const isWorkspaceMember = `-- name: IsWorkspaceMember :one
-SELECT EXISTS (
+SELECT EXISTS(
     SELECT 1
     FROM workspace_members
-    WHERE workspace_id = $1 AND user_id = $2
+    WHERE
+        workspace_id = $1
+        AND user_id = $2
 )
 `
 
@@ -311,18 +346,30 @@ func (q *Queries) IsWorkspaceMember(ctx context.Context, arg IsWorkspaceMemberPa
 const updateDeviceGroup = `-- name: UpdateDeviceGroup :one
 UPDATE device_groups dg
 SET name = $1
-FROM workspace_members m
-WHERE dg.workspace_id = m.workspace_id
-  AND dg.id = $2
-  AND dg.workspace_id = $3
-  AND m.user_id = $4
+FROM workspace_members AS m
+WHERE
+    dg.workspace_id = m.workspace_id
+    AND dg.id = $2
+    AND dg.workspace_id = $3
+    AND m.user_id = $4
 RETURNING
     dg.id,
     dg.workspace_id,
     dg.name,
     dg.created_at,
-    (SELECT COUNT(*) FROM devices d WHERE d.device_group_id = dg.id AND d.deleted_at IS NULL)::bigint AS device_count,
-    (SELECT COUNT(*) FROM api_keys ak WHERE ak.device_group_id = dg.id)::bigint AS api_key_count
+    (
+        SELECT COUNT(*)
+        FROM devices AS d
+        WHERE
+            d.device_group_id = dg.id
+            AND d.deleted_at IS NULL
+    )::BIGINT
+        AS device_count,
+    (
+        SELECT COUNT(*)
+        FROM api_keys AS ak
+        WHERE ak.device_group_id = dg.id
+    )::BIGINT AS api_key_count
 `
 
 type UpdateDeviceGroupParams struct {

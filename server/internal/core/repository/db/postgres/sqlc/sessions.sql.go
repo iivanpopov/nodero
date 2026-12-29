@@ -28,7 +28,7 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) er
 
 const deleteExpiredSessions = `-- name: DeleteExpiredSessions :exec
 DELETE FROM sessions
-WHERE expires_at <= NOW()
+WHERE expires_at <= CURRENT_TIMESTAMP
 `
 
 func (q *Queries) DeleteExpiredSessions(ctx context.Context) error {
@@ -47,9 +47,16 @@ func (q *Queries) DeleteSessionByID(ctx context.Context, id int64) error {
 }
 
 const getSessionByTokenHash = `-- name: GetSessionByTokenHash :one
-SELECT id, user_id, expires_at, last_used_at, created_at
+SELECT
+    id,
+    user_id,
+    expires_at,
+    last_used_at,
+    created_at
 FROM sessions
-WHERE token_hash = $1 AND expires_at > NOW()
+WHERE
+    token_hash = $1
+    AND expires_at > CURRENT_TIMESTAMP
 `
 
 type GetSessionByTokenHashRow struct {
@@ -75,8 +82,10 @@ func (q *Queries) GetSessionByTokenHash(ctx context.Context, tokenHash []byte) (
 
 const updateSession = `-- name: UpdateSession :exec
 UPDATE sessions
-SET expires_at = $1, last_used_at = NOW()
-WHERE id = $2 AND expires_at > NOW()
+SET expires_at = $1, last_used_at = CURRENT_TIMESTAMP
+WHERE
+    id = $2
+    AND expires_at > CURRENT_TIMESTAMP
 `
 
 type UpdateSessionParams struct {
@@ -91,8 +100,10 @@ func (q *Queries) UpdateSession(ctx context.Context, arg UpdateSessionParams) er
 
 const updateSessionLastUsedAt = `-- name: UpdateSessionLastUsedAt :exec
 UPDATE sessions
-SET last_used_at = NOW()
-WHERE id = $1 AND last_used_at < NOW() - INTERVAL '10 minutes'
+SET last_used_at = CURRENT_TIMESTAMP
+WHERE
+    id = $1
+    AND last_used_at < CURRENT_TIMESTAMP - INTERVAL '10 minutes'
 `
 
 func (q *Queries) UpdateSessionLastUsedAt(ctx context.Context, id int64) error {
