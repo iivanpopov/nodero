@@ -50,3 +50,11 @@ description = "Build and deploy the web app to the dev Cloudflare Worker"
 dir = "web"
 env = { _.file = ".env" }
 run = "vp build && cf deploy ./build --mode dev"
+
+[tasks.sql-lint]
+description = "Lint PostgreSQL queries and migrations"
+run = "uvx sqlfluff@4.6.1 lint server"
+
+[tasks.sql-fmt]
+description = "Format PostgreSQL queries and migrations and regenerate sqlc bindings"
+run = "uvx sqlfluff@4.6.1 fix server && cd server && sqlc generate"

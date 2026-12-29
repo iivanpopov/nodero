@@ -3,6 +3,10 @@ extends:
 
 pre-commit:
   jobs:
+    - name: sql-lint
+      glob: "server/**/*.sql"
+      run: mise run sql-lint
+
     - name: stylelint
       glob: "{web,packages/*}/src/**/*.{css,svelte}"
       run: ./node_modules/.bin/stylelint --allow-empty-input --fix {staged_files}
