@@ -16,19 +16,16 @@
 
   let { workspaceId, groupId, onCreated }: Props = $props()
 
+  const uid = $props.id()
+  const titleId = `${uid}-title`
+  const descriptionId = `${uid}-description`
+
   let dialog = $state<HTMLDialogElement>()
   let createdKey = $state<string | null>(null)
   const noteField = createField({ schema: apiKeyNoteSchema })
   const createApiKeyMutation = createMutation(() =>
     postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysMutationOptions(),
   )
-
-  export const open = () => {
-    createdKey = null
-    noteField.reset("")
-    dialog?.showModal()
-    noteField.focus()
-  }
 
   const handleClose = () => {
     createdKey = null
@@ -68,9 +65,12 @@
     element.focus()
   }
 
-  const uid = $props.id()
-  const titleId = `${uid}-title`
-  const descriptionId = `${uid}-description`
+  export const open = () => {
+    createdKey = null
+    noteField.reset("")
+    dialog?.showModal()
+    noteField.focus()
+  }
 </script>
 
 <Dialog.Root>
@@ -89,7 +89,7 @@
 
           <div class="body">
             <InputGroup.Root aria-label="API key">
-              <InputGroup.Text mono selectable>
+              <InputGroup.Text>
                 {#snippet render(props)}
                   <code {...props}>{createdKey}</code>
                 {/snippet}
@@ -102,7 +102,7 @@
             <div class="footer">
               <Dialog.Close>
                 {#snippet render(closeProps)}
-                  <Button {...closeProps} variant="brand" class="action" {@attach focusOnMount}>
+                  <Button {...closeProps} variant="primary" class="action" {@attach focusOnMount}>
                     Done
                   </Button>
                 {/snippet}
@@ -138,7 +138,7 @@
               </Dialog.Close>
               <Button
                 type="submit"
-                variant="brand"
+                variant="primary"
                 class="action"
                 aria-disabled={createApiKeyMutation.isPending ? "true" : undefined}
                 aria-busy={createApiKeyMutation.isPending ? "true" : undefined}

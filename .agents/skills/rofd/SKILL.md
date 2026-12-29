@@ -1,16 +1,17 @@
 ---
 name: rofd
-description: ROFD placement and dependency rules. Use to find a shared owner, design module boundaries, break import cycles, organize API contracts or separate domain logic from presentation.
+description: ROFD placement and dependency rules. Use to find a shared owner, design module boundaries, break import cycles, organize API contracts, choose between property access and destructuring or separate domain logic from presentation.
 ---
 
 # Route-Oriented Fractal Design
 
 ## Find the owner
 
-1. Identify the current consumers. Check their ancestor slices, existing domain modules and `src/common/` for an owner before adding a new unit.
-2. Keep a private implementation with its consumer. When a component needs its own files, give it a directory with an `index.ts` and put private children in its `components/`.
-3. For route-owned code, find the lowest common ancestor (LCA) in the physical `src/routes/` tree, including pathless layouts and groups. Place the shared unit in `<lca>/_/<slice>/`. For example, `shop/catalog` and `shop/favorites` share `src/routes/shop/_/`. Use `#routes/*` for cross-module imports.
-4. Put portable code in `src/common/<slice>/` only if another product could use it unchanged. A money formatter accepts currency and locale. The product chooses them.
+1. Identify the real consumers. Check the nearest component or module, ancestor slices, and `src/common/` for an owner before adding a new unit.
+2. Keep a private implementation with the narrowest owner that covers all consumers. A component can own its own requests, mutations, state, nested components, and `index.ts` without becoming a module.
+3. Group related domain pieces into a module (`<lca>/_/modules/<name>/`) when independent consumers share a public contract that hides details or keeps operations consistent—not because of file count, nesting depth, or a lint error.
+4. For route-owned code shared across routes, find the lowest common ancestor (LCA) in the physical `src/routes/` tree, including pathless layouts and groups. Place the shared unit in `<lca>/_/<slice>/`. Use layer aliases across layers and `#routes/_/*` when reaching root `src/routes/_/` from a branch.
+5. Put portable code in `src/common/<slice>/` only if another product could use it unchanged. Never move product code to `common` just to satisfy the linter. A money formatter accepts currency and locale. The product chooses them.
 
 A container without an index uses `_/` for private code shared by its children. A unit with its own `index.ts` holds private slices directly. Files directly under `src/` can also use their project's `src/routes/_/`.
 
@@ -32,6 +33,10 @@ Keep a schema private to its form or route until a second file uses it. Then lif
 
 Keep unit tests beside their source and browser tests under `test/`. Change generated output through the generator or its inputs.
 
+## Object destructuring
+
+Prefer direct property access inside functions. Keep the owner visible when reading related fields, as in `state.attached` and `state.binding.mode`. Reach for destructuring when it adds meaning, such as applying defaults, collecting rest props or unpacking model groups.
+
 ## Presentation boundary
 
 Return raw domain values and validation message keys. Format single fields at render time. For heterogeneous display lists or localized search and sorting, use a pure presentation mapper that accepts the current locale and translator. Translate imperative notifications at the call site.
@@ -43,7 +48,7 @@ Use positive boolean names and `is`, `has`, `can` or `should` for predicates. Us
 - For a public domain API, submodules, transit families or cyclic imports, read [MODULES.md](MODULES.md).
 - For manual endpoints, transport configuration or mapping DTOs from any client, read [API.md](API.md).
 - For React model hooks, compound UI or TanStack Router and Query, use `rofd-react`.
-- For Svelte reactive classes, layout state or Kit data flow, use `rofd-sveltekit`.
+- For Svelte component structure, reactive classes, layout state or Kit data flow, use `rofd-sveltekit`.
 - For CSS Modules or scoped Svelte class roles and state attributes, use `rofd-styles`.
 
 Before finishing a move, trace each changed import. Every consumer must be inside the owner's visibility boundary and access only the public contract of other units.

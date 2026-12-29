@@ -14,6 +14,10 @@
 
   let { workspace, onDeleted }: Props = $props()
 
+  const uid = $props.id()
+  const titleId = `${uid}-title`
+  const descriptionId = `${uid}-description`
+
   let deleteError = $state("")
   const deleteWorkspaceMutation = createMutation(() => deleteApiV1WorkspacesIdMutationOptions())
 
@@ -34,17 +38,13 @@
     dialog?.close()
     await onDeleted()
   }
-
-  const uid = $props.id()
-  const titleId = `${uid}-title`
-  const descriptionId = `${uid}-description`
 </script>
 
 <div class="root">
   <AlertDialog.Root id={`delete-workspace-${workspace.id}`}>
     <AlertDialog.Trigger class="action" onclick={() => (deleteError = "")}>
       {#snippet render(triggerProps)}
-        <Button {...triggerProps} variant="danger">Delete workspace</Button>
+        <Button {...triggerProps} variant="danger" size="sm">Delete workspace</Button>
       {/snippet}
     </AlertDialog.Trigger>
 

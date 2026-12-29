@@ -16,12 +16,12 @@ Rules for UI design and frontend components across `packages/ui` and `web`.
   - `--rounded-md: 4px` for controls (`Button`, `IconButton`, `Menu.Item`).
   - `--rounded-lg: 6px` for overlays (`Popover.Popup`, `Menu.Popup`, `Dialog.Popup`).
   - `--rounded-full: 999px` for pills and switches.
-- Keep `outline` buttons transparent at rest and on hover; only highlight the border to `--border-highlight`.
+- Use `--control` and `--border-control` for secondary buttons. On hover, lightly tint the background and highlight the border with `--border-highlight`.
 - Keep destructive actions (`Button` and `Menu.Item` with `variant="danger"`) in `--danger` color by default, with a `--danger` border and subtle tint on hover and focus.
 - **Standardize button variants and labels:**
-  - `variant="brand"` — single primary affirmative submit/CTA in a dialog, form, empty state, or section (`Create`, `Save`, `Done`).
+  - `variant="primary"` — single primary affirmative submit/CTA in a dialog, form, empty state, or section (`Create`, `Save`, `Done`).
   - `variant="danger"` — destructive actions (`Delete`, `Revoke`), both on the trigger and the `AlertDialog` confirmation button.
-  - `variant="outline"` — secondary standalone actions.
+  - `variant="secondary"` — secondary standalone actions.
   - `variant="ghost"` — `Cancel` in dialogs, nav/icon triggers, and footer actions inside popovers or comboboxes (e.g. `Create workspace` in the switcher dropdown).
   - **Labels:** use **verb + object** outside dialogs where context is not obvious (`Create workspace`, `Create API key`, `Delete workspace`), and a **short verb only** inside dialog/alert-dialog footers where the title already names the object (`Create`, `Save`, `Cancel`, `Done`, `Delete`, `Revoke`).
 - Use `color-mix(in oklab, ...)` rather than `in oklch` when mixing neutral colors to avoid Chromium powerless-hue tinting.
@@ -34,6 +34,21 @@ Rules for UI design and frontend components across `packages/ui` and `web`.
 - Use native HTML elements and platform APIs (`<dialog>`, `popover`, `commandfor`, `role="switch"`, `<hr aria-hidden="true">`). Target fresh Chromium; do not add legacy polyfills unless requested.
 - **Disabled controls:** use `aria-disabled="true"` so controls stay focusable, hoverable, and tappable (`cursor: auto; opacity: 0.5;`); block pointer and keyboard activation in JS (including `keyup` for Space on checkboxes), and pair pending submits with `aria-busy="true"`, `<Spinner />`, and an early `return` in the handler. Explain non-obvious disabled states (multi-field forms, permissions, limits, unmet preconditions) with visible copy or a click/tap hint (`role="status"` or `Popover` so touch devices see it). Because `@iivanpopov/vessel`'s `Button` swallows `onclick` when `aria-disabled="true"`, attach `popovertarget` natively or render the hint outside that guard when opening an explanation popover.
 - Use `min-block-size` instead of fixed `height` on controls that contain text.
+
+### Component props
+
+- Use a single `variant` prop to choose a complete visual treatment. Name variants by role. For example, `Typography` offers `title`, `heading`, `body`, `description`, and `caption`. Each defines its own size, weight, and color.
+- Expose `size` only when the component supports multiple sizes independently of its variant.
+- Keep functional states such as `disabled`, `invalid`, and `loading` separate from `variant`. Use native or ARIA attributes where applicable.
+- Avoid props that toggle individual CSS properties, such as `mono`, `muted`, `bold`, or `selectable`. Use a variant for a distinct text role or style the semantic element directly. For example, `InputGroup.Text` rendered as `<code>` uses `--font-mono` and `user-select: all`.
+
+### Overlay behavior
+
+- Keep `Popover`, `Menu`, and `Combobox` non-modal. Let the browser dismiss an auto popover and activate the outside control in the same click or tap. Do not intercept outside clicks globally.
+- When the background must be inert, use `Dialog` or `Drawer` backed by a native `<dialog>` opened with `showModal()` or `command="show-modal"`.
+- Keep `Popover`, `Menu`, and `Combobox` anchored to their triggers on every screen size. Flip to the side with room and allow scrolling when the content cannot fit.
+- Center `Dialog` and `AlertDialog` in the viewport with space around the edges. Reserve edge placement for an explicit `Drawer`.
+- Adapt dimensions, spacing, and internal layout first. Screen width alone is never a reason to change modality, replace a popover with a dialog, or turn a dialog into a bottom sheet. Any change in interaction needs a specific user need.
 
 ## Motion
 

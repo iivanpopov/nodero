@@ -18,17 +18,17 @@
 
   let query = $state("")
 
-  const groupHref = (groupId: number) =>
-    resolve("/(protected)/[workspaceId]/devices/[groupId]", {
-      workspaceId: String(workspaceId),
-      groupId: String(groupId),
-    })
-
   let filteredGroups = $derived.by(() => {
     const normalized = query.trim().toLowerCase()
     if (!normalized) return groups
     return groups.filter((deviceGroup) => deviceGroup.name.toLowerCase().includes(normalized))
   })
+
+  const groupHref = (groupId: number) =>
+    resolve("/(protected)/[workspaceId]/devices/[groupId]", {
+      workspaceId: String(workspaceId),
+      groupId: String(groupId),
+    })
 </script>
 
 <aside class="root" aria-label="Device groups">

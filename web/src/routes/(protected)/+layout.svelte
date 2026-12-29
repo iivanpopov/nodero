@@ -2,7 +2,7 @@
   import { goto } from "$app/navigation"
   import { resolve } from "$app/paths"
   import { page } from "$app/state"
-  import { Drawer, IconButton } from "@nodero/ui"
+  import { Drawer, IconButton, Tooltip } from "@nodero/ui"
   import { createQuery } from "@tanstack/svelte-query"
 
   import IconMenu from "~icons/hugeicons/menu-01"
@@ -60,45 +60,48 @@
   }
 </script>
 
-<Drawer.Root side="left">
-  <div class="root">
-    <header class="header">
-      <div class="group">
-        <Drawer.Trigger class="menu" aria-label="Open menu">
-          {#snippet render(triggerProps)}
-            <IconButton {...triggerProps} variant="ghost" size="sm">
-              <IconMenu />
-            </IconButton>
-          {/snippet}
-        </Drawer.Trigger>
+<Tooltip.Root id="app-tooltip">
+  <Drawer.Root side="left">
+    <div class="root">
+      <header class="header">
+        <div class="group">
+          <Drawer.Trigger class="menu" aria-label="Open menu">
+            {#snippet render(triggerProps)}
+              <IconButton {...triggerProps} variant="ghost" size="sm">
+                <IconMenu />
+              </IconButton>
+            {/snippet}
+          </Drawer.Trigger>
 
-        <a href={activeWorkspaceHref} class="logo">
-          <img src="/logo.svg" alt="Nodero home" width="20" height="20" />
-        </a>
-        <WorkspaceSwitcher
-          activeHref={activeWorkspaceHref}
-          onSelect={handleWorkspaceSelect}
-          onCreate={openCreateDialog}
-        />
-      </div>
+          <a href={activeWorkspaceHref} class="logo">
+            <img src="/logo.svg" alt="Nodero home" width="20" height="20" />
+          </a>
+          <WorkspaceSwitcher
+            activeHref={activeWorkspaceHref}
+            onSelect={handleWorkspaceSelect}
+            onCreate={openCreateDialog}
+          />
+        </div>
 
-      <div class="actions">
-        <UserMenu email={data.user.email} />
-      </div>
-    </header>
+        <div class="actions">
+          <UserMenu email={data.user.email} />
+        </div>
+      </header>
 
-    <NavSidebar />
-    <NavDrawer />
+      <NavSidebar />
+      <NavDrawer />
 
-    <main class="main">
-      <div class="content">
-        {@render children()}
-      </div>
-    </main>
+      <main class="main">
+        <div class="content">
+          {@render children()}
+        </div>
+      </main>
 
-    <CreateWorkspaceDialog bind:this={createDialog} onCreated={openCreatedWorkspace} />
-  </div>
-</Drawer.Root>
+      <CreateWorkspaceDialog bind:this={createDialog} onCreated={openCreatedWorkspace} />
+    </div>
+  </Drawer.Root>
+  <Tooltip.Popup />
+</Tooltip.Root>
 
 <style>
   .root {
@@ -166,7 +169,7 @@
   .main {
     grid-area: main;
     min-width: 0;
-    padding: var(--spacing-xl) var(--spacing-lg);
+    padding: var(--spacing-2xl) var(--spacing-lg);
     overflow-y: auto;
 
     &:has(:global([data-layout="split"])) {
@@ -202,6 +205,12 @@
 
     .main {
       padding: var(--spacing-lg) var(--spacing-xl);
+    }
+  }
+
+  @media (width < 40rem) {
+    .main {
+      padding: 20px 16px;
     }
   }
 

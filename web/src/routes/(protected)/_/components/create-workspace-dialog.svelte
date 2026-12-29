@@ -15,15 +15,13 @@
 
   let { onCreated }: Props = $props()
 
+  const uid = $props.id()
+  const titleId = `${uid}-title`
+  const descriptionId = `${uid}-description`
+
   let dialog = $state<HTMLDialogElement>()
   const nameField = createField({ schema: workspaceNameSchema })
   const createWorkspaceMutation = createMutation(() => postApiV1WorkspacesMutationOptions())
-
-  export const open = () => {
-    nameField.reset("")
-    dialog?.showModal()
-    nameField.focus()
-  }
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
@@ -45,9 +43,11 @@
     await onCreated(String(created.data.id))
   }
 
-  const uid = $props.id()
-  const titleId = `${uid}-title`
-  const descriptionId = `${uid}-description`
+  export const open = () => {
+    nameField.reset("")
+    dialog?.showModal()
+    nameField.focus()
+  }
 </script>
 
 <Dialog.Root>
@@ -89,7 +89,7 @@
             </Dialog.Close>
             <Button
               type="submit"
-              variant="brand"
+              variant="primary"
               class="action"
               aria-disabled={createWorkspaceMutation.isPending ? "true" : undefined}
               aria-busy={createWorkspaceMutation.isPending ? "true" : undefined}

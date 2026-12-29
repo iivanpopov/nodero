@@ -8,8 +8,8 @@
       "sourceType": "github"
     },
     "rofd": {
-      "commit": "e1ffae41cd3b429757efd97ac7a6df68f36f35f2",
-      "computedHash": "d67f168609386e34f476ed221d69beccb25d5bbeb00fc80b7813ff9b011466c0",
+      "commit": "60543f414a33b90c46fee5f93b33a1b2fca30334",
+      "computedHash": "cf59fd631596d8eca3a56fd37e71aef0679fc688e49459b4024361ca3037d2e8",
       "skillPath": "skills/rofd/SKILL.md",
       "source": "iivanpopov/rofd",
       "sourceType": "github"
@@ -22,8 +22,8 @@
       "sourceType": "github"
     },
     "rofd-sveltekit": {
-      "commit": "e1ffae41cd3b429757efd97ac7a6df68f36f35f2",
-      "computedHash": "07bc9668ca26e45a3adf5d46b3e2db12839fcb72e110d6821dde0ad2e5a58285",
+      "commit": "60543f414a33b90c46fee5f93b33a1b2fca30334",
+      "computedHash": "1c7a15c30fdb6138014d738e156a88512fe928f3f84c9fb1e8af79244bea0236",
       "skillPath": "skills/rofd-sveltekit/SKILL.md",
       "source": "iivanpopov/rofd",
       "sourceType": "github"

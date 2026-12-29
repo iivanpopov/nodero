@@ -17,6 +17,8 @@
 
   let { workspace, onRenamed }: Props = $props()
 
+  const descriptionId = $props.id()
+
   // WHY: Remounted via {#key activeWorkspace.id} so initialValue captures this workspace once.
   const nameField = createField({
     initialValue: untrack(() => workspace.name),
@@ -46,51 +48,67 @@
     nameField.reset(result.value)
     await onRenamed()
   }
-
-  const descriptionId = $props.id()
 </script>
 
-<div class="root">
-  <Field.Root invalid={nameField.isInvalid}>
-    <form class="item" onsubmit={handleSubmit} novalidate>
-      <div class="heading">
-        <Field.Label>Name</Field.Label>
-        <Field.Description id={descriptionId}>
-          Display name shown in the workspace switcher.
-        </Field.Description>
-      </div>
+<form class="card" onsubmit={handleSubmit} novalidate>
+  <div class="body">
+    <Field.Root invalid={nameField.isInvalid}>
+      <div class="item">
+        <div class="heading">
+          <Field.Label>Name</Field.Label>
+          <Field.Description id={descriptionId}>
+            Display name shown in the workspace switcher.
+          </Field.Description>
+        </div>
 
-      <div class="actions">
-        <Field.Control aria-describedby={descriptionId} name="name" maxlength={128} class="input">
-          {#snippet render(inputProps)}
-            <input {...inputProps} bind:value={nameField.value} {@attach nameField.attach} />
-          {/snippet}
-        </Field.Control>
-        <Button
-          type="submit"
-          variant="brand"
-          size="md"
-          class="action"
-          aria-disabled={
-            !nameField.isDirty || updateWorkspaceMutation.isPending ? "true" : undefined
-          }
-          aria-busy={updateWorkspaceMutation.isPending ? "true" : undefined}
-        >
-          {#if updateWorkspaceMutation.isPending}
-            <Spinner size="sm" />
-          {/if}
-          Save
-        </Button>
+        <div class="control">
+          <Field.Control aria-describedby={descriptionId} name="name" maxlength={128} class="input">
+            {#snippet render(inputProps)}
+              <input {...inputProps} bind:value={nameField.value} {@attach nameField.attach} />
+            {/snippet}
+          </Field.Control>
+          <Field.Error errors={nameField.errors} class="error" />
+        </div>
       </div>
-    </form>
-    <Field.Error errors={nameField.errors} class="error" />
-  </Field.Root>
-</div>
+    </Field.Root>
+  </div>
+
+  <div class="footer">
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      class="action"
+      aria-disabled={!nameField.isDirty || updateWorkspaceMutation.isPending ? "true" : undefined}
+      onclick={() => nameField.reset(workspace.name)}
+    >
+      Cancel
+    </Button>
+    <Button
+      type="submit"
+      variant="primary"
+      size="sm"
+      class="action"
+      aria-disabled={!nameField.isDirty || updateWorkspaceMutation.isPending ? "true" : undefined}
+      aria-busy={updateWorkspaceMutation.isPending ? "true" : undefined}
+    >
+      {#if updateWorkspaceMutation.isPending}
+        <Spinner size="sm" />
+      {/if}
+      Save
+    </Button>
+  </div>
+</form>
 
 <style>
-  .root {
+  .card {
+    overflow: hidden;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
     :global(.input) {
-      width: 16rem;
+      width: 100%;
     }
 
     :global(.action) {
@@ -99,15 +117,18 @@
 
     :global(.error) {
       font-size: var(--typography-sm);
-      text-align: end;
     }
   }
 
+  .body {
+    padding: var(--spacing-lg);
+  }
+
   .item {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
     gap: var(--spacing-xl);
-    align-items: center;
-    justify-content: space-between;
+    align-items: start;
   }
 
   .heading {
@@ -117,27 +138,26 @@
     min-width: 0;
   }
 
-  .actions {
+  .control {
     display: flex;
-    flex-shrink: 0;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-width: 0;
+  }
+
+  .footer {
+    display: flex;
     gap: var(--spacing-sm);
     align-items: center;
+    justify-content: flex-end;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-block-start: 1px solid var(--border);
   }
 
   @media (width < 40rem) {
     .item {
-      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--spacing-sm);
-      align-items: flex-start;
-    }
-
-    .actions {
-      width: 100%;
-    }
-
-    .root :global(.input) {
-      flex: 1;
-      width: auto;
     }
   }
 </style>

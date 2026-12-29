@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { IconDTO } from "#api"
 
-  import { DEFAULT_RULE_ICON_BLEND_MODE } from "../constants/rule-icon"
+  import { DEFAULT_RULE_ICON_BLEND_MODE } from "../constants/rule-icon.ts"
 
   interface Props {
     icon?: IconDTO | null
-    size?: "sm" | "md"
+    size?: "sm" | "md" | "lg"
   }
 
   let { icon, size = "md" }: Props = $props()
@@ -55,6 +55,11 @@
     &[data-size="sm"] {
       inline-size: var(--icon-sm);
       block-size: var(--icon-sm);
+    }
+
+    &[data-size="lg"] {
+      inline-size: 22px;
+      block-size: 22px;
     }
 
     &[data-kind="mask"] {

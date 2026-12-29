@@ -70,7 +70,7 @@
       <Empty.Title>No device groups</Empty.Title>
       <Empty.Description>Create a group to organize devices and API keys.</Empty.Description>
       <Empty.Actions>
-        <Button variant="brand" class="action" onclick={openCreateDialog}>
+        <Button variant="primary" class="action" onclick={openCreateDialog}>
           <IconAdd data-icon />
           New group
         </Button>
@@ -104,7 +104,7 @@
 
   .panel {
     min-width: 0;
-    padding: var(--spacing-xl) var(--spacing-lg);
+    padding: var(--spacing-2xl) var(--spacing-lg);
     overflow-y: auto;
   }
 
@@ -126,7 +126,7 @@
     }
 
     .panel {
-      padding: var(--spacing-lg) var(--spacing-xl);
+      padding: 20px 16px;
     }
   }
 </style>

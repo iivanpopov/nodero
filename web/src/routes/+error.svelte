@@ -16,7 +16,7 @@
           <h1 {...props}>404</h1>
         {/snippet}
       </Typography>
-      <Typography muted variant="body">The page you're looking for doesn't exist.</Typography>
+      <Typography variant="description">The page you're looking for doesn't exist.</Typography>
       <a href="/">Go back home</a>
     {:else}
       <h1>{page.status}: {page.error?.message}</h1>

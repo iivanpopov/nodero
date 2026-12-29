@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { Badge, Drawer, Table, Typography } from "@nodero/ui"
+  import { Badge, Code, Drawer, Empty, Table, Typography } from "@nodero/ui"
 
   import type { DeviceDTO } from "#api"
+  import PolicyGroupsPopover from "#routes/(protected)/[workspaceId]/_/components/policy-groups-popover.svelte"
 
   import DeviceDetailPanel from "./components/device-detail-panel.svelte"
   import { formatRelativeTime, formatShortUuid } from "./lib/format-device.ts"
@@ -24,13 +25,6 @@
       ? null
       : (devices.find((device) => device.id === selectedDeviceId) ?? null),
   )
-
-  $effect(() => {
-    const interval = setInterval(() => {
-      nowMs = Date.now()
-    }, 30_000)
-    return () => clearInterval(interval)
-  })
 
   const selectDevice = (deviceId: number) => {
     selectedDeviceId = deviceId
@@ -61,36 +55,51 @@
       selectedDeviceId = null
     }
   }
+
+  $effect(() => {
+    const interval = setInterval(() => {
+      nowMs = Date.now()
+    }, 30_000)
+    return () => clearInterval(interval)
+  })
 </script>
 
 <section class="root">
-  <div class="header">
-    <Typography variant="body">
-      {#snippet render(props)}
-        <h3 {...props}>Devices</h3>
-      {/snippet}
-    </Typography>
-  </div>
+  <div class="layout" data-selected={selectedDevice ? "" : undefined}>
+    <div class="content">
+      <div class="header">
+        <Typography variant="body">
+          {#snippet render(props)}
+            <h2 {...props}>Devices</h2>
+          {/snippet}
+        </Typography>
+        <PolicyGroupsPopover {workspaceId} scope="device-group" id={groupId} name="Group rules" />
+      </div>
 
-  {#if devices.length === 0}
-    <p class="empty">No devices connected yet.</p>
-  {:else}
-    <div class="layout" data-selected={selectedDevice ? "" : undefined}>
-      <div class="content">
-        <Table.Root label="Devices">
+      {#if devices.length === 0}
+        <Empty.Root variant="dashed">
+          <Empty.Description>No devices connected yet.</Empty.Description>
+        </Empty.Root>
+      {:else}
+        <Table.Root label="Devices" class="devices">
           <Table.Content>
             <Table.Header>
               <Table.Row>
                 <Table.Head>Device</Table.Head>
                 <Table.Head>Status</Table.Head>
                 <Table.Head>ID</Table.Head>
-                <Table.Head align="end">Last heartbeat</Table.Head>
+                <Table.Head align="end">Last heartbeat</Table.Head><Table.Head align="end">
+                  Policy
+                </Table.Head>
               </Table.Row>
             </Table.Header>
             <Table.Body>
               {#each devices as device (device.id)}
-                <Table.Row data-selected={selectedDevice?.id === device.id ? "" : undefined}>
-                  <Table.Cell>
+                <Table.Row
+                  class="row"
+                  data-selected={selectedDevice?.id === device.id ? "" : undefined}
+                >
+                  <Table.Cell class="cell-name">
                     <button
                       type="button"
                       class="option"
@@ -104,15 +113,15 @@
                       {/if}
                     </button>
                   </Table.Cell>
-                  <Table.Cell>
-                    <Badge variant={device.status === "online" ? "brand" : "neutral"}>
+                  <Table.Cell class="cell-status">
+                    <Badge variant={device.status === "online" ? "primary" : "default"}>
                       {device.status === "online" ? "Online" : "Offline"}
                     </Badge>
                   </Table.Cell>
-                  <Table.Cell>
-                    <code class="id">{formatShortUuid(device.device_id)}</code>
+                  <Table.Cell class="cell-id">
+                    <Code>{formatShortUuid(device.device_id)}</Code>
                   </Table.Cell>
-                  <Table.Cell align="end">
+                  <Table.Cell align="end" class="cell-date">
                     {#if device.last_heartbeat_at}
                       <time class="date" datetime={device.last_heartbeat_at}>
                         {formatRelativeTime(device.last_heartbeat_at, nowMs)}
@@ -121,29 +130,37 @@
                       <span class="muted">Never</span>
                     {/if}
                   </Table.Cell>
+                  <Table.Cell align="end" class="cell-policy">
+                    <PolicyGroupsPopover
+                      {workspaceId}
+                      scope="device"
+                      id={device.id}
+                      name={device.note || formatShortUuid(device.device_id)}
+                    />
+                  </Table.Cell>
                 </Table.Row>
               {/each}
             </Table.Body>
           </Table.Content>
         </Table.Root>
-      </div>
-
-      {#if selectedDevice}
-        <aside class="panel" aria-label="Device details">
-          {#key selectedDevice.id}
-            <DeviceDetailPanel
-              {workspaceId}
-              device={selectedDevice}
-              {nowMs}
-              onClose={closeDetails}
-              onUpdated={onChange}
-              onDeleted={handleDeleted}
-            />
-          {/key}
-        </aside>
       {/if}
     </div>
-  {/if}
+
+    {#if selectedDevice}
+      <aside class="panel" aria-label="Device details">
+        {#key selectedDevice.id}
+          <DeviceDetailPanel
+            {workspaceId}
+            device={selectedDevice}
+            {nowMs}
+            onClose={closeDetails}
+            onUpdated={onChange}
+            onDeleted={handleDeleted}
+          />
+        {/key}
+      </aside>
+    {/if}
+  </div>
 </section>
 
 <Drawer.Root
@@ -196,6 +213,9 @@
   }
 
   .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
     min-width: 0;
 
     :global(tr[data-selected]) {
@@ -219,7 +239,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: var(--rounded-md);
+    border-radius: var(--radius-md);
 
     &:hover .value,
     &:hover .muted {
@@ -237,18 +257,10 @@
 
   .panel {
     min-width: 0;
-  }
-
-  .empty {
-    font-size: var(--control-font);
-    color: var(--muted-foreground);
-  }
-
-  .id {
-    font-family: var(--font-mono);
-    font-size: var(--typography-sm);
-    color: var(--foreground);
-    white-space: nowrap;
+    padding: var(--spacing-lg);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
   }
 
   .date {
@@ -271,6 +283,81 @@
 
     .panel {
       display: none;
+    }
+  }
+
+  @media (width < 40rem) {
+    :global(.drawer) {
+      --vessel-drawer-width: 100dvw;
+    }
+
+    :global(.drawer [data-slot="sheet"]) {
+      inline-size: 100%;
+      block-size: 100dvh;
+      border-inline-start: 0;
+    }
+
+    .inner {
+      padding: var(--spacing-md) var(--spacing-md)
+        max(var(--spacing-lg), env(safe-area-inset-bottom));
+    }
+
+    .content :global(.devices table),
+    .content :global(.devices tbody) {
+      display: block;
+      inline-size: 100%;
+    }
+
+    .content :global(.devices thead) {
+      display: none;
+    }
+
+    .content :global(.devices .row) {
+      display: grid;
+      grid-template-areas:
+        "name name status"
+        "id date policy";
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 14px;
+      border-block-end: 1px solid var(--border);
+
+      &:last-child {
+        border-block-end: 0;
+      }
+    }
+
+    .content :global(.devices td) {
+      display: flex;
+      align-items: center;
+      min-inline-size: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .content :global(.devices .cell-name) {
+      grid-area: name;
+    }
+
+    .content :global(.devices .cell-status) {
+      grid-area: status;
+      justify-content: flex-end;
+    }
+
+    .content :global(.devices .cell-id) {
+      grid-area: id;
+    }
+
+    .content :global(.devices .cell-date) {
+      grid-area: date;
+      justify-content: flex-start;
+      font-size: 0.75rem;
+    }
+
+    .content :global(.devices .cell-policy) {
+      grid-area: policy;
+      justify-content: flex-end;
     }
   }
 </style>

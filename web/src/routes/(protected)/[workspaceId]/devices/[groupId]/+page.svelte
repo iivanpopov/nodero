@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation"
   import { resolve } from "$app/paths"
-  import { Button, IconButton, Menu, Popover, Typography } from "@nodero/ui"
+  import { Button, IconButton, Menu, Popover, Tooltip, Typography } from "@nodero/ui"
   import { createQuery } from "@tanstack/svelte-query"
 
   import IconArrowLeft from "~icons/hugeicons/arrow-left-01"
@@ -121,20 +121,27 @@
   </Button>
 
   <header class="header">
-    <Typography variant="heading">
-      {#snippet render(props)}
-        <h2 {...props} class="title">{activeGroup.name}</h2>
-      {/snippet}
-    </Typography>
+    <div class="heading">
+      <Typography variant="heading">
+        {#snippet render(props)}
+          <h1 {...props} class={[props.class, "title"]}>{activeGroup.name}</h1>
+        {/snippet}
+      </Typography>
+      <p class="subtitle">Manage API keys and connected devices for this group.</p>
+    </div>
 
     <Popover.Root id={`group-actions-${activeGroup.id}`}>
-      <Menu.Trigger aria-label="Device group actions">
-        {#snippet render(triggerProps)}
-          <IconButton {...triggerProps} variant="ghost" size="md">
-            <IconMore />
-          </IconButton>
+      <Tooltip.Trigger content="Device group actions">
+        {#snippet render(tooltipProps)}
+          <Menu.Trigger {...tooltipProps} aria-label="Device group actions">
+            {#snippet render(triggerProps)}
+              <IconButton {...triggerProps} variant="ghost" size="sm">
+                <IconMore />
+              </IconButton>
+            {/snippet}
+          </Menu.Trigger>
         {/snippet}
-      </Menu.Trigger>
+      </Tooltip.Trigger>
 
       <Menu.Popup align="end" class="menu">
         <Menu.Item onclick={() => renameDialog?.open()}>
@@ -194,6 +201,18 @@
       min-inline-size: 10rem;
       margin-block-start: var(--spacing-xs);
     }
+  }
+
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-width: 0;
+  }
+
+  .subtitle {
+    font-size: var(--typography-sm);
+    color: var(--muted-foreground);
   }
 
   .title {

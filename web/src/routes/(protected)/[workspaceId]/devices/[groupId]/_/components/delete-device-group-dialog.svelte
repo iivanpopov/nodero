@@ -14,16 +14,15 @@
 
   let { group, onDeleted }: Props = $props()
 
+  const uid = $props.id()
+  const titleId = `${uid}-title`
+  const descriptionId = `${uid}-description`
+
   let dialog = $state<HTMLDialogElement>()
   let deleteError = $state("")
   const deleteGroupMutation = createMutation(() =>
     deleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdMutationOptions(),
   )
-
-  export const open = () => {
-    deleteError = ""
-    dialog?.showModal()
-  }
 
   const handleConfirm = async () => {
     if (deleteGroupMutation.isPending) return
@@ -44,9 +43,10 @@
     await onDeleted(targetWorkspaceId, targetGroupId)
   }
 
-  const uid = $props.id()
-  const titleId = `${uid}-title`
-  const descriptionId = `${uid}-description`
+  export const open = () => {
+    deleteError = ""
+    dialog?.showModal()
+  }
 </script>
 
 <AlertDialog.Root id={`delete-device-group-${group.id}`}>

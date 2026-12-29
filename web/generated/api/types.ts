@@ -20,17 +20,16 @@ export type APIKeyDTO = {
   note: string;
 }
 
-export const BindingDTOModeEnum = {
+export const BindingDTOOverrideEnum = {
   INHERIT: 'inherit',
-  ATTACH: 'attach',
-  DISABLE: 'disable',
+  ON: 'on',
+  OFF: 'off',
 } as const;
 
-export type BindingDTOModeEnum = (typeof BindingDTOModeEnum)[keyof typeof BindingDTOModeEnum];
+export type BindingDTOOverrideEnum = (typeof BindingDTOOverrideEnum)[keyof typeof BindingDTOOverrideEnum];
 
 export type BindingDTO = {
-  enabled: boolean;
-  mode: BindingDTOModeEnum;
+  override: BindingDTOOverrideEnum;
   /**
    * Format: `int64`
    * @minimum 1
@@ -236,8 +235,8 @@ export type CreateRuleGroupRequestBody = {
    * @example https://example.com/schemas/CreateRuleGroupRequestBody.json
    */
   readonly $schema?: string;
-  enabled?: boolean;
   icon?: IconDTO;
+  is_active?: boolean;
   /**
    * @minLength 1
    * @maxLength 128
@@ -471,12 +470,12 @@ export type RuleGroupDTO = {
    * Format: `date-time`
    */
   created_at: string;
-  enabled: boolean;
   icon?: IconDTO;
   /**
    * Format: `int64`
    */
   id: number;
+  is_active: boolean;
   name: string;
   /**
    * Format: `int64`
@@ -510,8 +509,8 @@ export type PolicyStateDTOReasonEnum = (typeof PolicyStateDTOReasonEnum)[keyof t
 
 export type PolicyStateDTO = {
   active: boolean;
-  attached: boolean;
   binding: BindingDTO;
+  inherited_on: boolean;
   reason: PolicyStateDTOReasonEnum;
   /**
    * Format: `int64`
@@ -623,13 +622,13 @@ export type RuleDTO = {
    * Format: `date-time`
    */
   created_at: string;
-  enabled: boolean;
   group_ids: number[] | null;
   icon?: IconDTO;
   /**
    * Format: `int64`
    */
   id: number;
+  is_active: boolean;
   name: string;
   /**
    * Format: `date-time`
@@ -704,9 +703,9 @@ export type PreviewRulePayloadDTO = {
   collection: PreviewRulePayloadDTOCollectionEnum;
   condition: RuleConditionDTO;
   condition_type: PreviewRulePayloadDTOConditionTypeEnum;
-  enabled?: boolean;
   group_ids?: number[] | null;
   icon?: IconDTO;
+  is_active?: boolean;
   /**
    * @maxLength 128
    */
@@ -772,9 +771,9 @@ export type RulePayloadDTO = {
   collection: RulePayloadDTOCollectionEnum;
   condition: RuleConditionDTO;
   condition_type: RulePayloadDTOConditionTypeEnum;
-  enabled?: boolean;
   group_ids?: number[] | null;
   icon?: IconDTO;
+  is_active?: boolean;
   /**
    * @minLength 1
    * @maxLength 128
@@ -943,8 +942,8 @@ export type UpdateRuleGroupRequestBody = {
    * @example https://example.com/schemas/UpdateRuleGroupRequestBody.json
    */
   readonly $schema?: string;
-  enabled: boolean;
   icon?: IconDTO;
+  is_active: boolean;
   /**
    * @minLength 1
    * @maxLength 128

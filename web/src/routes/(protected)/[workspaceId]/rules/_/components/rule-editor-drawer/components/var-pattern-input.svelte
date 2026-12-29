@@ -3,7 +3,7 @@
 
   import type { BuiltinVariableDTO, VariableDTO } from "#api"
 
-  import { extractActiveVarQuery, tokenizePattern } from "../lib/rule-tree.ts"
+  import { extractActiveVarQuery, tokenizePattern } from "../lib/var-pattern.ts"
 
   interface Props {
     id?: string
@@ -200,12 +200,20 @@
     position: relative;
     display: grid;
     overflow: hidden;
-    background-color: var(--background);
-    border: 1px solid var(--border);
-    border-radius: var(--rounded-md);
+    background-color: var(--control);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
 
     &:focus-within {
-      border-color: var(--foreground);
+      border-color: var(--focus-border);
+      box-shadow: var(--focus-ring);
+    }
+
+    &:hover:not(:focus-within) {
+      border-color: var(--border-highlight);
     }
   }
 
@@ -254,11 +262,11 @@
     border: 0;
 
     &[data-kind="builtin"] {
-      color: var(--brand);
+      color: var(--label-foreground);
     }
 
     &[data-kind="user"] {
-      color: var(--syntax-user);
+      color: color-mix(in oklab, var(--brand) 72%, var(--muted-foreground));
     }
 
     &[data-kind="wildcard"] {
@@ -298,7 +306,7 @@
     list-style: none;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--rounded-lg);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-overlay);
   }
 
@@ -314,7 +322,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: var(--rounded-md);
+    border-radius: var(--radius-md);
 
     &:hover,
     &[data-active] {
@@ -326,11 +334,11 @@
     font-family: var(--font-mono);
 
     &[data-kind="builtin"] {
-      color: var(--brand);
+      color: var(--label-foreground);
     }
 
     &[data-kind="user"] {
-      color: var(--syntax-user);
+      color: color-mix(in oklab, var(--brand) 72%, var(--muted-foreground));
     }
   }
 

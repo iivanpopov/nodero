@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test"
 
 import { mockSession, mockWorkspaces } from "../../playwright/session"
-import { mockResponse, waitRequest, waitResponse } from "../../playwright/utils"
-import { DESIGN } from "../workspaces/constants"
+import { mockResponse, trackRequests, waitRequest, waitResponse } from "../../playwright/utils"
+import { DESIGN, MOBILE_VIEWPORT, SWITCH_BUTTON_NAME } from "../workspaces/constants"
 
 const GROUPS_PATH = `/api/v1/workspaces/${DESIGN.id}/device-groups`
 const HOME_LAB = {
@@ -207,6 +207,11 @@ test("Should list devices, edit note in the detail panel, and delete a device", 
   page,
 }) => {
   const devicePath = `${DEVICES_PATH}/${DEVICE.id}`
+  await mockResponse(page, {
+    path: `/api/v1/workspaces/${DESIGN.id}/policies/device/${DEVICE.id}`,
+    method: "GET",
+    body: { groups: [], rules: [], compiled_count: 0 },
+  })
   await mockResponse(page, { path: GROUPS_PATH, method: "GET", body: [HOME_LAB] })
   await mockResponse(page, { path: KEYS_PATH, method: "GET", body: [] })
   await mockResponse(page, { path: DEVICES_PATH, method: "GET", body: [DEVICE] })
@@ -231,7 +236,9 @@ test("Should list devices, edit note in the detail panel, and delete a device", 
     panel.getByRole("textbox", { name: "Note" }).fill(DEVICE_WITH_NOTE.note),
   ])
 
-  await expect(table.getByRole("button", { name: DEVICE_WITH_NOTE.note })).toBeVisible()
+  await expect(
+    table.getByRole("button", { name: DEVICE_WITH_NOTE.note, exact: true }),
+  ).toBeVisible()
   await expect(panel.getByRole("heading", { name: DEVICE_WITH_NOTE.note })).toBeVisible()
 
   await mockResponse(page, { path: devicePath, method: "DELETE", status: 204 })
@@ -244,4 +251,261 @@ test("Should list devices, edit note in the detail panel, and delete a device", 
   ])
 
   await expect(page.getByText("No devices connected yet.")).toBeVisible()
+})
+
+test.describe("Group rules", () => {
+  test.beforeEach(async ({ page }) => {
+    await mockResponse(page, { path: GROUPS_PATH, body: [HOME_LAB] })
+    await mockResponse(page, { path: KEYS_PATH, body: [] })
+    await mockResponse(page, { path: DEVICES_PATH, body: [] })
+    await mockResponse(page, { path: "/api/v1/workspaces/1/schedules", body: [] })
+    await mockResponse(page, {
+      path: "/api/v1/workspaces/1/policies/device-group/10",
+      body: { groups: [], rules: [] },
+    })
+    await page.goto(HOME_LAB_URL)
+  })
+
+  test("Should turn an inherited subgroup off and restore inheritance on the next click", async ({
+    page,
+  }) => {
+    const path = "/api/v1/workspaces/1/policies/device-group/10"
+    const inherited = { override: "inherit" }
+    const enabled = { override: "on" }
+    const disabled = { override: "off" }
+    const state = { active: true, inherited_on: true, reason: "Active", binding: inherited }
+    const policy = (binding: typeof inherited) => ({
+      groups: [
+        {
+          group: { id: 1, name: "Browser", is_active: true },
+          state: { ...state, inherited_on: false, binding: enabled },
+        },
+        {
+          group: { id: 2, name: "Chrome", parent_id: 1, is_active: true },
+          state: {
+            ...state,
+            binding,
+            active: binding.override !== "off",
+            reason: binding.override === "off" ? "Off: device group" : "Active",
+          },
+        },
+        { group: { id: 3, name: "Edge", parent_id: 1, is_active: true }, state },
+      ],
+      rules: [],
+    })
+    await mockResponse(page, { path, method: "GET", body: policy(inherited) })
+    await mockResponse(page, { path, method: "PUT", status: 204 })
+    const manage = page.getByRole("button", { name: "Manage rules" })
+    await manage.click()
+    const chrome = page.getByRole("checkbox", { name: /^Chrome,/ })
+    const browser = page.getByRole("checkbox", { name: /^Browser,/ })
+    await expect(chrome).toHaveAttribute("data-state", "inherited")
+
+    await mockResponse(page, { path, method: "GET", body: policy(disabled) })
+    const [off] = await Promise.all([waitRequest(page, { path, method: "PUT" }), chrome.click()])
+    expect(off.postDataJSON()).toEqual({ target: "group", target_id: 2, binding: disabled })
+    await expect(chrome).toBeEnabled()
+    await expect(chrome).not.toBeChecked()
+    await expect(browser).toHaveAttribute("aria-checked", "mixed")
+    await expect(page.getByRole("checkbox", { name: "Edge, inherited" })).toBeChecked()
+
+    await page.getByRole("button", { name: "Done", exact: true }).click()
+    await Promise.all([waitResponse(page, { path, method: "GET" }), manage.click()])
+    await expect(chrome).toHaveAttribute("data-state", "off")
+
+    await mockResponse(page, { path, method: "GET", body: policy(inherited) })
+    const [on] = await Promise.all([waitRequest(page, { path, method: "PUT" }), chrome.click()])
+    expect(on.postDataJSON()).toEqual({ target: "group", target_id: 2, binding: inherited })
+    await expect(chrome).toBeEnabled()
+    await expect(chrome).toHaveAttribute("data-state", "inherited")
+    await expect(browser).toBeChecked()
+  })
+
+  test("Should switch between the popover, menu and combobox with one click each", async ({
+    page,
+  }) => {
+    const manage = page.getByRole("button", { name: "Manage rules" })
+    const rules = page.getByText("Group rules", { exact: true })
+    const account = page.getByText("Signed in as")
+    const workspaces = page.getByRole("listbox", { name: "Workspaces" })
+
+    await manage.click()
+    await expect(rules).toBeVisible()
+    await page.getByRole("button", { name: "Account menu" }).click()
+    await expect(account).toBeVisible()
+    await expect(rules).toBeHidden()
+    await page.getByRole("button", { name: SWITCH_BUTTON_NAME }).click()
+    await expect(workspaces).toBeVisible()
+    await expect(account).toBeHidden()
+    await manage.click()
+    await expect(rules).toBeVisible()
+    await expect(workspaces).toBeHidden()
+  })
+
+  test.describe("Mobile", () => {
+    test.use({ viewport: MOBILE_VIEWPORT, hasTouch: true })
+
+    test("Should keep group rules non-modal and switch to the account menu with one tap", async ({
+      page,
+    }) => {
+      await page.getByRole("button", { name: "Manage rules" }).tap()
+      const rules = page.locator(":popover-open").getByText("Group rules", { exact: true })
+      await expect(rules).toBeVisible()
+      await page.getByRole("button", { name: "Account menu" }).tap()
+      await expect(rules).toBeHidden()
+      await expect(page.getByText("Signed in as")).toBeVisible()
+    })
+  })
+})
+
+test("Should enable a group and disable an inherited raw rule on a device", async ({ page }) => {
+  await mockResponse(page, { path: GROUPS_PATH, body: [HOME_LAB] })
+  await mockResponse(page, { path: KEYS_PATH, body: [] })
+  await mockResponse(page, { path: DEVICES_PATH, body: [DEVICE] })
+  const path = "/api/v1/workspaces/1/policies/device/201"
+  const groupPath = "/api/v1/workspaces/1/policies/device-group/10"
+  const state = {
+    active: true,
+    inherited_on: true,
+    reason: "Active",
+    binding: { override: "inherit" },
+  }
+  const group = { id: 1, name: "Browsers", is_active: true }
+  const rule = {
+    id: 2,
+    name: "Chrome",
+    condition: { path: { pattern: "{{windir}}\\chrome.exe" } },
+    collection: "exe",
+    action: "deny",
+  }
+  await mockResponse(page, { path: "/api/v1/workspaces/1/schedules", body: [] })
+  await mockResponse(page, {
+    path: groupPath,
+    method: "GET",
+    body: {
+      groups: [
+        { group, state: { ...state, active: false, inherited_on: false, reason: "Not attached" } },
+      ],
+      rules: [],
+    },
+  })
+  await mockResponse(page, { path: groupPath, method: "PUT", status: 204 })
+  await mockResponse(page, {
+    path,
+    method: "GET",
+    body: { groups: [{ group, state }], rules: [{ rule, state, group_id: 1 }] },
+  })
+  await mockResponse(page, { path, method: "PUT", status: 204 })
+  await page.goto(HOME_LAB_URL)
+  await page.getByRole("button", { name: "Manage rules", exact: true }).click()
+  const groupPopover = page.locator(".policy-popup:popover-open")
+  await Promise.all([
+    waitRequest(page, {
+      path: groupPath,
+      method: "PUT",
+      body: { target: "group", target_id: 1, binding: { override: "on" } },
+    }),
+    groupPopover.getByRole("checkbox", { name: "Browsers, off" }).click(),
+  ])
+  await groupPopover.getByRole("button", { name: "Done", exact: true }).click()
+  const devicePolicyButton = page.locator("table").getByRole("button", { name: /Policy for/ })
+  await devicePolicyButton.click()
+  const devicePopover = page.locator(".policy-popup:popover-open")
+  await devicePopover.getByRole("button", { name: "Policy for Browsers" }).click()
+  await page.getByRole("button", { name: "How to apply rules" }).click()
+  await page.getByRole("option", { name: "Turn off on this device" }).click()
+  await Promise.all([
+    waitRequest(page, {
+      path,
+      method: "PUT",
+      body: { target: "group", target_id: 1, binding: { override: "off" } },
+    }),
+    page.getByRole("button", { name: "Apply", exact: true }).click(),
+  ])
+  await devicePopover.getByRole("button", { name: "Done", exact: true }).click()
+  await page.getByRole("button", { name: "Unnamed device" }).click()
+  const panel = page.getByRole("complementary", { name: "Device details" })
+  await panel.getByText("Chrome", { exact: true }).hover()
+  await expect(page.getByRole("tooltip")).toContainText(/windir/)
+  const checkbox = panel.getByRole("checkbox", { name: "Chrome, inherited" })
+  await expect(checkbox).toHaveAttribute("aria-checked", "true")
+  await expect(checkbox).toHaveAttribute("data-state", "inherited")
+  await Promise.all([
+    waitRequest(page, {
+      path,
+      method: "PUT",
+      body: { target: "rule", target_id: 2, binding: { override: "off" } },
+    }),
+    checkbox.click(),
+  ])
+})
+
+test("Should enable only one rule inside a disabled group and show a mixed parent", async ({
+  page,
+}) => {
+  await mockResponse(page, { path: GROUPS_PATH, body: [HOME_LAB] })
+  await mockResponse(page, { path: KEYS_PATH, body: [] })
+  await mockResponse(page, { path: DEVICES_PATH, body: [DEVICE] })
+  await mockResponse(page, { path: "/api/v1/workspaces/1/schedules", body: [] })
+  const path = "/api/v1/workspaces/1/policies/device/201"
+  const off = {
+    active: false,
+    inherited_on: false,
+    reason: "Off: device",
+    binding: { override: "inherit" },
+  }
+  const groups = [
+    {
+      group: { id: 1, name: "Browsers", is_active: true },
+      state: { ...off, inherited_on: true, binding: { override: "off" } },
+    },
+  ]
+  const rules = ["Chrome", "Edge"].map((name, index) => ({
+    group_id: 1,
+    rule: {
+      id: index + 2,
+      name,
+      is_active: true,
+      condition: { path: { pattern: name } },
+      collection: "exe",
+      action: "deny",
+    },
+    state: off,
+  }))
+  await mockResponse(page, { path, method: "GET", body: { groups, rules } })
+  await mockResponse(page, { path, method: "PUT", status: 204 })
+  await page.goto(HOME_LAB_URL)
+  await page
+    .locator("table")
+    .getByRole("button", { name: /Policy for/ })
+    .click()
+  const parent = page.getByRole("checkbox", { name: /^Browsers,/ })
+  const chrome = page.getByRole("checkbox", { name: /^Chrome,/ })
+  const edge = page.getByRole("checkbox", { name: /^Edge,/ })
+  await expect(parent).not.toBeChecked()
+  await expect(chrome).toBeEnabled()
+  const requests = trackRequests(page, { path, methods: ["PUT"] })
+  const on = { ...off, active: true, reason: "Active", binding: { override: "on" } }
+  await mockResponse(page, {
+    path,
+    method: "GET",
+    body: { groups, rules: [{ ...rules[0], state: on }, rules[1]] },
+  })
+  await Promise.all([waitResponse(page, { path, method: "GET" }), chrome.click()])
+  await expect(chrome).toBeEnabled()
+  await expect(chrome).toBeChecked()
+  await expect(parent).toHaveAttribute("aria-checked", "mixed")
+  await expect(edge).not.toBeChecked()
+  expect(requests.map((request) => request.postDataJSON())).toEqual([
+    { target: "rule", target_id: 2, binding: { override: "on" } },
+  ])
+  await mockResponse(page, { path, method: "GET", body: { groups, rules } })
+  await Promise.all([waitResponse(page, { path, method: "GET" }), chrome.click()])
+  await expect(parent).not.toBeChecked()
+  await expect(edge).not.toBeChecked()
+  expect(requests[1].postDataJSON()).toEqual({
+    target: "rule",
+    target_id: 2,
+    binding: { override: "inherit" },
+  })
 })

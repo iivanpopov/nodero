@@ -17,7 +17,7 @@
         <h1 {...props}>Welcome back</h1>
       {/snippet}
     </Typography>
-    <Typography muted variant="body" class="subtitle">Sign in to your account</Typography>
+    <Typography variant="description" class="subtitle">Sign in to your account</Typography>
     <Button size="lg">
       {#snippet render(props)}
         <a href={GOOGLE_OAUTH_URL} {...props}>

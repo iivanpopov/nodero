@@ -14,8 +14,7 @@ export const APIKeyDTOSchema = v.strictObject({
 })
 
 export const bindingDTOSchema = v.strictObject({
-  enabled: v.boolean(),
-  mode: v.picklist(['inherit', 'attach', 'disable']),
+  override: v.picklist(['inherit', 'on', 'off']),
   schedule_id: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 })
 
@@ -98,8 +97,8 @@ export const iconDTOSchema = v.strictObject({
 
 export const createRuleGroupRequestBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateRuleGroupRequestBody.json'] }))),
-  enabled: v.optional(v.boolean()),
   icon: v.optional(iconDTOSchema),
+  is_active: v.optional(v.boolean()),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
   parent_id: v.optional(v.pipe(v.number(), v.integer())),
 })
@@ -173,9 +172,9 @@ export const getCurrentUserBodySchema = v.strictObject({
 export const ruleGroupDTOSchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/RuleGroupDTO.json'] }))),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
-  enabled: v.boolean(),
   icon: v.optional(iconDTOSchema),
   id: v.pipe(v.number(), v.integer()),
+  is_active: v.boolean(),
   name: v.string(),
   parent_id: v.optional(v.pipe(v.number(), v.integer())),
   schedule_id: v.optional(v.pipe(v.number(), v.integer())),
@@ -185,8 +184,8 @@ export const ruleGroupDTOSchema = v.strictObject({
 
 export const policyStateDTOSchema = v.strictObject({
   active: v.boolean(),
-  attached: v.boolean(),
   binding: bindingDTOSchema,
+  inherited_on: v.boolean(),
   reason: v.picklist(['Active', 'Not attached', 'Off: rule group', 'Off: device group', 'Off: device', 'Off: rule', 'Off: schedule']),
   schedule_id: v.optional(v.pipe(v.number(), v.integer())),
 })
@@ -226,10 +225,10 @@ export const ruleDTOSchema = v.strictObject({
   condition: ruleConditionDTOSchema,
   condition_type: v.picklist(['path', 'publisher', 'hash']),
   created_at: v.pipe(v.string(), v.isoTimestamp()),
-  enabled: v.boolean(),
   group_ids: v.nullable(v.array(v.pipe(v.number(), v.integer()))),
   icon: v.optional(iconDTOSchema),
   id: v.pipe(v.number(), v.integer()),
+  is_active: v.boolean(),
   name: v.string(),
   updated_at: v.pipe(v.string(), v.isoTimestamp()),
   user_or_group_sid: v.string(),
@@ -256,9 +255,9 @@ export const previewRulePayloadDTOSchema = v.strictObject({
   collection: v.picklist(['exe', 'script', 'msi', 'appx']),
   condition: ruleConditionDTOSchema,
   condition_type: v.picklist(['path', 'publisher', 'hash']),
-  enabled: v.optional(v.boolean()),
   group_ids: v.optional(v.nullable(v.array(v.pipe(v.number(), v.integer())))),
   icon: v.optional(iconDTOSchema),
+  is_active: v.optional(v.boolean()),
   name: v.optional(v.pipe(v.string(), v.maxLength(128))),
   user_or_group_sid: v.optional(v.pipe(v.string(), v.maxLength(64))),
 })
@@ -276,9 +275,9 @@ export const rulePayloadDTOSchema = v.strictObject({
   collection: v.picklist(['exe', 'script', 'msi', 'appx']),
   condition: ruleConditionDTOSchema,
   condition_type: v.picklist(['path', 'publisher', 'hash']),
-  enabled: v.optional(v.boolean()),
   group_ids: v.optional(v.nullable(v.array(v.pipe(v.number(), v.integer())))),
   icon: v.optional(iconDTOSchema),
+  is_active: v.optional(v.boolean()),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
   user_or_group_sid: v.optional(v.pipe(v.string(), v.maxLength(64))),
 })
@@ -338,8 +337,8 @@ export const updateDeviceStatusesRequestBodySchema = v.strictObject({
 
 export const updateRuleGroupRequestBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateRuleGroupRequestBody.json'] }))),
-  enabled: v.boolean(),
   icon: v.optional(iconDTOSchema),
+  is_active: v.boolean(),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
   parent_id: v.optional(v.pipe(v.number(), v.integer())),
 })

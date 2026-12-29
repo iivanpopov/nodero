@@ -6,12 +6,12 @@ export interface RuleIconColorPreset {
 }
 
 export const RULE_ICON_COLOR_PRESETS: readonly RuleIconColorPreset[] = [
-  { label: "White", value: "#ffffff" },
-  { label: "Muted", value: "#bcbdbc" },
-  { label: "Green", value: "#34d59a" },
-  { label: "Blue", value: "#7dd3fc" },
-  { label: "Yellow", value: "#facc15" },
-  { label: "Red", value: "#f26569" },
+  { label: "White", value: "#ededed" },
+  { label: "Muted", value: "#8f8f8f" },
+  { label: "Emerald", value: "#3ecf8e" },
+  { label: "Blue", value: "#60a5fa" },
+  { label: "Amber", value: "#e5b84b" },
+  { label: "Red", value: "#e06c75" },
 ]
 
 export interface RuleIconBlendOption {

@@ -214,11 +214,11 @@ importers:
         specifier: link:../oxlint
         version: link:../oxlint
       '@rofd/lint':
-        specifier: ^0.4.0
-        version: 0.4.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))
+        specifier: ^0.6.0
+        version: 0.6.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))
       '@rofd/stylelint':
-        specifier: ^0.2.0
-        version: 0.2.0(postcss@8.5.35)(stylelint-order@9.0.0(stylelint@18.3.0))(stylelint@18.3.0)
+        specifier: ^0.2.1
+        version: 0.2.1(postcss@8.5.35)(stylelint-order@9.0.0(stylelint@18.3.0))(stylelint@18.3.0)
       lefthook:
         specifier: ^2.3.3
         version: 2.3.3
@@ -1127,16 +1127,16 @@ packages:
     resolution: {integrity: sha512-6Ow9rLabv8I8PUJcO/elcRgihux34HpfuJGhPneuHkv2WSoarkqnSRTmnr0K0igkeDcOcpPS2CM3tZnGIIE2tA==}
     engines: {node: '>=22'}
 
-  '@rofd/lint@0.4.0':
-    resolution: {integrity: sha512-pXkoURo4TLOr+0/F3tOFtpO8mxUD29W8k8iXxsn3yh3BMDL1mttUiwzjiMRP59dFKiW7hjMvaO4r36SnDSs60Q==}
+  '@rofd/lint@0.6.0':
+    resolution: {integrity: sha512-H9Nb1rvAqSVdiw9Q3Q+ab0OBysHFvvRYkJTKNon0/B/SltNWfB9s7M/RSgnCHRl9Ne2gQ6EoQ2RcnlHl5Uu2tQ==}
     peerDependencies:
       oxlint: '>=1.0.0'
     peerDependenciesMeta:
       oxlint:
         optional: true
 
-  '@rofd/stylelint@0.2.0':
-    resolution: {integrity: sha512-3g8XYf+wl2GhbCBTJN9/p4wHIUrqRI6s5gXSiuyI8kpssdOmS/y0f6Kn7vUDozcgsUWvlyV9EQfwi3tnHFGSxQ==}
+  '@rofd/stylelint@0.2.1':
+    resolution: {integrity: sha512-GcxsV2lUBIhaBNQy/RIQNwvTNHznv6xJ0fyoWzYagNCpXBy2hmmbItidoLaXVtqN6osW2YIZWL6HqO1uvIfXNQ==}
     peerDependencies:
       stylelint: '>=16.0.0'
 
@@ -3122,11 +3122,11 @@ snapshots:
     dependencies:
       '@types/json-schema': 7.0.15
 
-  '@rofd/lint@0.4.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))':
+  '@rofd/lint@0.6.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))':
     optionalDependencies:
       oxlint: 1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))
 
-  '@rofd/stylelint@0.2.0(postcss@8.5.35)(stylelint-order@9.0.0(stylelint@18.3.0))(stylelint@18.3.0)':
+  '@rofd/stylelint@0.2.1(postcss@8.5.35)(stylelint-order@9.0.0(stylelint@18.3.0))(stylelint@18.3.0)':
     dependencies:
       postcss-html: 2.0.1(postcss@8.5.35)
       postcss-selector-parser: 7.2.1

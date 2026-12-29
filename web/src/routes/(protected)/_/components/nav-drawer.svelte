@@ -29,7 +29,7 @@
       {/snippet}
     </Drawer.Close>
 
-    <Drawer.Close aria-label="Close menu" autofocus>
+    <Drawer.Close aria-label="Close menu">
       {#snippet render(closeProps)}
         <IconButton {...closeProps} variant="ghost" size="sm">
           <IconCancel />
@@ -84,7 +84,7 @@
     font-weight: 500;
     color: var(--foreground);
     text-decoration: none;
-    border-radius: var(--rounded-md);
+    border-radius: var(--radius-md);
 
     &:focus-visible {
       text-decoration: underline;

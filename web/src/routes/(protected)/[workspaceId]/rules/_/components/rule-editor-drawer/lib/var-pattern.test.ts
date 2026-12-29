@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { extractActiveVarQuery, tokenizePattern } from "./rule-tree.ts"
+import { extractActiveVarQuery, tokenizePattern } from "./var-pattern.ts"
 
 describe("tokenizePattern", () => {
   const builtins = new Set(["local_appdata", "program_files"])

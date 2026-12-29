@@ -1,6 +1,8 @@
 <script lang="ts">
-  import { AlertDialog, Button, Spinner } from "@nodero/ui"
+  import { AlertDialog, Button, IconButton, Spinner, Tooltip } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
+
+  import IconDelete from "~icons/hugeicons/delete-02"
 
   import type { APIKeyDTO } from "#api"
   import { deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdMutationOptions } from "#api"
@@ -14,6 +16,10 @@
   }
 
   let { workspaceId, apiKey, onDeleted }: Props = $props()
+
+  const uid = $props.id()
+  const titleId = `${uid}-title`
+  const descriptionId = `${uid}-description`
 
   let deleteError = $state("")
   const deleteApiKeyMutation = createMutation(() =>
@@ -44,19 +50,21 @@
     dialog?.close()
     await onDeleted(targetWorkspaceId, targetGroupId)
   }
-
-  const uid = $props.id()
-  const titleId = `${uid}-title`
-  const descriptionId = `${uid}-description`
 </script>
 
 <div class="root">
   <AlertDialog.Root id={`delete-api-key-${apiKey.id}`}>
-    <AlertDialog.Trigger class="action" onclick={() => (deleteError = "")}>
-      {#snippet render(triggerProps)}
-        <Button {...triggerProps} variant="danger" size="sm">Revoke</Button>
+    <Tooltip.Trigger content="Revoke API key">
+      {#snippet render(tooltipProps)}
+        <AlertDialog.Trigger {...tooltipProps} class="action" onclick={() => (deleteError = "")}>
+          {#snippet render(triggerProps)}
+            <IconButton {...triggerProps} variant="ghost" size="sm" aria-label="Revoke API key">
+              <IconDelete aria-hidden="true" />
+            </IconButton>
+          {/snippet}
+        </AlertDialog.Trigger>
       {/snippet}
-    </AlertDialog.Trigger>
+    </Tooltip.Trigger>
 
     <AlertDialog.Popup
       aria-labelledby={titleId}
