@@ -22,7 +22,7 @@
     "test:e2e": "playwright test",
     "prepare": "svelte-kit sync || echo ''",
     "generate": "kubb generate",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.svelte-check.json"
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
     "@iivanpopov/arcana": "link:../../arcana",

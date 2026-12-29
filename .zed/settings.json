@@ -2,6 +2,11 @@
   "format_on_save": "on",
   "prettier": { "allowed": false },
   "lsp": {
+    "typescript-ls": {
+      "initialization_options": {
+        "runExternalCode": true
+      }
+    },
     "oxlint": {
       "initialization_options": {
         "settings": {

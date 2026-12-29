@@ -15,7 +15,7 @@
     }
   },
   "scripts": {
-    "check": "svelte-check --tsconfig ./tsconfig.svelte-check.json",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vp test run"
   },
   "dependencies": {

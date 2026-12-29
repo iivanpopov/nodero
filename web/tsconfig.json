@@ -3,5 +3,6 @@
   "compilerOptions": {
     "strict": true
   },
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
   "include": ["src", "test", "playwright.config.ts", "vite.config.ts", "cloudflare.config.ts"]
 }
