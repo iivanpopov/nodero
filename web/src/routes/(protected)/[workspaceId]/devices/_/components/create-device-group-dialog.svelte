@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as a from "@iivanpopov/arcana"
+  import { createField } from "@iivanpopov/arcana"
   import { Button, Dialog, Field, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
 
@@ -17,7 +17,7 @@
   let { workspaceId, onCreated }: Props = $props()
 
   let dialog = $state<HTMLDialogElement>()
-  const nameField = new a.Field({ schema: deviceGroupNameSchema })
+  const nameField = createField({ schema: deviceGroupNameSchema })
   const createGroupMutation = createMutation(() =>
     postApiV1WorkspacesWorkspaceIdDeviceGroupsMutationOptions(),
   )

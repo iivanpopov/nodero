@@ -15,20 +15,21 @@
     }
   },
   "scripts": {
-    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check": "svelte-check --tsconfig ./tsconfig.svelte-check.json",
     "test": "vp test run"
   },
   "dependencies": {
     "@iivanpopov/vessel": "workspace:*"
   },
   "devDependencies": {
-    "@iconify-json/hugeicons": "^1.2.36",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@iconify-json/hugeicons": "^1.2.37",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@vitest/browser-playwright": "5.1.2",
-    "playwright": "1.65.0",
+    "playwright": "1.66.1",
     "svelte": "catalog:",
-    "svelte-check": "^4.7.8",
-    "typescript": "^6.0.3",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
     "unplugin-icons": "^24.0.1",
     "vite-plus": "catalog:"
   },

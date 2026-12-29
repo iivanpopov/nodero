@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as a from "@iivanpopov/arcana"
+  import { createField } from "@iivanpopov/arcana"
   import { Button, CopyButton, Dialog, Field, InputGroup, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
 
@@ -18,7 +18,7 @@
 
   let dialog = $state<HTMLDialogElement>()
   let createdKey = $state<string | null>(null)
-  const noteField = new a.Field({ schema: apiKeyNoteSchema })
+  const noteField = createField({ schema: apiKeyNoteSchema })
   const createApiKeyMutation = createMutation(() =>
     postApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysMutationOptions(),
   )

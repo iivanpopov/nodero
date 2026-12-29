@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as a from "@iivanpopov/arcana"
+  import { createDebounce, createField } from "@iivanpopov/arcana"
   import { Badge, CopyButton, Field, IconButton, InputGroup, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
   import { untrack } from "svelte"
@@ -27,7 +27,7 @@
   let { workspaceId, device, nowMs, onClose, onUpdated, onDeleted }: Props = $props()
 
   // WHY: Remounted via {#key selectedDevice.id} so initialValue captures this device once.
-  const noteField = new a.Field({
+  const noteField = createField({
     initialValue: untrack(() => device.note),
     schema: deviceNoteSchema,
   })
@@ -71,7 +71,7 @@
     await onUpdated(targetWorkspaceId, targetGroupId)
   }
 
-  const saveNote = new a.Debounce(persistNote, 500)
+  const saveNote = createDebounce(persistNote, 500)
 
   $effect(() => () => saveNote.flush())
 

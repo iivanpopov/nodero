@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as a from "@iivanpopov/arcana"
+  import { createField } from "@iivanpopov/arcana"
   import { Button, Field, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
   import { untrack } from "svelte"
@@ -18,7 +18,7 @@
   let { workspace, onRenamed }: Props = $props()
 
   // WHY: Remounted via {#key activeWorkspace.id} so initialValue captures this workspace once.
-  const nameField = new a.Field({
+  const nameField = createField({
     initialValue: untrack(() => workspace.name),
     schema: workspaceNameSchema,
   })
