@@ -16,6 +16,7 @@ type DBTX interface {
 
 type Pool interface {
 	Executor(ctx context.Context) DBTX
+	WithinReadSnapshot(ctx context.Context, fn func(context.Context) error) error
 	WithinTransaction(ctx context.Context, fn func(ctx context.Context) error) error
 	MapError(err error) error
 	OpTimeout() time.Duration

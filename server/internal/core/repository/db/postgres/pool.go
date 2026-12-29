@@ -87,7 +87,20 @@ func (p *Pool) WithinTransaction(ctx context.Context, fn func(ctx context.Contex
 		return fn(ctx)
 	}
 
-	tx, err := p.pool.Begin(ctx)
+	return p.withTransaction(ctx, pgx.TxOptions{}, fn)
+}
+
+// WithinReadSnapshot guarantees one MVCC snapshot for all queries in fn.
+// An existing transaction may have a weaker isolation level.
+func (p *Pool) WithinReadSnapshot(ctx context.Context, fn func(context.Context) error) error {
+	if _, ok := ctx.Value(txContextKey{}).(pgx.Tx); ok {
+		return fmt.Errorf("cannot start a read snapshot inside an existing transaction")
+	}
+	return p.withTransaction(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, fn)
+}
+
+func (p *Pool) withTransaction(ctx context.Context, opts pgx.TxOptions, fn func(context.Context) error) error {
+	tx, err := p.pool.BeginTx(ctx, opts)
 	if err != nil {
 		return fmt.Errorf("begin tx: %w", err)
 	}
