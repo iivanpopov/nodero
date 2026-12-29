@@ -33,6 +33,7 @@
     </Tooltip.Trigger>
     <Tooltip.Trigger
       content="Second action"
+      placement="bottom"
       class={apiClass}
       style={SVELTE_API_STYLE}
       --test-api-token="trigger-second"

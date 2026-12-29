@@ -10,6 +10,8 @@ export type PopoverAlign = "start" | "center" | "end"
 export interface PopoverRootProps {
   id?: string
   mode?: PopoverMode
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   children?: Snippet
 }
 

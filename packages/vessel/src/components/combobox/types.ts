@@ -1,8 +1,7 @@
-import type { Snippet } from "svelte"
 import type { HTMLAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements"
 
 import type { PolymorphicProps } from "../../internal/types"
-import type { PopoverMode, PopoverPopupProps } from "../popover/types"
+import type { PopoverPopupProps, PopoverRootProps } from "../popover/types"
 
 export type {
   PopoverAlign as ComboboxAlign,
@@ -10,14 +9,9 @@ export type {
   PopoverSide as ComboboxSide,
 } from "../popover/types"
 
-export interface ComboboxRootProps {
-  id?: string
-  mode?: PopoverMode
+export interface ComboboxRootProps extends PopoverRootProps {
   value?: string
-  open?: boolean
   onValueChange?: (value: string) => void
-  onOpenChange?: (open: boolean) => void
-  children?: Snippet
 }
 
 export type ComboboxTriggerProps = Omit<HTMLButtonAttributes, "popovertargetaction"> &

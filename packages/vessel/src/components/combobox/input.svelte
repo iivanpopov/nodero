@@ -16,10 +16,7 @@
 
   const ctx = getComboboxContext()
 
-  const getOptions = () => {
-    const popup = document.querySelector(`#${CSS.escape(ctx.id)}`)
-    return getVisibleEnabledOptions(popup)
-  }
+  const getOptions = () => getVisibleEnabledOptions(ctx.popover.popup ?? null)
 
   const setActive = (option: HTMLElement | undefined) => {
     ctx.activeItemId = option?.id

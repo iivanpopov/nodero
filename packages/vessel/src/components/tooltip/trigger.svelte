@@ -21,7 +21,7 @@
 
   const internal: HTMLButtonAttributes = $derived({
     ...(render ? {} : { type: "button" }),
-    "aria-describedby": ctx.id,
+    "aria-describedby": ctx.popover.id,
     onpointerenter: (event: PointerEvent & { currentTarget: HTMLButtonElement }) => {
       externalPointerEnter?.(event)
       if (event.defaultPrevented) return
@@ -35,7 +35,7 @@
     onfocus: (event: FocusEvent & { currentTarget: HTMLButtonElement }) => {
       externalFocus?.(event)
       if (event.defaultPrevented) return
-      ctx.show(event.currentTarget, content, placement)
+      ctx.show(event.currentTarget, content, placement, event.relatedTarget)
     },
     onblur: (event: FocusEvent & { currentTarget: HTMLButtonElement }) => {
       externalBlur?.(event)

@@ -5,29 +5,11 @@
   import { isAriaDisabled } from "../../internal/aria"
   import { mergeProps } from "../../internal/merge-props"
   import { Trigger as PopoverTrigger } from "../popover"
-  import { getPopoverContext } from "../popover/popover.svelte"
   import { getComboboxContext } from "./combobox.svelte"
 
-  let {
-    id: externalId,
-    render,
-    children,
-    onkeydown: externalKeyDown,
-    ...external
-  }: ComboboxTriggerProps = $props()
+  let { render, children, onkeydown: externalKeyDown, ...external }: ComboboxTriggerProps = $props()
 
   const ctx = getComboboxContext()
-  const popoverCtx = getPopoverContext()
-
-  $effect(() => {
-    const nextId = externalId ?? undefined
-    ctx.customTriggerId = nextId
-    popoverCtx.customTriggerId = nextId
-    return () => {
-      if (ctx.customTriggerId === nextId) ctx.customTriggerId = undefined
-      if (popoverCtx.customTriggerId === nextId) popoverCtx.customTriggerId = undefined
-    }
-  })
 
   const handleKeyDown: NonNullable<ComboboxTriggerProps["onkeydown"]> = (event) => {
     externalKeyDown?.(event)
@@ -37,15 +19,15 @@
 
     event.preventDefault()
     if (ctx.open) {
-      document.querySelector<HTMLElement>(`#${CSS.escape(ctx.inputId)}`)?.focus()
+      ctx.popover.popup?.querySelector<HTMLElement>(`#${CSS.escape(ctx.inputId)}`)?.focus()
       return
     }
 
-    event.currentTarget.click()
+    ctx.popover.show(event.currentTarget)
   }
 
   const internal: HTMLButtonAttributes = $derived({
-    id: ctx.triggerId,
+    id: `${ctx.id}-trigger`,
     "aria-haspopup": "listbox",
     "aria-expanded": ctx.open ? "true" : "false",
     "aria-controls": ctx.listId,

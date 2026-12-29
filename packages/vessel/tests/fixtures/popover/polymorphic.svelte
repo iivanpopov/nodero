@@ -28,7 +28,10 @@
   const descriptionId = `${uid}-description`
 </script>
 
-<div style="display: grid; place-items: center; min-height: 100dvh; padding: 24px;">
+<div
+  data-testid="parent"
+  style="display: grid; place-items: center; min-height: 100dvh; padding: 24px;"
+>
   <Popover.Root {mode}>
     <Popover.Trigger
       {action}

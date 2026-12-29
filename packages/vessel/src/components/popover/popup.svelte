@@ -13,10 +13,13 @@
     children,
     side = "bottom",
     align = "center",
+    ontoggle: externalToggle,
     ...external
   }: PopoverPopupProps = $props()
 
   const ctx = getPopoverContext()
+
+  $effect(() => ctx.sync())
 
   const popupAttachmentKey = createAttachmentKey()
 
@@ -32,13 +35,15 @@
       id: ctx.id,
       class: "vsl-popover-popup",
       popover: ctx.mode,
+      "data-open": ctx.open ? "" : undefined,
       "data-side": side,
       "data-align": align,
       onpointerdown: stopPropagation,
       onmousedown: stopPropagation,
       onclick: stopPropagation,
-      ontoggle: (event: ToggleEvent) => {
-        ctx.open = event.newState === "open"
+      ontoggle: (event) => {
+        ctx.handleToggle(event)
+        externalToggle?.(event)
       },
       [popupAttachmentKey]: attachPopup,
     })
@@ -82,7 +87,12 @@
           &[data-align="center"] {
             justify-self: anchor-center;
             position-area: block-end;
-            position-try-fallbacks: flip-block;
+            position-try-fallbacks:
+              flip-block,
+              block-end span-inline-start,
+              block-end span-inline-end,
+              block-start span-inline-start,
+              block-start span-inline-end;
           }
 
           &[data-align="end"] {
@@ -103,7 +113,12 @@
           &[data-align="center"] {
             justify-self: anchor-center;
             position-area: block-start;
-            position-try-fallbacks: flip-block;
+            position-try-fallbacks:
+              flip-block,
+              block-start span-inline-start,
+              block-start span-inline-end,
+              block-end span-inline-start,
+              block-end span-inline-end;
           }
 
           &[data-align="end"] {

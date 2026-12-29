@@ -15,43 +15,27 @@
     children,
   }: ComboboxRootProps = $props()
 
-  const setOpenState = (next: boolean) => {
-    if (open === next) return
-    open = next
-    onOpenChange?.(next)
-  }
+  const popover = new PopoverRootState({
+    id: () => id ?? generatedId,
+    mode: () => mode,
+    open: () => open,
+    setOpen: (next) => {
+      open = next
+    },
+    onOpenChange: (next) => onOpenChange?.(next),
+  })
 
   const state = new ComboboxRootState({
-    id: () => id ?? generatedId,
+    popover,
     value: () => value,
     setValue: (next) => {
       value = next
     },
-    open: () => open,
     onValueChange: (next) => onValueChange?.(next),
   })
 
-  const popoverState = new PopoverRootState({
-    id: () => id ?? generatedId,
-    mode: () => mode,
-    open: () => open,
-    setOpen: setOpenState,
-  })
-
-  setPopoverContext(popoverState)
-
+  setPopoverContext(popover)
   setComboboxContext(state)
-
-  $effect(() => {
-    const popup = popoverState.popup
-    if (!popup) return
-    const isDomOpen = popup.matches(":popover-open")
-    if (open && !isDomOpen) {
-      popup.showPopover()
-    } else if (!open && isDomOpen) {
-      popup.hidePopover()
-    }
-  })
 
   export const close = (options?: { restoreFocus?: boolean }) => {
     state.close(options)

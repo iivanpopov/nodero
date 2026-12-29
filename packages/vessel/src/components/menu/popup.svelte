@@ -18,8 +18,7 @@
   ]
 
   const handleToggle = (event: ToggleEvent & { currentTarget: HTMLDivElement }) => {
-    if (event.newState !== "open" || !ctx.openByKeyboard) return
-    ctx.openByKeyboard = false
+    if (event.newState !== "open" || !event.source?.matches(":focus-visible")) return
     getEnabledItems(event.currentTarget)[0]?.focus()
   }
 
@@ -32,7 +31,7 @@
     if (event.defaultPrevented || !(event.target instanceof Element)) return
     const item = event.target.closest<HTMLElement>('[role="menuitem"]')
     if (!item || item.matches(':disabled, [aria-disabled="true"]')) return
-    event.currentTarget.hidePopover()
+    ctx.hide()
   }
 
   const internal: HTMLAttributes<HTMLDivElement> = $derived({

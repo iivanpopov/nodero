@@ -11,7 +11,7 @@
     hideDelay: () => hideDelay,
   })
 
-  $effect(() => () => state.dispose())
+  $effect(() => () => state.clearHideTimer())
 
   setTooltipContext(state)
 </script>

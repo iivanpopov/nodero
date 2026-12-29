@@ -12,7 +12,7 @@
   const internal: HTMLAttributes<HTMLDivElement> = $derived({
     id: ctx.listId,
     role: "listbox",
-    "aria-labelledby": external["aria-label"] ? undefined : ctx.triggerId,
+    "aria-labelledby": external["aria-label"] ? undefined : ctx.popover.triggerId,
   })
 
   let merged = $derived(mergeProps(internal, external))

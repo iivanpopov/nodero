@@ -8,6 +8,7 @@ import {
   expectSvelteApi,
 } from "../../../tests/contract"
 import TooltipDefault from "../../../tests/fixtures/tooltip/default.svelte"
+import TooltipMenu from "../../../tests/fixtures/tooltip/menu.svelte"
 import TooltipPolymorphic from "../../../tests/fixtures/tooltip/polymorphic.svelte"
 import { render } from "../../../tests/render"
 
@@ -35,6 +36,13 @@ describeContract({ default: TooltipDefault, polymorphic: TooltipPolymorphic }, (
     expect(popup.matches(":popover-open")).toBe(true)
     const secondLeft = popup.getBoundingClientRect().left
     expect(secondLeft).toBeGreaterThan(firstLeft)
+    expect(popup.getBoundingClientRect().top - second.getBoundingClientRect().bottom).toBeCloseTo(
+      6,
+      0,
+    )
+
+    await userEvent.hover(document.body, { position: { x: 4, y: 4 } })
+    await expect.element(page.getByTestId("popup")).not.toBeVisible()
   })
 
   it("Should close on Escape", async () => {
@@ -73,6 +81,30 @@ it("Should render custom element tags and omit button type in polymorphic mode",
   expect(trigger.tagName).toBe("A")
   expect(trigger.hasAttribute("type")).toBe(false)
   expect(popup.tagName).toBe("ASIDE")
+})
+
+it("Should keep the shared menu trigger free of hints while open and on focus return", async () => {
+  render(TooltipMenu)
+  const trigger = page.getByTestId("trigger")
+  const menu = page.getByTestId("menu")
+  const hint = page.getByTestId("hint")
+
+  expect(trigger.element().getAttribute("popovertarget")).toBe(menu.element().id)
+  expect(trigger.element().getAttribute("aria-describedby")).toBe(hint.element().id)
+  expect(menu.element().getAttribute("aria-labelledby")).toBe("actions")
+  await userEvent.tab()
+  await expect.element(hint).toBeVisible()
+  await userEvent.keyboard("{Enter}")
+  await expect.element(menu).toBeVisible()
+  await expect.element(page.getByTestId("item")).toHaveFocus()
+  await expect.element(hint).not.toBeVisible()
+  await userEvent.hover(trigger)
+  await expect.element(hint).not.toBeVisible()
+
+  await userEvent.keyboard("{Escape}")
+  await expect.element(menu).not.toBeVisible()
+  await expect.element(trigger).toHaveFocus()
+  await expect.element(hint).not.toBeVisible()
 })
 
 it("Should update default popup text when moving between triggers", async () => {
