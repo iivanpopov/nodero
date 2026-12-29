@@ -4,7 +4,7 @@
 
   const generatedId = $props.id()
 
-  let { id = `tooltip-${generatedId}`, hideDelay = 80, children }: TooltipRootProps = $props()
+  let { id = generatedId, hideDelay = 80, children }: TooltipRootProps = $props()
 
   const state = new TooltipRootState({
     id: () => id,
