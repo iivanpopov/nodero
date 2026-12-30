@@ -172,6 +172,7 @@
     {/each}
     {#each node.rules as rule (rule.id)}
       <RuleRow
+        schedule={getSchedule(rule.schedule_id, rule.clear_schedule)}
         {workspaceId}
         {rule}
         depth={depth + 1}

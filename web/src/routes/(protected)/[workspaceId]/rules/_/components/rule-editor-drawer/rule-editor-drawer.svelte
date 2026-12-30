@@ -33,6 +33,10 @@
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
   import RuleIcon from "#routes/(protected)/[workspaceId]/_/components/rule-icon.svelte"
+  import {
+    ScheduleAssignment,
+    SchedulePicker,
+  } from "#routes/(protected)/[workspaceId]/_/modules/schedules/index.ts"
 
   import RuleIconPicker from "../rule-icon-picker.svelte"
   import ConditionFields from "./components/condition-fields.svelte"
@@ -90,6 +94,7 @@
   let conditionDraft = $state(createConditionDraft())
   let sid = $state(DEFAULT_RULE_SID)
   let selectedGroupIds = $state<number[]>([])
+  let assignment = $state.raw(new ScheduleAssignment())
   let formError = $state("")
   let deleteError = $state("")
   let deleteDialog = $state<HTMLDialogElement | null>(null)
@@ -150,6 +155,7 @@
 
   const resetFromProps = () => {
     formError = ""
+    assignment = new ScheduleAssignment(rule)
     conditionDraft = createConditionDraft(rule?.condition)
     if (rule) {
       name = rule.name
@@ -197,7 +203,11 @@
       return
     }
 
+    formError = assignment.validate()
+    if (formError) return
+
     const body: RulePayloadDTO = {
+      ...assignment.payload(),
       ...ruleFields,
       name: name.trim(),
       icon: icon ?? undefined,
@@ -416,6 +426,8 @@
             </div>
           </div>
         {/if}
+
+        <SchedulePicker {workspaceId} {assignment} />
 
         <div class="field">
           <label class="label" for="rule-sid">User / Group SID</label>

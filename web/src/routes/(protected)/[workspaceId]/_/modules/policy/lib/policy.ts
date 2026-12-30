@@ -1,22 +1,20 @@
-import type { BindingDTO } from "#api"
+import type { BindingDTO, ScheduleInputDTO } from "#api"
 import {
-  getApiV1WorkspacesWorkspaceIdPoliciesScopeIdQueryKey,
+  deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendants,
   getApiV1WorkspacesWorkspaceIdPoliciesScopeIdQueryOptions,
-  getApiV1WorkspacesWorkspaceIdRuleGroupsQueryKey,
-  getApiV1WorkspacesWorkspaceIdSchedulesQueryKey,
-  putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupId,
-  putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleId,
-  putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupId,
-  putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleId,
+  putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetId,
   putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicy,
 } from "#api"
 import { queryClient } from "#common/lib/query-client.ts"
+import { invalidatePolicyPreviews } from "#routes/(protected)/[workspaceId]/_/lib/policy-cache.ts"
 
 export interface PolicyLabels {
   readonly owner: string
   readonly apply: string
   readonly turnOff: string
+  readonly showTurnOff: (hasParent: boolean) => boolean
   readonly inherit: (hasParent: boolean) => string
+  readonly inheritHint: (hasParent: boolean, inheritedOn: boolean) => string
 }
 
 const policyQuery = (workspaceId: number, scope: "device" | "device-group", id: number) => ({
@@ -30,7 +28,7 @@ const policyQuery = (workspaceId: number, scope: "device" | "device-group", id: 
 export interface PolicyAdapter {
   readonly workspaceId: number
   readonly query: ReturnType<typeof policyQuery>
-  readonly preferExplicitBranch: boolean
+  readonly resetDescendants: (ruleGroupId: number) => Promise<unknown>
   readonly labels: PolicyLabels
   readonly save: (
     target: "group" | "rule",
@@ -40,89 +38,63 @@ export interface PolicyAdapter {
   readonly refresh: () => Promise<void>
 }
 
-export const sanitizeBinding = (binding: BindingDTO): BindingDTO => {
-  if (binding.override !== "on") return { override: binding.override }
-  if (binding.clear_schedule) return { override: "on", clear_schedule: true }
-  if (binding.schedule_id) return { override: "on", schedule_id: binding.schedule_id }
-  return { override: "on" }
-}
-
 export const saveRuleGroupPolicy = (
   workspaceId: number,
   ruleGroupId: number,
-  isActive: boolean,
-  scheduleId?: number,
-  clearSchedule = false,
-) => {
-  let body: { is_active: boolean; schedule_id?: number; clear_schedule?: boolean } = {
-    is_active: false,
-  }
-  if (isActive) {
-    if (clearSchedule) body = { is_active: true, clear_schedule: true }
-    else if (scheduleId) body = { is_active: true, schedule_id: scheduleId }
-    else body = { is_active: true }
-  }
-
-  return putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicy({
+  body: ScheduleInputDTO,
+) =>
+  putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicy({
     path: { workspace_id: workspaceId, id: ruleGroupId },
     body,
   })
-}
-
-export const refreshPolicies = async (workspaceId: number) => {
-  const path = { workspace_id: workspaceId }
-  const policyKey = getApiV1WorkspacesWorkspaceIdPoliciesScopeIdQueryKey({
-    path: { ...path, scope: "device", id: 0 },
-  })
-  await queryClient.invalidateQueries({ queryKey: [{ url: policyKey[0].url, params: path }] })
-}
-
-export const refreshSchedules = async (workspaceId: number) => {
-  const path = { workspace_id: workspaceId }
-  await Promise.all([
-    refreshPolicies(workspaceId),
-    queryClient.invalidateQueries({
-      queryKey: getApiV1WorkspacesWorkspaceIdRuleGroupsQueryKey({ path }),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: getApiV1WorkspacesWorkspaceIdSchedulesQueryKey({ path }),
-    }),
-  ])
-}
 
 const DEVICE_GROUP_LABELS: PolicyLabels = {
   owner: "All devices in this group",
   apply: "Apply to this group",
   turnOff: "Turn off for this group",
-  inherit: (hasParent) => (hasParent ? "Inherit from parent group" : "Use default"),
+  showTurnOff: (hasParent) => hasParent,
+  inherit: (hasParent) => (hasParent ? "Inherit from parent group" : "Not applied (default)"),
+  inheritHint: (hasParent, inheritedOn) => {
+    if (!hasParent) return inheritedOn ? "Applied by default." : ""
+    return inheritedOn ? "From parent group: applied." : "From parent group: not applied."
+  },
 }
 
 const DEVICE_LABELS: PolicyLabels = {
   owner: "This device",
   apply: "Apply to this device",
   turnOff: "Turn off on this device",
+  showTurnOff: () => true,
   inherit: () => "Use group settings",
+  inheritHint: (_hasParent, inheritedOn) =>
+    inheritedOn ? "From device group: applied." : "From device group: not applied.",
 }
 
 export const deviceGroupPolicy = (workspaceId: number, deviceGroupId: number): PolicyAdapter => ({
   workspaceId,
   query: policyQuery(workspaceId, "device-group", deviceGroupId),
-  preferExplicitBranch: false,
+  resetDescendants: (ruleGroupId) =>
+    deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendants({
+      path: {
+        workspace_id: workspaceId,
+        scope: "device-group",
+        id: deviceGroupId,
+        rule_group_id: ruleGroupId,
+      },
+    }),
   labels: DEVICE_GROUP_LABELS,
-  save: (target, targetId, binding) => {
-    const body = sanitizeBinding(binding)
-    if (target === "group") {
-      return putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupId({
-        path: { workspace_id: workspaceId, id: deviceGroupId, rule_group_id: targetId },
-        body,
-      })
-    }
-    return putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleId({
-      path: { workspace_id: workspaceId, id: deviceGroupId, rule_id: targetId },
+  save: (target, targetId, body) =>
+    putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetId({
+      path: {
+        workspace_id: workspaceId,
+        scope: "device-group",
+        id: deviceGroupId,
+        target: target === "group" ? "rule-group" : "rule",
+        target_id: targetId,
+      },
       body,
-    })
-  },
-  refresh: () => refreshPolicies(workspaceId),
+    }),
+  refresh: () => invalidatePolicyPreviews(workspaceId),
 })
 
 export const devicePolicy = (workspaceId: number, deviceId: number): PolicyAdapter => {
@@ -130,21 +102,27 @@ export const devicePolicy = (workspaceId: number, deviceId: number): PolicyAdapt
   return {
     workspaceId,
     query,
-    preferExplicitBranch: true,
+    resetDescendants: (ruleGroupId) =>
+      deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendants({
+        path: {
+          workspace_id: workspaceId,
+          scope: "device",
+          id: deviceId,
+          rule_group_id: ruleGroupId,
+        },
+      }),
     labels: DEVICE_LABELS,
-    save: (target, targetId, binding) => {
-      const body = sanitizeBinding(binding)
-      if (target === "group") {
-        return putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupId({
-          path: { workspace_id: workspaceId, id: deviceId, rule_group_id: targetId },
-          body,
-        })
-      }
-      return putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleId({
-        path: { workspace_id: workspaceId, id: deviceId, rule_id: targetId },
+    save: (target, targetId, body) =>
+      putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetId({
+        path: {
+          workspace_id: workspaceId,
+          scope: "device",
+          id: deviceId,
+          target: target === "group" ? "rule-group" : "rule",
+          target_id: targetId,
+        },
         body,
-      })
-    },
+      }),
     refresh: async () => {
       await queryClient.invalidateQueries({ queryKey: query.queryKey })
     },

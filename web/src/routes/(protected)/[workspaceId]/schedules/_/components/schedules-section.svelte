@@ -12,13 +12,13 @@
   } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
-  import ScheduleTimeline from "#routes/(protected)/[workspaceId]/_/components/schedule-timeline.svelte"
+  import { invalidatePolicyData } from "#routes/(protected)/[workspaceId]/_/lib/policy-cache.ts"
   import {
+    ScheduleTimeline,
     describeDays,
-    describeSlotSummary,
-    groupSlotsByDays,
-  } from "#routes/(protected)/[workspaceId]/_/lib/schedule.ts"
-  import { refreshSchedules } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
+    describeIntervalSummary,
+    groupIntervalsByDays,
+  } from "#routes/(protected)/[workspaceId]/_/modules/schedules/index.ts"
 
   import ScheduleEditor from "./schedule-editor.svelte"
 
@@ -50,7 +50,7 @@
       return
     }
     dialog.close()
-    await refreshSchedules(path.workspace_id)
+    await invalidatePolicyData(path.workspace_id)
   }
 
   export const openCreate = () => editor.open()
@@ -91,19 +91,19 @@
             </Table.Cell>
             <Table.Cell class="cell cell-days">
               <div class="stack">
-                {#each groupSlotsByDays(schedule.windows ?? []) as slots}
+                {#each groupIntervalsByDays(schedule.windows ?? []) as intervals}
                   <div class="meta">
-                    <span class="day">{describeDays(slots[0].days ?? [])}</span>
-                    <span class="summary">{describeSlotSummary(slots)}</span>
+                    <span class="day">{describeDays(intervals[0].days ?? [])}</span>
+                    <span class="summary">{describeIntervalSummary(intervals)}</span>
                   </div>
                 {/each}
               </div>
             </Table.Cell>
             <Table.Cell class="cell cell-timeline">
               <div class="stack">
-                {#each groupSlotsByDays(schedule.windows ?? []) as slots}
+                {#each groupIntervalsByDays(schedule.windows ?? []) as intervals}
                   <div class="bar">
-                    <ScheduleTimeline windows={slots} scale="compact" />
+                    <ScheduleTimeline windows={intervals} scale="compact" />
                   </div>
                 {/each}
               </div>
@@ -155,7 +155,7 @@
       <dialog {...props} bind:this={dialog}>
         <AlertDialog.Title>Delete {deleting?.name}?</AlertDialog.Title>
         <AlertDialog.Description>
-          This removes the schedule from all groups and devices. Rules may become active
+          This removes the schedule from all rules, groups and devices. Rules may become active
           immediately.
         </AlertDialog.Description>
         {#if error}<p class="error" role="alert">{error}</p>{/if}

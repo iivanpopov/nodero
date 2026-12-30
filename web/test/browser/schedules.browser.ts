@@ -2,7 +2,7 @@ import type { Locator } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
 import { mockSession, mockWorkspaces } from "../playwright/session"
-import { mockResponse, waitRequest } from "../playwright/utils"
+import { mockResponse, trackRequests, waitRequest } from "../playwright/utils"
 import { DESIGN } from "./workspaces/constants"
 
 const BASE = "/api/v1/workspaces/1"
@@ -48,6 +48,19 @@ const SCHEDULE = {
   windows: [{ days: ["mon"], start: "10:00", end: "11:50" }],
 }
 
+const RULE = {
+  id: 10,
+  workspace_id: 1,
+  name: "Block Chrome",
+  is_active: true,
+  collection: "exe",
+  action: "deny",
+  condition_type: "path",
+  condition: { path: { pattern: "chrome.exe" } },
+  user_or_group_sid: "S-1-1-0",
+  group_ids: [1],
+}
+
 test.beforeEach(async ({ page }) => {
   await mockSession(page)
   await mockWorkspaces(page, [DESIGN])
@@ -60,7 +73,7 @@ test.beforeEach(async ({ page }) => {
   await mockResponse(page, { path: `${BASE}/schedules`, method: "GET", body: [SCHEDULE] })
 })
 
-test("Should generate editable slots and save their local times", async ({ page }) => {
+test("Should save manual intervals and copy only the previous weekdays", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 810 })
   await page.goto("/1/schedules")
   await page.getByRole("button", { name: "Create schedule" }).click()
@@ -70,21 +83,19 @@ test("Should generate editable slots and save their local times", async ({ page 
   await dialog.getByRole("button", { name: "Time zone" }).click()
   await dialog.getByLabel("Search time zone").fill("Kyiv")
   await dialog.getByRole("option", { name: "Europe/Kyiv" }).click()
-  await dialog.getByRole("button", { name: "Add slot" }).click()
-  await expect(dialog.getByLabel("Start of slot 1")).toHaveValue("09:00")
-  await dialog.getByLabel("Count").fill("2")
-  await dialog.getByRole("button", { name: "Generate slots" }).click()
-  const confirmation = page.getByRole("alertdialog", { name: "Replace time slots" })
-  await expectCentered(confirmation)
-  await confirmation.getByRole("button", { name: "Cancel" }).click()
-  await expect(dialog.getByLabel("Start of slot 1")).toHaveValue("09:00")
-  await dialog.getByRole("button", { name: "Generate slots" }).click()
-  await confirmation.getByRole("button", { name: "Replace" }).click()
-  await expect(dialog.getByLabel("Start of slot 2")).toHaveValue("12:00")
-  await expect(dialog.getByLabel("Start of slot 3")).toHaveCount(0)
-  await dialog.getByLabel("Start of slot 2").fill("12:15")
+  await dialog.getByLabel("Start of interval 1").fill("10:00")
+  await dialog.getByLabel("End of interval 1").fill("11:50")
   await dialog
-    .getByRole("group", { name: "Days for slot 2" })
+    .getByRole("group", { name: "Days for interval 1" })
+    .getByRole("button", { name: "Wed" })
+    .click()
+  await dialog.getByRole("button", { name: "Add interval" }).click()
+  await expect(dialog.getByLabel("Start of interval 2")).toBeFocused()
+  await expect(dialog.getByLabel("Start of interval 2")).toHaveValue("")
+  await dialog.getByLabel("Start of interval 2").fill("12:15")
+  await dialog.getByLabel("End of interval 2").fill("13:50")
+  await dialog
+    .getByRole("group", { name: "Days for interval 2" })
     .getByRole("button", { name: "Wed" })
     .click()
   await mockResponse(page, {
@@ -101,12 +112,114 @@ test("Should generate editable slots and save their local times", async ({ page 
         name: "School",
         timezone: "Europe/Kyiv",
         windows: [
-          { start: "10:00", end: "11:50" },
-          { start: "12:15", end: "13:50", days: ["mon", "tue", "thu", "fri"] },
+          { start: "10:00", end: "11:50", days: ["mon", "tue", "thu", "fri"] },
+          { start: "12:15", end: "13:50", days: ["mon", "tue", "wed", "thu", "fri"] },
         ],
       },
     }),
     dialog.getByRole("button", { name: "Create", exact: true }).click(),
+  ])
+  await expect(dialog).toBeHidden()
+})
+
+test("Should omit an unchanged schedule when renaming a rule", async ({ page }) => {
+  const rule = { ...RULE, schedule_id: SCHEDULE.id }
+  await mockResponse(page, { path: `${BASE}/rules`, method: "GET", body: [rule] })
+  await mockResponse(page, {
+    path: `${BASE}/rules/preview`,
+    method: "POST",
+    body: { count: 0, max_count: 10, rules: [] },
+  })
+  const path = `${BASE}/rules/${RULE.id}`
+  await mockResponse(page, { path, method: "PATCH", body: rule })
+  await page.goto("/1/rules")
+  await page.getByRole("button", { name: "Policy for Block Chrome" }).click()
+  const dialog = page.getByRole("dialog", { name: "Edit rule", exact: true })
+  await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("New name")
+  const [req] = await Promise.all([
+    waitRequest(page, { path, method: "PATCH" }),
+    dialog.getByRole("button", { name: "Save", exact: true }).click(),
+  ])
+  const body = req.postDataJSON()
+  expect(body.name).toBe("New name")
+  expect(body.schedule_id).toBeUndefined()
+  expect(body.clear_schedule).toBeUndefined()
+  expect(body.schedule).toBeUndefined()
+})
+
+test("Should omit is_active and unchanged schedule when renaming a rule group", async ({
+  page,
+}) => {
+  const group = {
+    id: 1,
+    workspace_id: 1,
+    name: "Browsers",
+    is_active: false,
+    schedule_id: SCHEDULE.id,
+  }
+  await mockResponse(page, { path: `${BASE}/rule-groups`, method: "GET", body: [group] })
+  const path = `${BASE}/rule-groups/1`
+  await mockResponse(page, { path, method: "PATCH", body: { ...group, name: "Web" } })
+  await page.goto("/1/rules")
+  await page.getByRole("button", { name: "Edit Browsers", exact: true }).click()
+  const dialog = page.getByRole("dialog", { name: "Edit rule group", exact: true })
+  await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("Web")
+  const [req] = await Promise.all([
+    waitRequest(page, { path, method: "PATCH" }),
+    dialog.getByRole("button", { name: "Save", exact: true }).click(),
+  ])
+  const body = req.postDataJSON()
+  expect(body.name).toBe("Web")
+  expect(body.is_active).toBeUndefined()
+  expect(body.schedule_id).toBeUndefined()
+  expect(body.clear_schedule).toBeUndefined()
+  expect(body.schedule).toBeUndefined()
+})
+
+test("Should edit the schedule of an individual rule from the tree", async ({ page }) => {
+  await mockResponse(page, {
+    path: `${BASE}/rules`,
+    method: "GET",
+    body: [{ ...RULE, schedule_id: SCHEDULE.id }],
+  })
+  await mockResponse(page, {
+    path: `${BASE}/rules/preview`,
+    method: "POST",
+    body: { count: 0, max_count: 10, rules: [] },
+  })
+  const path = `${BASE}/rules/${RULE.id}`
+  await mockResponse(page, { path, method: "PATCH", body: { ...RULE, clear_schedule: true } })
+  await page.goto("/1/rules")
+  await page.getByRole("button", { name: "Policy for Block Chrome" }).click()
+  const dialog = page.getByRole("dialog", { name: "Edit rule", exact: true })
+  const picker = dialog.getByRole("button", { name: "Schedule", exact: true })
+  await expect(picker).toContainText("Morning")
+  await picker.click()
+  await page.getByRole("option", { name: "Always on (24/7)" }).click()
+  const [req] = await Promise.all([
+    waitRequest(page, { path, method: "PATCH" }),
+    dialog.getByRole("button", { name: "Save", exact: true }).click(),
+  ])
+  expect(req.postDataJSON().clear_schedule).toBe(true)
+  expect(req.postDataJSON().schedule_id).toBeUndefined()
+  await expect(dialog).toBeHidden()
+})
+
+test("Should keep the end of day when editing a schedule", async ({ page }) => {
+  const path = `${BASE}/schedules/${SCHEDULE.id}`
+  await mockResponse(page, { path, method: "PUT", body: SCHEDULE })
+  await page.goto("/1/schedules")
+  await page.getByRole("button", { name: "Edit Morning" }).click()
+  const dialog = page.getByRole("dialog", { name: "Edit schedule" })
+  await expect(dialog.getByLabel("Start of interval 1")).toHaveValue("10:00")
+  await dialog.getByLabel("End of interval 1").fill("00:00")
+  await Promise.all([
+    waitRequest(page, {
+      path,
+      method: "PUT",
+      body: { windows: [{ days: ["mon"], start: "10:00", end: "24:00" }] },
+    }),
+    dialog.getByRole("button", { name: "Save", exact: true }).click(),
   ])
   await expect(dialog).toBeHidden()
 })
@@ -116,20 +229,7 @@ test("Should keep the rule group expanded when interacting with its policy popov
 }) => {
   await mockResponse(page, {
     path: `${BASE}/rules`,
-    body: [
-      {
-        id: 10,
-        workspace_id: 1,
-        name: "Block Chrome",
-        is_active: true,
-        collection: "exe",
-        action: "deny",
-        condition_type: "path",
-        condition: { path: { pattern: "chrome.exe" } },
-        user_or_group_sid: "S-1-1-0",
-        group_ids: [1],
-      },
-    ],
+    body: [RULE],
   })
   await page.goto("/1/rules")
   await expect(page.getByText("Block Chrome")).toBeVisible()
@@ -162,7 +262,7 @@ test("Should apply a schedule to a rule group", async ({ page }) => {
     waitRequest(page, {
       path,
       method: "PUT",
-      body: { is_active: true, schedule_id: 4 },
+      body: { schedule_id: 4 },
     }),
     page.getByRole("button", { name: "Apply" }).click(),
   ])
@@ -187,13 +287,11 @@ test("Should send clear_schedule true without schedule_id when selecting always 
     waitRequest(page, { path, method: "PUT" }),
     page.getByRole("button", { name: "Apply" }).click(),
   ])
-  expect(req.postDataJSON()).toEqual({ is_active: true, clear_schedule: true })
+  expect(req.postDataJSON()).toEqual({ clear_schedule: true })
   await expect(page.getByRole("button", { name: "Apply" })).toBeHidden()
 })
 
-test("Should send only is_active true when resetting rule group schedule to default", async ({
-  page,
-}) => {
+test("Should explicitly reset the rule group schedule to inherited", async ({ page }) => {
   await mockResponse(page, {
     path: `${BASE}/rule-groups`,
     body: [{ id: 1, workspace_id: 1, name: "Browsers", is_active: true, clear_schedule: true }],
@@ -201,7 +299,7 @@ test("Should send only is_active true when resetting rule group schedule to defa
   await page.goto("/1/rules")
   await page.getByRole("button", { name: "Policy for Browsers" }).click()
   await page.getByRole("button", { name: "Schedule", exact: true }).click()
-  await page.getByRole("option", { name: "Use default schedule" }).click()
+  await page.getByRole("option", { name: "Use inherited schedule" }).click()
 
   const path = `${BASE}/rule-groups/1/policy`
   await mockResponse(page, { path, method: "PUT", status: 204 })
@@ -209,67 +307,115 @@ test("Should send only is_active true when resetting rule group schedule to defa
     waitRequest(page, { path, method: "PUT" }),
     page.getByRole("button", { name: "Apply" }).click(),
   ])
-  expect(req.postDataJSON()).toEqual({ is_active: true })
+  expect(req.postDataJSON()).toEqual({ clear_schedule: false })
   await expect(page.getByRole("button", { name: "Apply" })).toBeHidden()
 })
 
-test("Should toggle a rule group globally via PUT /rule-groups/{id}/policy", async ({ page }) => {
-  await mockResponse(page, {
-    path: `${BASE}/rule-groups`,
-    body: [{ id: 1, workspace_id: 1, name: "Browsers", is_active: true, schedule_id: 4 }],
+for (const [target, name] of [
+  ["rule-groups/1", "Browsers"],
+  ["rules/10", "Block Chrome"],
+]) {
+  test(`Should update only the activity of ${name}`, async ({ page }) => {
+    await mockResponse(page, { path: `${BASE}/rules`, body: [{ ...RULE, schedule_id: 4 }] })
+    const path = `${BASE}/${target}/active`
+    await mockResponse(page, { path, method: "PUT", status: 204 })
+    await page.goto("/1/rules")
+    const [req] = await Promise.all([
+      waitRequest(page, { path, method: "PUT" }),
+      page.getByRole("switch", { name: `Toggle ${name}` }).click(),
+    ])
+    expect(req.postDataJSON()).toEqual({ is_active: false })
   })
-  await page.goto("/1/rules")
+}
 
-  const path = `${BASE}/rule-groups/1/policy`
-  await mockResponse(page, { path, method: "PUT", status: 204 })
-  const [req] = await Promise.all([
-    waitRequest(page, { path, method: "PUT" }),
-    page.getByRole("switch", { name: "Toggle Browsers" }).click(),
-  ])
-  expect(req.postDataJSON()).toEqual({ is_active: false })
-})
-
-test("Should hide schedule selector when rule group is inactive", async ({ page }) => {
+test("Should allow scheduling an inactive rule group without enabling it", async ({ page }) => {
   await mockResponse(page, {
     path: `${BASE}/rule-groups`,
     body: [{ id: 1, workspace_id: 1, name: "Browsers", is_active: false }],
   })
   await page.goto("/1/rules")
   await page.getByRole("button", { name: "Policy for Browsers" }).click()
-  await expect(page.getByRole("button", { name: "Schedule", exact: true })).toHaveCount(0)
-  await expect(page.getByText("Enable this rule group to assign a schedule.")).toBeVisible()
+  await page.getByRole("button", { name: "Schedule", exact: true }).click()
+  await page.getByRole("option", { name: "Morning" }).click()
+  const path = `${BASE}/rule-groups/1/policy`
+  await mockResponse(page, { path, method: "PUT", status: 204 })
+  const [req] = await Promise.all([
+    waitRequest(page, { path, method: "PUT" }),
+    page.getByRole("button", { name: "Apply" }).click(),
+  ])
+  expect(req.postDataJSON()).toEqual({ schedule_id: 4 })
 })
 
-test("Should keep other weekdays when regenerating Monday", async ({ page }) => {
-  await page.goto("/1/schedules")
-  await page.getByRole("button", { name: "Create schedule" }).click()
-  const dialog = page.getByRole("dialog", { name: "Create schedule" })
+for (const target of ["rule", "group"] as const) {
+  test(`Should create a schedule with a ${target} in one request`, async ({ page }) => {
+    const path = `${BASE}/${target === "rule" ? "rules" : "rule-groups"}`
+    const posts = trackRequests(page, { path: `${BASE}/schedules`, methods: ["POST"] })
+    await mockResponse(page, {
+      path,
+      method: "POST",
+      status: 201,
+      body: { id: 10, schedule_id: 5 },
+    })
+    await mockResponse(page, {
+      path: `${BASE}/rules/preview`,
+      method: "POST",
+      body: { count: 0, max_count: 10, rules: [] },
+    })
+    await page.goto("/1/rules")
+    await page.getByRole("button", { name: `Create ${target}`, exact: true }).click()
+    const dialog = page.getByRole("dialog", {
+      name: target === "rule" ? "Create rule" : "Create rule group",
+      exact: true,
+    })
+    await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("School")
+    if (target === "rule") await dialog.getByLabel("Path pattern").fill("chrome.exe")
+    await dialog.getByRole("button", { name: "Schedule", exact: true }).click()
+    await page.getByRole("option", { name: "Create schedule" }).click()
+    await expect(page.locator("dialog:modal")).toHaveCount(1)
+    await dialog.getByLabel("Schedule name").fill("Class")
+    await dialog.getByLabel("Start of interval 1").fill("08:00")
+    await dialog.getByLabel("End of interval 1").fill("12:00")
+    const [req] = await Promise.all([
+      waitRequest(page, { path, method: "POST" }),
+      dialog.getByRole("button", { name: "Create", exact: true }).click(),
+    ])
+    const body = req.postDataJSON()
+    expect(body.name).toBe("School")
+    expect(body.schedule).toEqual({
+      name: "Class",
+      timezone: expect.any(String),
+      windows: [{ days: ["mon", "tue", "wed", "thu", "fri"], start: "08:00", end: "12:00" }],
+    })
+    expect(body.schedule_id).toBeUndefined()
+    expect(body.clear_schedule).toBeUndefined()
+    await expect(dialog).toBeHidden()
+    expect(posts).toHaveLength(0)
+  })
+}
 
-  await dialog.getByRole("button", { name: "Add slot" }).click()
-  await expect(dialog.getByLabel("Start of slot 1")).toBeFocused()
-  const days = dialog.getByRole("group", { name: "Generator days" })
-  await days.getByRole("button", { name: "Tue" }).click()
-  await days.getByRole("button", { name: "Wed" }).click()
-  await days.getByRole("button", { name: "Thu" }).click()
-  await days.getByRole("button", { name: "Fri" }).click()
-
-  await dialog.getByLabel("Count").fill("1")
-  await dialog.getByRole("button", { name: "Generate slots" }).click()
-  const confirmation = page.getByRole("alertdialog", { name: "Replace time slots" })
-  await expect(confirmation.getByRole("listitem")).toContainText("Mon 09:00")
-  await confirmation.getByRole("button", { name: "Replace" }).click()
-
-  const original = dialog.getByRole("group", { name: "Days for slot 1" })
-  await expect(original.getByRole("button", { name: "Mon" })).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  )
-  await expect(original.getByRole("button", { name: "Tue" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  )
-  await expect(dialog.getByLabel("Start of slot 1")).toHaveValue("09:00")
-  await expect(dialog.getByLabel("Start of slot 2")).toHaveValue("10:00")
+test("Should reject overlaps and discard a cancelled schedule draft", async ({ page }) => {
+  const posts = trackRequests(page, { path: `${BASE}/schedules`, methods: ["POST"] })
+  await page.goto("/1/rules")
+  const create = page.getByRole("button", { name: "Create group" })
+  await create.click()
+  const dialog = page.getByRole("dialog", { name: "Create rule group" })
+  await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("Games")
+  const picker = dialog.getByRole("button", { name: "Schedule", exact: true })
+  await picker.click()
+  await page.getByRole("option", { name: "Create schedule" }).click()
+  await dialog.getByLabel("Schedule name").fill("Test")
+  await dialog.getByLabel("Start of interval 1").fill("10:00")
+  await dialog.getByLabel("End of interval 1").fill("11:00")
+  await dialog.getByRole("button", { name: "Add interval" }).click()
+  await dialog.getByLabel("Start of interval 2").fill("10:30")
+  await dialog.getByLabel("End of interval 2").fill("12:00")
+  await dialog.getByRole("button", { name: "Create", exact: true }).click()
+  await expect(dialog.getByRole("alert")).toContainText("overlap")
+  await dialog.getByRole("button", { name: "Cancel" }).click()
+  await create.click()
+  await expect(picker).toContainText("Use inherited schedule")
+  await expect(dialog.getByLabel("Schedule name")).toHaveCount(0)
+  expect(posts).toHaveLength(0)
 })
 
 test.describe("Mobile pickers", () => {

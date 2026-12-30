@@ -99,12 +99,13 @@ func TestValidateVariableValues(t *testing.T) {
 	}
 }
 
-func TestValidateRuleInput(t *testing.T) {
+func TestParseRule(t *testing.T) {
 	t.Run("Should return only unique user variable names for valid rule", func(t *testing.T) {
 		rule := pathRule(1, "Block browsers", domain.RuleCollectionExe, domain.RuleActionDeny, `{{local_appdata}}\{{browser}}\{{browser}}.exe`)
 		rule.Icon = &domain.Icon{Collection: domain.IconCollectionLogos, Name: "chrome"}
 
-		refs, err := compiler.ValidateRuleInput(rule)
+		parsed, err := compiler.ParseRule(rule)
+		refs := parsed.VariableNames
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -116,12 +117,12 @@ func TestValidateRuleInput(t *testing.T) {
 	t.Run("Should count rule name length in runes not bytes", func(t *testing.T) {
 		cyrillic100 := strings.Repeat("П", 100)
 		rule := pathRule(1, cyrillic100, domain.RuleCollectionExe, domain.RuleActionDeny, `{{windir}}\a.exe`)
-		if _, err := compiler.ValidateRuleInput(rule); err != nil {
+		if _, err := compiler.ParseRule(rule); err != nil {
 			t.Fatalf("100 Cyrillic runes should be valid, got error: %v", err)
 		}
 		cyrillic129 := strings.Repeat("П", 129)
 		rule.Name = cyrillic129
-		if _, err := compiler.ValidateRuleInput(rule); err == nil {
+		if _, err := compiler.ParseRule(rule); err == nil {
 			t.Fatal("129 Cyrillic runes should be rejected")
 		}
 	})
@@ -157,7 +158,7 @@ func TestValidateRuleInput(t *testing.T) {
 					Condition:      tc.cond,
 					UserOrGroupSID: domain.DefaultRuleSID,
 				}
-				if _, err := compiler.ValidateRuleInput(r); err != nil {
+				if _, err := compiler.ParseRule(r); err != nil {
 					t.Errorf("%s/%s should be valid, got error: %v", col, tc.condType, err)
 				}
 			}
@@ -180,7 +181,7 @@ func TestValidateRuleInput(t *testing.T) {
 				Condition:      tc.cond,
 				UserOrGroupSID: domain.DefaultRuleSID,
 			}
-			_, err := compiler.ValidateRuleInput(r)
+			_, err := compiler.ParseRule(r)
 			if tc.wantOK && err != nil {
 				t.Errorf("appx/%s unexpected error: %v", tc.condType, err)
 			}
@@ -207,7 +208,7 @@ func TestValidateRuleInput(t *testing.T) {
 	}
 	for _, tc := range rawEnvCases {
 		t.Run("Should reject raw env "+tc.pattern+" with suggestion", func(t *testing.T) {
-			_, err := compiler.ValidateRuleInput(pathRule(1, "Raw", domain.RuleCollectionExe, domain.RuleActionDeny, tc.pattern))
+			_, err := compiler.ParseRule(pathRule(1, "Raw", domain.RuleCollectionExe, domain.RuleActionDeny, tc.pattern))
 			if err == nil {
 				t.Fatalf("expected error for %q, got nil", tc.pattern)
 			}
@@ -230,7 +231,7 @@ func TestValidateRuleInput(t *testing.T) {
 	}
 	for _, pattern := range malformedPatterns {
 		t.Run("Should reject malformed pattern "+pattern, func(t *testing.T) {
-			_, err := compiler.ValidateRuleInput(pathRule(1, "Bad", domain.RuleCollectionExe, domain.RuleActionDeny, pattern))
+			_, err := compiler.ParseRule(pathRule(1, "Bad", domain.RuleCollectionExe, domain.RuleActionDeny, pattern))
 			if err == nil {
 				t.Fatalf("expected error for %q, got nil", pattern)
 			}
@@ -248,7 +249,7 @@ func TestValidateRuleInput(t *testing.T) {
 				Hash: &domain.RuleHashCondition{Algorithm: "SHA256", Hash: validSHA256Upper, FileName: "a.exe", FileLength: 1},
 			},
 		}
-		if _, err := compiler.ValidateRuleInput(mismatch); err == nil {
+		if _, err := compiler.ParseRule(mismatch); err == nil {
 			t.Error("expected error for mismatched condition payload")
 		}
 
@@ -262,7 +263,7 @@ func TestValidateRuleInput(t *testing.T) {
 				Hash: &domain.RuleHashCondition{Algorithm: "SHA256", Hash: "0xAA", FileName: "a.exe", FileLength: 10},
 			},
 		}
-		if _, err := compiler.ValidateRuleInput(shortHash); err == nil {
+		if _, err := compiler.ParseRule(shortHash); err == nil {
 			t.Error("expected error for short SHA256 hash")
 		}
 
@@ -276,19 +277,19 @@ func TestValidateRuleInput(t *testing.T) {
 				Publisher: &domain.RulePublisherCondition{Publisher: "O=ACME", Product: "*", Binary: "*", MinVersion: "abc"},
 			},
 		}
-		if _, err := compiler.ValidateRuleInput(badVer); err == nil {
+		if _, err := compiler.ParseRule(badVer); err == nil {
 			t.Error("expected error for invalid publisher min_version")
 		}
 
 		badSID := pathRule(1, "Bad SID", domain.RuleCollectionExe, domain.RuleActionDeny, `{{windir}}\a.exe`)
 		badSID.UserOrGroupSID = "not-a-sid"
-		if _, err := compiler.ValidateRuleInput(badSID); err == nil {
+		if _, err := compiler.ParseRule(badSID); err == nil {
 			t.Error("expected error for invalid SID")
 		}
 
 		longSID := pathRule(1, "Long SID", domain.RuleCollectionExe, domain.RuleActionDeny, `{{windir}}\a.exe`)
 		longSID.UserOrGroupSID = "S-1-5-21-" + strings.Repeat("1234567890-", 6) + "1"
-		if _, err := compiler.ValidateRuleInput(longSID); err == nil {
+		if _, err := compiler.ParseRule(longSID); err == nil {
 			t.Error("expected error for SID exceeding 64 characters")
 		}
 	})
@@ -546,4 +547,26 @@ func TestCompilePolicy(t *testing.T) {
 			t.Fatal("2001 deduplicated rules should fail")
 		}
 	})
+}
+
+func TestRepeatedVariableChoice(t *testing.T) {
+	rule := pathRule(1, "Apps", domain.RuleCollectionExe, domain.RuleActionDeny, ` C:/{{app}}/{{app}}.exe `)
+	apps := []string{"A", "B", "C", "D", "E", "F", "G", "H", "I"}
+	got, err := compiler.CompileRule(rule, map[string][]string{"app": apps})
+	if err != nil || len(got) != len(apps) {
+		t.Fatalf("expected one path per app, got %v, %v", got, err)
+	}
+	for i, app := range apps {
+		if path := got[i].Condition.Path.Pattern; path != `C:\`+app+`\`+app+".exe" {
+			t.Fatalf("unexpected path %q", path)
+		}
+	}
+	if rule.Condition.Path.Pattern != ` C:/{{app}}/{{app}}.exe ` {
+		t.Fatal("input path was mutated")
+	}
+	rule.Condition.Path.Pattern = `{{app}}/{{os}}/{{app}}.exe`
+	got, err = compiler.CompileRule(rule, map[string][]string{"app": {"A", "B"}, "os": {"x", "y"}})
+	if err != nil || len(got) != 4 || got[1].Condition.Path.Pattern != `A\y\A.exe` || got[2].Condition.Path.Pattern != `B\x\B.exe` {
+		t.Fatalf("unexpected Cartesian product: %v, %v", got, err)
+	}
 }

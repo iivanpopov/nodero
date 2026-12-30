@@ -17,6 +17,7 @@
     effectiveScheduleId?: number
     inheritedOn?: boolean
     hasParent?: boolean
+    hasChildren?: boolean
   }
 
   let {
@@ -29,6 +30,7 @@
     effectiveScheduleId,
     inheritedOn = false,
     hasParent = false,
+    hasChildren = false,
   }: Props = $props()
 
   let open = $state(false)
@@ -81,6 +83,7 @@
                 {effectiveScheduleId}
                 {inheritedOn}
                 {hasParent}
+                {hasChildren}
                 onSaved={closePopover}
               />
             </div>

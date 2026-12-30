@@ -4,7 +4,7 @@
   import IconCalendar from "~icons/hugeicons/calendar-03"
 
   import type { ScheduleDTO } from "#api"
-  import { describeSchedule } from "#routes/(protected)/[workspaceId]/_/lib/schedule.ts"
+  import { describeSchedule } from "#routes/(protected)/[workspaceId]/_/modules/schedules/index.ts"
 
   interface Props {
     name: string

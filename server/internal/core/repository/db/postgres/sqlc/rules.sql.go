@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const countActiveRuleGroupsByIDs = `-- name: CountActiveRuleGroupsByIDs :one
+const countRuleGroupsByIDs = `-- name: CountRuleGroupsByIDs :one
 SELECT COUNT(*)::BIGINT
 FROM rule_groups
 WHERE
@@ -19,13 +19,13 @@ WHERE
     AND deleted_at IS NULL
 `
 
-type CountActiveRuleGroupsByIDsParams struct {
+type CountRuleGroupsByIDsParams struct {
 	WorkspaceID int64   `json:"workspace_id"`
 	Ids         []int64 `json:"ids"`
 }
 
-func (q *Queries) CountActiveRuleGroupsByIDs(ctx context.Context, arg CountActiveRuleGroupsByIDsParams) (int64, error) {
-	row := q.db.QueryRow(ctx, countActiveRuleGroupsByIDs, arg.WorkspaceID, arg.Ids)
+func (q *Queries) CountRuleGroupsByIDs(ctx context.Context, arg CountRuleGroupsByIDsParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countRuleGroupsByIDs, arg.WorkspaceID, arg.Ids)
 	var column_1 int64
 	err := row.Scan(&column_1)
 	return column_1, err
@@ -42,7 +42,9 @@ INSERT INTO
         action,
         condition_type,
         condition,
-        user_or_group_sid
+        user_or_group_sid,
+        schedule_id,
+        clear_schedule
     )
 SELECT
     w.id,
@@ -53,7 +55,9 @@ SELECT
     $6,
     $7,
     $8,
-    $9
+    $9,
+    $11,
+    $12
 FROM workspaces AS w
 INNER JOIN workspace_members AS m ON m.workspace_id = w.id
 WHERE
@@ -65,6 +69,8 @@ RETURNING
     name,
     icon,
     is_active,
+    schedule_id,
+    clear_schedule,
     collection,
     action,
     condition_type,
@@ -85,6 +91,8 @@ type CreateRuleParams struct {
 	Condition      []byte `json:"condition"`
 	UserOrGroupSid string `json:"user_or_group_sid"`
 	UserID         int64  `json:"user_id"`
+	ScheduleID     *int64 `json:"schedule_id"`
+	ClearSchedule  bool   `json:"clear_schedule"`
 }
 
 type CreateRuleRow struct {
@@ -93,6 +101,8 @@ type CreateRuleRow struct {
 	Name           string    `json:"name"`
 	Icon           []byte    `json:"icon"`
 	IsActive       bool      `json:"is_active"`
+	ScheduleID     *int64    `json:"schedule_id"`
+	ClearSchedule  bool      `json:"clear_schedule"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
 	ConditionType  string    `json:"condition_type"`
@@ -114,6 +124,8 @@ func (q *Queries) CreateRule(ctx context.Context, arg CreateRuleParams) (CreateR
 		arg.Condition,
 		arg.UserOrGroupSid,
 		arg.UserID,
+		arg.ScheduleID,
+		arg.ClearSchedule,
 	)
 	var i CreateRuleRow
 	err := row.Scan(
@@ -122,6 +134,8 @@ func (q *Queries) CreateRule(ctx context.Context, arg CreateRuleParams) (CreateR
 		&i.Name,
 		&i.Icon,
 		&i.IsActive,
+		&i.ScheduleID,
+		&i.ClearSchedule,
 		&i.Collection,
 		&i.Action,
 		&i.ConditionType,
@@ -134,13 +148,15 @@ func (q *Queries) CreateRule(ctx context.Context, arg CreateRuleParams) (CreateR
 }
 
 const createRuleGroup = `-- name: CreateRuleGroup :one
-INSERT INTO rule_groups (workspace_id, parent_id, name, icon, is_active)
+INSERT INTO rule_groups (workspace_id, parent_id, name, icon, is_active, schedule_id, clear_schedule)
 SELECT
     w.id,
     $2,
     $3,
     $4,
-    $5
+    $5,
+    $7,
+    $8
 FROM workspaces AS w
 INNER JOIN workspace_members AS m ON m.workspace_id = w.id
 WHERE
@@ -160,12 +176,14 @@ RETURNING
 `
 
 type CreateRuleGroupParams struct {
-	ID       int64  `json:"id"`
-	ParentID *int64 `json:"parent_id"`
-	Name     string `json:"name"`
-	Icon     []byte `json:"icon"`
-	IsActive bool   `json:"is_active"`
-	UserID   int64  `json:"user_id"`
+	ID            int64  `json:"id"`
+	ParentID      *int64 `json:"parent_id"`
+	Name          string `json:"name"`
+	Icon          []byte `json:"icon"`
+	IsActive      bool   `json:"is_active"`
+	UserID        int64  `json:"user_id"`
+	ScheduleID    *int64 `json:"schedule_id"`
+	ClearSchedule bool   `json:"clear_schedule"`
 }
 
 type CreateRuleGroupRow struct {
@@ -189,6 +207,8 @@ func (q *Queries) CreateRuleGroup(ctx context.Context, arg CreateRuleGroupParams
 		arg.Icon,
 		arg.IsActive,
 		arg.UserID,
+		arg.ScheduleID,
+		arg.ClearSchedule,
 	)
 	var i CreateRuleGroupRow
 	err := row.Scan(
@@ -421,6 +441,8 @@ SELECT
     r.name,
     r.icon,
     r.is_active,
+    r.schedule_id,
+    r.clear_schedule,
     r.collection,
     r.action,
     r.condition_type,
@@ -462,6 +484,8 @@ type GetRuleByIDRow struct {
 	Name           string    `json:"name"`
 	Icon           []byte    `json:"icon"`
 	IsActive       bool      `json:"is_active"`
+	ScheduleID     *int64    `json:"schedule_id"`
+	ClearSchedule  bool      `json:"clear_schedule"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
 	ConditionType  string    `json:"condition_type"`
@@ -481,6 +505,8 @@ func (q *Queries) GetRuleByID(ctx context.Context, arg GetRuleByIDParams) (GetRu
 		&i.Name,
 		&i.Icon,
 		&i.IsActive,
+		&i.ScheduleID,
+		&i.ClearSchedule,
 		&i.Collection,
 		&i.Action,
 		&i.ConditionType,
@@ -702,91 +728,6 @@ func (q *Queries) InsertRuleVariableRef(ctx context.Context, arg InsertRuleVaria
 	return err
 }
 
-const listActiveRulesReferencingVariable = `-- name: ListActiveRulesReferencingVariable :many
-SELECT
-    r.id,
-    r.workspace_id,
-    r.name,
-    r.icon,
-    r.is_active,
-    r.collection,
-    r.action,
-    r.condition_type,
-    r.condition,
-    r.user_or_group_sid,
-    r.created_at,
-    r.updated_at,
-    COALESCE(
-        ARRAY(
-            SELECT rg.name
-            FROM rule_group_rules AS rgr
-            INNER JOIN rule_groups AS rg ON rg.id = rgr.rule_group_id
-            WHERE
-                rgr.rule_id = r.id
-                AND rgr.deleted_at IS NULL
-                AND rg.deleted_at IS NULL
-            ORDER BY rg.name ASC
-        ),
-        ARRAY[]::TEXT[]
-    )::TEXT[] AS group_names
-FROM rule_variable_refs AS rvr
-INNER JOIN rules AS r ON r.id = rvr.rule_id
-WHERE
-    rvr.variable_id = $1
-    AND r.deleted_at IS NULL
-ORDER BY r.name ASC, r.id ASC
-`
-
-type ListActiveRulesReferencingVariableRow struct {
-	ID             int64     `json:"id"`
-	WorkspaceID    int64     `json:"workspace_id"`
-	Name           string    `json:"name"`
-	Icon           []byte    `json:"icon"`
-	IsActive       bool      `json:"is_active"`
-	Collection     string    `json:"collection"`
-	Action         string    `json:"action"`
-	ConditionType  string    `json:"condition_type"`
-	Condition      []byte    `json:"condition"`
-	UserOrGroupSid string    `json:"user_or_group_sid"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
-	GroupNames     []string  `json:"group_names"`
-}
-
-func (q *Queries) ListActiveRulesReferencingVariable(ctx context.Context, variableID int64) ([]ListActiveRulesReferencingVariableRow, error) {
-	rows, err := q.db.Query(ctx, listActiveRulesReferencingVariable, variableID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []ListActiveRulesReferencingVariableRow{}
-	for rows.Next() {
-		var i ListActiveRulesReferencingVariableRow
-		if err := rows.Scan(
-			&i.ID,
-			&i.WorkspaceID,
-			&i.Name,
-			&i.Icon,
-			&i.IsActive,
-			&i.Collection,
-			&i.Action,
-			&i.ConditionType,
-			&i.Condition,
-			&i.UserOrGroupSid,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.GroupNames,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const listRuleGroupsByWorkspaceID = `-- name: ListRuleGroupsByWorkspaceID :many
 SELECT
     rg.id,
@@ -864,6 +805,8 @@ SELECT
     r.name,
     r.icon,
     r.is_active,
+    r.schedule_id,
+    r.clear_schedule,
     r.collection,
     r.action,
     r.condition_type,
@@ -904,6 +847,8 @@ type ListRulesByWorkspaceIDRow struct {
 	Name           string    `json:"name"`
 	Icon           []byte    `json:"icon"`
 	IsActive       bool      `json:"is_active"`
+	ScheduleID     *int64    `json:"schedule_id"`
+	ClearSchedule  bool      `json:"clear_schedule"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
 	ConditionType  string    `json:"condition_type"`
@@ -929,6 +874,8 @@ func (q *Queries) ListRulesByWorkspaceID(ctx context.Context, arg ListRulesByWor
 			&i.Name,
 			&i.Icon,
 			&i.IsActive,
+			&i.ScheduleID,
+			&i.ClearSchedule,
 			&i.Collection,
 			&i.Action,
 			&i.ConditionType,
@@ -937,6 +884,97 @@ func (q *Queries) ListRulesByWorkspaceID(ctx context.Context, arg ListRulesByWor
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.GroupIds,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRulesReferencingVariable = `-- name: ListRulesReferencingVariable :many
+SELECT
+    r.id,
+    r.workspace_id,
+    r.name,
+    r.icon,
+    r.is_active,
+    r.schedule_id,
+    r.clear_schedule,
+    r.collection,
+    r.action,
+    r.condition_type,
+    r.condition,
+    r.user_or_group_sid,
+    r.created_at,
+    r.updated_at,
+    COALESCE(
+        ARRAY(
+            SELECT rg.name
+            FROM rule_group_rules AS rgr
+            INNER JOIN rule_groups AS rg ON rg.id = rgr.rule_group_id
+            WHERE
+                rgr.rule_id = r.id
+                AND rgr.deleted_at IS NULL
+                AND rg.deleted_at IS NULL
+            ORDER BY rg.name ASC
+        ),
+        ARRAY[]::TEXT[]
+    )::TEXT[] AS group_names
+FROM rule_variable_refs AS rvr
+INNER JOIN rules AS r ON r.id = rvr.rule_id
+WHERE
+    rvr.variable_id = $1
+    AND r.deleted_at IS NULL
+ORDER BY r.name ASC, r.id ASC
+`
+
+type ListRulesReferencingVariableRow struct {
+	ID             int64     `json:"id"`
+	WorkspaceID    int64     `json:"workspace_id"`
+	Name           string    `json:"name"`
+	Icon           []byte    `json:"icon"`
+	IsActive       bool      `json:"is_active"`
+	ScheduleID     *int64    `json:"schedule_id"`
+	ClearSchedule  bool      `json:"clear_schedule"`
+	Collection     string    `json:"collection"`
+	Action         string    `json:"action"`
+	ConditionType  string    `json:"condition_type"`
+	Condition      []byte    `json:"condition"`
+	UserOrGroupSid string    `json:"user_or_group_sid"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
+	GroupNames     []string  `json:"group_names"`
+}
+
+func (q *Queries) ListRulesReferencingVariable(ctx context.Context, variableID int64) ([]ListRulesReferencingVariableRow, error) {
+	rows, err := q.db.Query(ctx, listRulesReferencingVariable, variableID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListRulesReferencingVariableRow{}
+	for rows.Next() {
+		var i ListRulesReferencingVariableRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.Name,
+			&i.Icon,
+			&i.IsActive,
+			&i.ScheduleID,
+			&i.ClearSchedule,
+			&i.Collection,
+			&i.Action,
+			&i.ConditionType,
+			&i.Condition,
+			&i.UserOrGroupSid,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.GroupNames,
 		); err != nil {
 			return nil, err
 		}
@@ -1079,6 +1117,70 @@ func (q *Queries) LockWorkspaceVariables(ctx context.Context, workspaceID int64)
 	return err
 }
 
+const setRuleActive = `-- name: SetRuleActive :one
+UPDATE rules r
+SET is_active = $1, updated_at = CURRENT_TIMESTAMP
+FROM workspace_members AS m
+WHERE
+    r.workspace_id = m.workspace_id
+    AND r.workspace_id = $2
+    AND m.user_id = $3
+    AND r.id = $4
+    AND r.deleted_at IS NULL
+RETURNING r.id
+`
+
+type SetRuleActiveParams struct {
+	IsActive    bool  `json:"is_active"`
+	WorkspaceID int64 `json:"workspace_id"`
+	UserID      int64 `json:"user_id"`
+	ID          int64 `json:"id"`
+}
+
+func (q *Queries) SetRuleActive(ctx context.Context, arg SetRuleActiveParams) (int64, error) {
+	row := q.db.QueryRow(ctx, setRuleActive,
+		arg.IsActive,
+		arg.WorkspaceID,
+		arg.UserID,
+		arg.ID,
+	)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
+const setRuleGroupActive = `-- name: SetRuleGroupActive :one
+UPDATE rule_groups rg
+SET is_active = $1, updated_at = CURRENT_TIMESTAMP
+FROM workspace_members AS m
+WHERE
+    rg.workspace_id = m.workspace_id
+    AND rg.workspace_id = $2
+    AND m.user_id = $3
+    AND rg.id = $4
+    AND rg.deleted_at IS NULL
+RETURNING rg.id
+`
+
+type SetRuleGroupActiveParams struct {
+	IsActive    bool  `json:"is_active"`
+	WorkspaceID int64 `json:"workspace_id"`
+	UserID      int64 `json:"user_id"`
+	ID          int64 `json:"id"`
+}
+
+func (q *Queries) SetRuleGroupActive(ctx context.Context, arg SetRuleGroupActiveParams) (int64, error) {
+	row := q.db.QueryRow(ctx, setRuleGroupActive,
+		arg.IsActive,
+		arg.WorkspaceID,
+		arg.UserID,
+		arg.ID,
+	)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const updateRule = `-- name: UpdateRule :one
 UPDATE rules r
 SET
@@ -1090,6 +1192,14 @@ SET
     condition_type = $6,
     condition = $7,
     user_or_group_sid = $8,
+    schedule_id = CASE
+        WHEN $12::BOOLEAN THEN $13::BIGINT
+        ELSE r.schedule_id
+    END,
+    clear_schedule = CASE
+        WHEN $12::BOOLEAN THEN $14::BOOLEAN
+        ELSE r.clear_schedule
+    END,
     updated_at = CURRENT_TIMESTAMP
 FROM workspace_members AS m
 WHERE
@@ -1104,6 +1214,8 @@ RETURNING
     r.name,
     r.icon,
     r.is_active,
+    r.schedule_id,
+    r.clear_schedule,
     r.collection,
     r.action,
     r.condition_type,
@@ -1125,6 +1237,9 @@ type UpdateRuleParams struct {
 	ID             int64  `json:"id"`
 	WorkspaceID    int64  `json:"workspace_id"`
 	UserID         int64  `json:"user_id"`
+	SetSchedule    bool   `json:"set_schedule"`
+	ScheduleID     *int64 `json:"schedule_id"`
+	ClearSchedule  bool   `json:"clear_schedule"`
 }
 
 type UpdateRuleRow struct {
@@ -1133,6 +1248,8 @@ type UpdateRuleRow struct {
 	Name           string    `json:"name"`
 	Icon           []byte    `json:"icon"`
 	IsActive       bool      `json:"is_active"`
+	ScheduleID     *int64    `json:"schedule_id"`
+	ClearSchedule  bool      `json:"clear_schedule"`
 	Collection     string    `json:"collection"`
 	Action         string    `json:"action"`
 	ConditionType  string    `json:"condition_type"`
@@ -1155,6 +1272,9 @@ func (q *Queries) UpdateRule(ctx context.Context, arg UpdateRuleParams) (UpdateR
 		arg.ID,
 		arg.WorkspaceID,
 		arg.UserID,
+		arg.SetSchedule,
+		arg.ScheduleID,
+		arg.ClearSchedule,
 	)
 	var i UpdateRuleRow
 	err := row.Scan(
@@ -1163,6 +1283,8 @@ func (q *Queries) UpdateRule(ctx context.Context, arg UpdateRuleParams) (UpdateR
 		&i.Name,
 		&i.Icon,
 		&i.IsActive,
+		&i.ScheduleID,
+		&i.ClearSchedule,
 		&i.Collection,
 		&i.Action,
 		&i.ConditionType,
@@ -1180,16 +1302,22 @@ SET
     parent_id = $1,
     name = $2,
     icon = $3,
-    is_active = $4,
-    schedule_id = CASE WHEN $4 THEN rg.schedule_id ELSE NULL END,
-    clear_schedule = CASE WHEN $4 THEN rg.clear_schedule ELSE FALSE END,
+    is_active = COALESCE($7::BOOLEAN, rg.is_active),
+    schedule_id = CASE
+        WHEN $8::BOOLEAN THEN $9::BIGINT
+        ELSE rg.schedule_id
+    END,
+    clear_schedule = CASE
+        WHEN $8::BOOLEAN THEN $10::BOOLEAN
+        ELSE rg.clear_schedule
+    END,
     updated_at = CURRENT_TIMESTAMP
 FROM workspace_members AS m
 WHERE
     rg.workspace_id = m.workspace_id
-    AND rg.id = $5
-    AND rg.workspace_id = $6
-    AND m.user_id = $7
+    AND rg.id = $4
+    AND rg.workspace_id = $5
+    AND m.user_id = $6
     AND rg.deleted_at IS NULL
 RETURNING
     rg.id,
@@ -1205,13 +1333,16 @@ RETURNING
 `
 
 type UpdateRuleGroupParams struct {
-	ParentID    *int64 `json:"parent_id"`
-	Name        string `json:"name"`
-	Icon        []byte `json:"icon"`
-	IsActive    bool   `json:"is_active"`
-	ID          int64  `json:"id"`
-	WorkspaceID int64  `json:"workspace_id"`
-	UserID      int64  `json:"user_id"`
+	ParentID      *int64 `json:"parent_id"`
+	Name          string `json:"name"`
+	Icon          []byte `json:"icon"`
+	ID            int64  `json:"id"`
+	WorkspaceID   int64  `json:"workspace_id"`
+	UserID        int64  `json:"user_id"`
+	IsActive      *bool  `json:"is_active"`
+	SetSchedule   bool   `json:"set_schedule"`
+	ScheduleID    *int64 `json:"schedule_id"`
+	ClearSchedule bool   `json:"clear_schedule"`
 }
 
 type UpdateRuleGroupRow struct {
@@ -1232,10 +1363,13 @@ func (q *Queries) UpdateRuleGroup(ctx context.Context, arg UpdateRuleGroupParams
 		arg.ParentID,
 		arg.Name,
 		arg.Icon,
-		arg.IsActive,
 		arg.ID,
 		arg.WorkspaceID,
 		arg.UserID,
+		arg.IsActive,
+		arg.SetSchedule,
+		arg.ScheduleID,
+		arg.ClearSchedule,
 	)
 	var i UpdateRuleGroupRow
 	err := row.Scan(

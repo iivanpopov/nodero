@@ -6,12 +6,27 @@ import (
 	"server/internal/core/domain"
 	"server/internal/core/transport/http/middleware"
 	"server/internal/core/transport/http/response"
+	"server/internal/features/rules/service"
 )
 
 type SchedulePayloadDTO struct {
 	Name     string                  `json:"name" minLength:"1" maxLength:"128"`
 	Timezone string                  `json:"timezone" minLength:"1" maxLength:"64"`
 	Windows  []domain.ScheduleWindow `json:"windows" minItems:"1"`
+}
+
+type ScheduleInputDTO struct {
+	ScheduleID    *int64              `json:"schedule_id,omitempty" minimum:"1"`
+	ClearSchedule *bool               `json:"clear_schedule,omitempty" doc:"True for 24/7, false without an ID to inherit. Omit all schedule fields to keep the current setting."`
+	Schedule      *SchedulePayloadDTO `json:"schedule,omitempty"`
+}
+
+func (d ScheduleInputDTO) input() service.ScheduleInput {
+	input := service.ScheduleInput{ID: d.ScheduleID, Clear: d.ClearSchedule}
+	if d.Schedule != nil {
+		input.New = &domain.Schedule{Name: d.Schedule.Name, Timezone: d.Schedule.Timezone, Windows: d.Schedule.Windows}
+	}
+	return input
 }
 
 type ScheduleDTO struct {

@@ -15,15 +15,17 @@
   import IconEdit from "~icons/hugeicons/edit-02"
   import IconMore from "~icons/hugeicons/more-horizontal"
 
-  import type { RuleDTO } from "#api"
+  import type { RuleDTO, ScheduleDTO } from "#api"
   import { deleteApiV1WorkspacesWorkspaceIdRulesIdMutationOptions } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
   import TreeRow from "#routes/(protected)/[workspaceId]/_/components/tree-row.svelte"
+  import { PolicyTrigger } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
 
   interface Props {
     workspaceId: number
     rule: RuleDTO
+    schedule?: ScheduleDTO
     depth?: number
     isHighlighted: boolean
     isDimmed: boolean
@@ -37,6 +39,7 @@
   let {
     workspaceId,
     rule,
+    schedule,
     depth = 0,
     isHighlighted,
     isDimmed,
@@ -81,6 +84,14 @@
   onLabelClick={() => onEditRule(rule)}
 >
   {#snippet trailing()}
+    {#if schedule || rule.clear_schedule}
+      <PolicyTrigger
+        name={rule.name}
+        {schedule}
+        isCleared={rule.clear_schedule}
+        triggerProps={{ onclick: () => onEditRule(rule) }}
+      />
+    {/if}
     <Badge variant={rule.action === "deny" ? "danger" : "primary"} class="ruleBadge">
       {rule.action === "deny" ? "Deny" : "Allow"}
     </Badge>

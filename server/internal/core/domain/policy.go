@@ -15,16 +15,15 @@ const (
 )
 
 type Binding struct {
-	Override      Override
-	ScheduleID    *int64
-	ClearSchedule bool
+	Override Override
+	Schedule *ScheduleRef
 }
 
 type Bindings struct {
-	Groups     map[int64]Binding
-	GroupRules map[int64]Binding
-	Devices    map[int64]Binding
-	Rules      map[int64]Binding
+	DeviceGroupRuleGroups map[int64]Binding
+	DeviceGroupRules      map[int64]Binding
+	DeviceRuleGroups      map[int64]Binding
+	DeviceRules           map[int64]Binding
 }
 
 type PolicyReason string
@@ -40,11 +39,21 @@ const (
 )
 
 type PolicyState struct {
-	Active      bool
-	InheritedOn bool
-	Reason      PolicyReason
-	ScheduleID  *int64
-	Binding     Binding
+	Binding             Binding
+	AssignedIfInherited bool
+	Reason              PolicyReason
+	ScheduleID          *int64
+}
+
+func (s PolicyState) Assigned() bool {
+	if s.Binding.Override == OverrideInherit {
+		return s.AssignedIfInherited
+	}
+	return s.Binding.Override == OverrideOn
+}
+
+func (s PolicyState) Active() bool {
+	return s.Reason == PolicyActive
 }
 
 type GroupState struct {

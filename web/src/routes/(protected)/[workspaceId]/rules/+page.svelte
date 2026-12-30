@@ -11,14 +11,13 @@
 
   import type { RuleDTO, RuleGroupDTO } from "#api"
   import {
-    getApiV1WorkspacesWorkspaceIdRuleGroupsQueryKey,
     getApiV1WorkspacesWorkspaceIdRuleGroupsQueryOptions,
-    getApiV1WorkspacesWorkspaceIdRulesQueryKey,
     getApiV1WorkspacesWorkspaceIdRulesQueryOptions,
     getApiV1WorkspacesWorkspaceIdVariablesQueryKey,
     getApiV1WorkspacesWorkspaceIdVariablesQueryOptions,
   } from "#api"
   import { queryClient } from "#common/lib/query-client.ts"
+  import { invalidatePolicyData } from "#routes/(protected)/[workspaceId]/_/lib/policy-cache.ts"
 
   import { RuleEditorDrawer } from "./_/components/rule-editor-drawer/index.ts"
   import RuleGroupDialog from "./_/components/rule-group-dialog.svelte"
@@ -57,16 +56,7 @@
 
   const refreshAll = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: getApiV1WorkspacesWorkspaceIdRuleGroupsQueryKey({
-          path: { workspace_id: workspaceId },
-        }),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: getApiV1WorkspacesWorkspaceIdRulesQueryKey({
-          path: { workspace_id: workspaceId },
-        }),
-      }),
+      invalidatePolicyData(workspaceId),
       queryClient.invalidateQueries({
         queryKey: getApiV1WorkspacesWorkspaceIdVariablesQueryKey({
           path: { workspace_id: workspaceId },

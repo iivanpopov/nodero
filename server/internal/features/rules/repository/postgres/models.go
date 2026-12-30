@@ -8,6 +8,13 @@ import (
 	"server/internal/core/repository/db/postgres/sqlc"
 )
 
+func scheduleRefFromRow(id *int64, clear bool) *domain.ScheduleRef {
+	if id == nil && !clear {
+		return nil
+	}
+	return &domain.ScheduleRef{ID: id}
+}
+
 func unmarshalCondition(raw []byte) (domain.RuleCondition, error) {
 	var cond domain.RuleCondition
 	if err := json.Unmarshal(raw, &cond); err != nil {
@@ -97,16 +104,15 @@ func ruleGroupFromListRow(row sqlc.ListRuleGroupsByWorkspaceIDRow) (domain.RuleG
 		return domain.RuleGroup{}, err
 	}
 	return domain.RuleGroup{
-		ID:            row.ID,
-		WorkspaceID:   row.WorkspaceID,
-		ParentID:      row.ParentID,
-		ScheduleID:    row.ScheduleID,
-		ClearSchedule: row.ClearSchedule,
-		Name:          row.Name,
-		Icon:          icon,
-		IsActive:      row.IsActive,
-		CreatedAt:     row.CreatedAt,
-		UpdatedAt:     row.UpdatedAt,
+		ID:          row.ID,
+		WorkspaceID: row.WorkspaceID,
+		ParentID:    row.ParentID,
+		Schedule:    scheduleRefFromRow(row.ScheduleID, row.ClearSchedule),
+		Name:        row.Name,
+		Icon:        icon,
+		IsActive:    row.IsActive,
+		CreatedAt:   row.CreatedAt,
+		UpdatedAt:   row.UpdatedAt,
 	}, nil
 }
 
@@ -116,16 +122,15 @@ func ruleGroupFromCreateRow(row sqlc.CreateRuleGroupRow) (domain.RuleGroup, erro
 		return domain.RuleGroup{}, err
 	}
 	return domain.RuleGroup{
-		ID:            row.ID,
-		WorkspaceID:   row.WorkspaceID,
-		ParentID:      row.ParentID,
-		ScheduleID:    row.ScheduleID,
-		ClearSchedule: row.ClearSchedule,
-		Name:          row.Name,
-		Icon:          icon,
-		IsActive:      row.IsActive,
-		CreatedAt:     row.CreatedAt,
-		UpdatedAt:     row.UpdatedAt,
+		ID:          row.ID,
+		WorkspaceID: row.WorkspaceID,
+		ParentID:    row.ParentID,
+		Schedule:    scheduleRefFromRow(row.ScheduleID, row.ClearSchedule),
+		Name:        row.Name,
+		Icon:        icon,
+		IsActive:    row.IsActive,
+		CreatedAt:   row.CreatedAt,
+		UpdatedAt:   row.UpdatedAt,
 	}, nil
 }
 
@@ -135,16 +140,15 @@ func ruleGroupFromUpdateRow(row sqlc.UpdateRuleGroupRow) (domain.RuleGroup, erro
 		return domain.RuleGroup{}, err
 	}
 	return domain.RuleGroup{
-		ID:            row.ID,
-		WorkspaceID:   row.WorkspaceID,
-		ParentID:      row.ParentID,
-		ScheduleID:    row.ScheduleID,
-		ClearSchedule: row.ClearSchedule,
-		Name:          row.Name,
-		Icon:          icon,
-		IsActive:      row.IsActive,
-		CreatedAt:     row.CreatedAt,
-		UpdatedAt:     row.UpdatedAt,
+		ID:          row.ID,
+		WorkspaceID: row.WorkspaceID,
+		ParentID:    row.ParentID,
+		Schedule:    scheduleRefFromRow(row.ScheduleID, row.ClearSchedule),
+		Name:        row.Name,
+		Icon:        icon,
+		IsActive:    row.IsActive,
+		CreatedAt:   row.CreatedAt,
+		UpdatedAt:   row.UpdatedAt,
 	}, nil
 }
 
@@ -167,6 +171,7 @@ func ruleFromListRow(row sqlc.ListRulesByWorkspaceIDRow) (domain.Rule, error) {
 		Name:           row.Name,
 		Icon:           icon,
 		IsActive:       row.IsActive,
+		Schedule:       scheduleRefFromRow(row.ScheduleID, row.ClearSchedule),
 		Collection:     domain.RuleCollection(row.Collection),
 		Action:         domain.RuleAction(row.Action),
 		ConditionType:  domain.RuleConditionType(row.ConditionType),
@@ -196,6 +201,7 @@ func ruleFromCreateRow(row sqlc.CreateRuleRow, groupIDs []int64) (domain.Rule, e
 		Name:           row.Name,
 		Icon:           icon,
 		IsActive:       row.IsActive,
+		Schedule:       scheduleRefFromRow(row.ScheduleID, row.ClearSchedule),
 		Collection:     domain.RuleCollection(row.Collection),
 		Action:         domain.RuleAction(row.Action),
 		ConditionType:  domain.RuleConditionType(row.ConditionType),
@@ -225,6 +231,7 @@ func ruleFromUpdateRow(row sqlc.UpdateRuleRow, groupIDs []int64) (domain.Rule, e
 		Name:           row.Name,
 		Icon:           icon,
 		IsActive:       row.IsActive,
+		Schedule:       scheduleRefFromRow(row.ScheduleID, row.ClearSchedule),
 		Collection:     domain.RuleCollection(row.Collection),
 		Action:         domain.RuleAction(row.Action),
 		ConditionType:  domain.RuleConditionType(row.ConditionType),
@@ -236,7 +243,7 @@ func ruleFromUpdateRow(row sqlc.UpdateRuleRow, groupIDs []int64) (domain.Rule, e
 	}, nil
 }
 
-func ruleFromVariableRefRow(row sqlc.ListActiveRulesReferencingVariableRow) (domain.Rule, domain.VariableRefBlocker, error) {
+func ruleFromVariableRefRow(row sqlc.ListRulesReferencingVariableRow) (domain.Rule, domain.VariableRefBlocker, error) {
 	cond, err := unmarshalCondition(row.Condition)
 	if err != nil {
 		return domain.Rule{}, domain.VariableRefBlocker{}, err
@@ -251,6 +258,7 @@ func ruleFromVariableRefRow(row sqlc.ListActiveRulesReferencingVariableRow) (dom
 		Name:           row.Name,
 		Icon:           icon,
 		IsActive:       row.IsActive,
+		Schedule:       scheduleRefFromRow(row.ScheduleID, row.ClearSchedule),
 		Collection:     domain.RuleCollection(row.Collection),
 		Action:         domain.RuleAction(row.Action),
 		ConditionType:  domain.RuleConditionType(row.ConditionType),

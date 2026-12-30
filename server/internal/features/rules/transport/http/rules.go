@@ -38,6 +38,7 @@ func (h *RulesHTTPHandler) ListRules(ctx context.Context, req *ListRulesRequest)
 }
 
 type RulePayloadDTO struct {
+	ScheduleInputDTO
 	Name           string                   `json:"name" minLength:"1" maxLength:"128"`
 	Icon           *IconDTO                 `json:"icon,omitempty"`
 	IsActive       *bool                    `json:"is_active,omitempty"`
@@ -82,7 +83,7 @@ func (h *RulesHTTPHandler) CreateRule(ctx context.Context, req *CreateRuleReques
 		return nil, response.Error(ctx, err, "unauthorized")
 	}
 
-	created, err := h.service.CreateRule(ctx, req.WorkspaceID, session.UserID, payloadToDomain(req.Body))
+	created, err := h.service.CreateRule(ctx, req.WorkspaceID, session.UserID, payloadToDomain(req.Body), req.Body.input())
 	if err != nil {
 		return nil, ruleHTTPError(ctx, err, "workspace not found", "failed to create rule")
 	}
@@ -102,7 +103,7 @@ func (h *RulesHTTPHandler) UpdateRule(ctx context.Context, req *UpdateRuleReques
 		return nil, response.Error(ctx, err, "unauthorized")
 	}
 
-	updated, err := h.service.UpdateRule(ctx, req.ID, req.WorkspaceID, session.UserID, payloadToDomain(req.Body))
+	updated, err := h.service.UpdateRule(ctx, req.ID, req.WorkspaceID, session.UserID, payloadToDomain(req.Body), req.Body.input())
 	if err != nil {
 		return nil, ruleHTTPError(ctx, err, "rule not found", "failed to update rule")
 	}
@@ -207,6 +208,8 @@ func ruleHTTPError(ctx context.Context, err error, notFoundMsg, fallbackMsg stri
 		return response.Error(ctx, err, unknownVar.Error())
 	}
 	switch {
+	case errors.Is(err, apperr.ErrConflict):
+		return policyError(ctx, err)
 	case errors.Is(err, domain.ErrInvalidIcon):
 		return response.Error(ctx, err, "invalid icon")
 	case errors.Is(err, domain.ErrRuleGroupMissing):

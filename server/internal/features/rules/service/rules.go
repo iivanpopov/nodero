@@ -22,74 +22,97 @@ func (s *RulesService) ListRules(ctx context.Context, workspaceID, userID int64)
 	return s.repo.ListRules(ctx, workspaceID, userID)
 }
 
-func (s *RulesService) CreateRule(ctx context.Context, workspaceID, userID int64, rule domain.Rule) (*domain.Rule, error) {
-	var created *domain.Rule
-	err := s.repo.WithinTransaction(ctx, func(txCtx context.Context) error {
-		ok, err := s.repo.IsWorkspaceMember(txCtx, workspaceID, userID)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return fmt.Errorf("workspace %d: %w", workspaceID, apperr.ErrNotFound)
-		}
-
-		groupIDs, varIDs, err := s.validateAndLockRule(txCtx, workspaceID, &rule)
-		if err != nil {
-			return err
-		}
-
-		created, err = s.repo.CreateRule(txCtx, workspaceID, userID, rule)
-		if err != nil {
-			return err
-		}
-		if err := s.repo.SyncRuleGroups(txCtx, created.ID, groupIDs); err != nil {
-			return err
-		}
-		if err := s.repo.SyncRuleVariableRefs(txCtx, created.ID, varIDs); err != nil {
-			return err
-		}
-		created.GroupIDs = groupIDs
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return created, nil
+func (s *RulesService) CreateRule(ctx context.Context, workspaceID, userID int64, rule domain.Rule, input ScheduleInput) (*domain.Rule, error) {
+	return s.saveRule(ctx, 0, workspaceID, userID, rule, input)
 }
 
-func (s *RulesService) UpdateRule(ctx context.Context, id, workspaceID, userID int64, rule domain.Rule) (*domain.Rule, error) {
-	var updated *domain.Rule
-	err := s.repo.WithinTransaction(ctx, func(txCtx context.Context) error {
-		ok, err := s.repo.IsWorkspaceMember(txCtx, workspaceID, userID)
+func (s *RulesService) UpdateRule(ctx context.Context, id, workspaceID, userID int64, rule domain.Rule, input ScheduleInput) (*domain.Rule, error) {
+	if id <= 0 {
+		return nil, apperr.ErrInvalidArgument
+	}
+	return s.saveRule(ctx, id, workspaceID, userID, rule, input)
+}
+
+func (s *RulesService) saveRule(ctx context.Context, id, workspaceID, userID int64, rule domain.Rule, input ScheduleInput) (*domain.Rule, error) {
+	if err := input.validate(); err != nil {
+		return nil, err
+	}
+	parsed, err := compiler.ParseRule(rule)
+	if err != nil {
+		return nil, err
+	}
+	rule = parsed.Rule
+	rule.GroupIDs, err = normalizeGroupIDs(rule.GroupIDs)
+	if err != nil {
+		return nil, err
+	}
+
+	var saved *domain.Rule
+	err = s.repo.WithinTransaction(ctx, func(ctx context.Context) error {
+		ok, err := s.repo.IsWorkspaceMember(ctx, workspaceID, userID)
 		if err != nil {
 			return err
 		}
 		if !ok {
 			return fmt.Errorf("workspace %d: %w", workspaceID, apperr.ErrNotFound)
 		}
-
-		groupIDs, varIDs, err := s.validateAndLockRule(txCtx, workspaceID, &rule)
+		if len(rule.GroupIDs) > 0 {
+			count, err := s.repo.CountRuleGroups(ctx, workspaceID, rule.GroupIDs)
+			if err != nil {
+				return err
+			}
+			if count != int64(len(rule.GroupIDs)) {
+				return domain.ErrRuleGroupMissing
+			}
+		}
+		varIDs, values, err := s.lockRuleVariables(ctx, workspaceID, parsed.VariableNames)
 		if err != nil {
 			return err
 		}
-
-		updated, err = s.repo.UpdateRule(txCtx, id, workspaceID, userID, rule)
+		if err := parsed.CheckExpansion(values); err != nil {
+			return err
+		}
+		rule.Schedule, err = s.createOrLockSchedule(ctx, workspaceID, input)
 		if err != nil {
 			return err
 		}
-		if err := s.repo.SyncRuleGroups(txCtx, updated.ID, groupIDs); err != nil {
+		if id == 0 {
+			saved, err = s.repo.CreateRule(ctx, workspaceID, userID, rule)
+		} else {
+			saved, err = s.repo.UpdateRule(ctx, id, workspaceID, userID, rule, input.isSet())
+		}
+		if err != nil {
 			return err
 		}
-		if err := s.repo.SyncRuleVariableRefs(txCtx, updated.ID, varIDs); err != nil {
+		if err := s.repo.SyncRuleGroups(ctx, saved.ID, rule.GroupIDs); err != nil {
 			return err
 		}
-		updated.GroupIDs = groupIDs
-		return nil
+		return s.repo.SyncRuleVariableRefs(ctx, saved.ID, varIDs)
 	})
 	if err != nil {
 		return nil, err
 	}
-	return updated, nil
+	return saved, nil
+}
+
+func (s *RulesService) lockRuleVariables(ctx context.Context, workspaceID int64, names []string) ([]int64, map[string][]string, error) {
+	if len(names) == 0 {
+		return nil, nil, nil
+	}
+	if err := s.repo.LockWorkspaceVariables(ctx, workspaceID); err != nil {
+		return nil, nil, err
+	}
+	locked, err := s.repo.LockVariablesByNames(ctx, workspaceID, names)
+	if err != nil {
+		return nil, nil, err
+	}
+	ids := make([]int64, 0, len(locked))
+	values := make(map[string][]string, len(locked))
+	for _, variable := range locked {
+		ids = append(ids, variable.ID)
+		values[variable.Name] = variable.Values
+	}
+	return ids, values, nil
 }
 
 func (s *RulesService) DeleteRule(ctx context.Context, id, workspaceID, userID int64) error {
@@ -107,89 +130,21 @@ func (s *RulesService) PreviewRule(ctx context.Context, workspaceID, userID int6
 		return nil, fmt.Errorf("workspace %d: %w", workspaceID, apperr.ErrNotFound)
 	}
 
-	rule.Name = strings.TrimSpace(rule.Name)
-	if rule.Name == "" {
+	if strings.TrimSpace(rule.Name) == "" {
 		rule.Name = "Preview"
 	}
-	rule.Icon = normalizeOptionalIcon(rule.Icon)
-	if strings.TrimSpace(rule.UserOrGroupSID) == "" {
-		rule.UserOrGroupSID = domain.DefaultRuleSID
-	}
-
-	if _, err := compiler.ValidateRuleInput(rule); err != nil {
-		return nil, err
-	}
-
-	varsMap, err := s.repo.GetVariablesMap(ctx, workspaceID)
+	parsed, err := compiler.ParseRule(rule)
 	if err != nil {
 		return nil, err
 	}
-
-	compiled, err := compiler.CompileRule(rule, varsMap)
-	if err != nil {
-		return nil, err
-	}
-	return compiled, nil
-}
-
-func (s *RulesService) validateAndLockRule(ctx context.Context, workspaceID int64, rule *domain.Rule) ([]int64, []int64, error) {
-	rule.Name = strings.TrimSpace(rule.Name)
-	rule.Icon = normalizeOptionalIcon(rule.Icon)
-	if strings.TrimSpace(rule.UserOrGroupSID) == "" {
-		rule.UserOrGroupSID = domain.DefaultRuleSID
-	} else {
-		rule.UserOrGroupSID = strings.TrimSpace(rule.UserOrGroupSID)
-	}
-
-	userVarNames, err := compiler.ValidateRuleInput(*rule)
-	if err != nil {
-		return nil, nil, err
-	}
-	if rule.ConditionType == domain.RuleConditionPath && rule.Condition.Path != nil {
-		rule.Condition.Path.Pattern = compiler.NormalizeWindowsPath(rule.Condition.Path.Pattern)
-	}
-
-	groupIDs, err := normalizeGroupIDs(rule.GroupIDs)
-	if err != nil {
-		return nil, nil, err
-	}
-	if len(groupIDs) > 0 {
-		count, err := s.repo.CountActiveRuleGroups(ctx, workspaceID, groupIDs)
+	var values map[string][]string
+	if len(parsed.VariableNames) > 0 {
+		values, err = s.repo.GetVariablesMap(ctx, workspaceID)
 		if err != nil {
-			return nil, nil, err
-		}
-		if count != int64(len(groupIDs)) {
-			return nil, nil, domain.ErrRuleGroupMissing
+			return nil, err
 		}
 	}
-	rule.GroupIDs = groupIDs
-
-	var varIDs []int64
-	varsMap := make(map[string][]string, len(userVarNames))
-	if len(userVarNames) > 0 {
-		if err := s.repo.LockWorkspaceVariables(ctx, workspaceID); err != nil {
-			return nil, nil, err
-		}
-		locked, err := s.repo.LockVariablesByNames(ctx, workspaceID, userVarNames)
-		if err != nil {
-			return nil, nil, err
-		}
-		for _, variable := range locked {
-			varsMap[variable.Name] = variable.Values
-			varIDs = append(varIDs, variable.ID)
-		}
-		for _, name := range userVarNames {
-			if _, ok := varsMap[name]; !ok {
-				return nil, nil, &domain.UnknownVariableError{Name: name}
-			}
-		}
-	}
-
-	if _, err := compiler.CompileRule(*rule, varsMap); err != nil {
-		return nil, nil, err
-	}
-
-	return groupIDs, varIDs, nil
+	return parsed.Compile(values)
 }
 
 func normalizeGroupIDs(ids []int64) ([]int64, error) {
@@ -210,4 +165,8 @@ func normalizeGroupIDs(ids []int64) ([]int64, error) {
 	}
 	slices.Sort(out)
 	return out, nil
+}
+
+func (s *RulesService) SetRuleActive(ctx context.Context, workspaceID, userID, id int64, active bool) error {
+	return s.repo.SetRuleActive(ctx, workspaceID, userID, id, active)
 }

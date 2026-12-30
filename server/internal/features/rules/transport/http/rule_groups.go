@@ -40,6 +40,7 @@ func (h *RulesHTTPHandler) ListRuleGroups(ctx context.Context, req *ListRuleGrou
 type CreateRuleGroupRequest struct {
 	WorkspaceID int64 `path:"workspace_id" minimum:"1"`
 	Body        struct {
+		ScheduleInputDTO
 		ParentID *int64   `json:"parent_id,omitempty"`
 		Name     string   `json:"name" minLength:"1" maxLength:"128"`
 		Icon     *IconDTO `json:"icon,omitempty"`
@@ -62,7 +63,7 @@ func (h *RulesHTTPHandler) CreateRuleGroup(ctx context.Context, req *CreateRuleG
 		is_active = *req.Body.IsActive
 	}
 
-	created, err := h.service.CreateRuleGroup(ctx, req.WorkspaceID, session.UserID, req.Body.ParentID, req.Body.Name, iconToDomain(req.Body.Icon), is_active)
+	created, err := h.service.CreateRuleGroup(ctx, req.WorkspaceID, session.UserID, req.Body.ParentID, req.Body.Name, iconToDomain(req.Body.Icon), is_active, req.Body.input())
 	if err != nil {
 		return nil, ruleGroupHTTPError(ctx, err, "workspace or parent rule group not found", "failed to create rule group")
 	}
@@ -74,10 +75,11 @@ type UpdateRuleGroupRequest struct {
 	WorkspaceID int64 `path:"workspace_id" minimum:"1"`
 	ID          int64 `path:"id" minimum:"1"`
 	Body        struct {
+		ScheduleInputDTO
 		ParentID *int64   `json:"parent_id,omitempty"`
 		Name     string   `json:"name" minLength:"1" maxLength:"128"`
 		Icon     *IconDTO `json:"icon,omitempty"`
-		IsActive bool     `json:"is_active"`
+		IsActive *bool    `json:"is_active,omitempty"`
 	}
 }
 
@@ -87,7 +89,7 @@ func (h *RulesHTTPHandler) UpdateRuleGroup(ctx context.Context, req *UpdateRuleG
 		return nil, response.Error(ctx, err, "unauthorized")
 	}
 
-	updated, err := h.service.UpdateRuleGroup(ctx, req.ID, req.WorkspaceID, session.UserID, req.Body.ParentID, req.Body.Name, iconToDomain(req.Body.Icon), req.Body.IsActive)
+	updated, err := h.service.UpdateRuleGroup(ctx, req.ID, req.WorkspaceID, session.UserID, req.Body.ParentID, req.Body.Name, iconToDomain(req.Body.Icon), req.Body.IsActive, req.Body.input())
 	if err != nil {
 		return nil, ruleGroupHTTPError(ctx, err, "rule group not found", "failed to update rule group")
 	}
@@ -120,6 +122,8 @@ func (h *RulesHTTPHandler) DeleteRuleGroup(ctx context.Context, req *DeleteRuleG
 
 func ruleGroupHTTPError(ctx context.Context, err error, notFoundMsg, fallbackMsg string) error {
 	switch {
+	case errors.Is(err, apperr.ErrConflict):
+		return policyError(ctx, err)
 	case errors.Is(err, domain.ErrInvalidIcon):
 		return response.Error(ctx, err, "invalid icon")
 	case errors.Is(err, domain.ErrInvalidRuleGroupName):

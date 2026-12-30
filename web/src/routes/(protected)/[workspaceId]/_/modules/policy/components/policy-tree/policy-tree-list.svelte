@@ -5,14 +5,13 @@
   import IconMinus from "~icons/hugeicons/minus-sign"
   import IconCheck from "~icons/hugeicons/tick-02"
 
-  import type { BindingDTO, RuleDTO, ScheduleDTO } from "#api"
+  import type { RuleDTO, ScheduleDTO } from "#api"
   import { getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
-  import { toResult } from "#common/lib/result.ts"
   import TreeRow from "#routes/(protected)/[workspaceId]/_/components/tree-row.svelte"
 
   import type { CheckVisual, PolicyNode } from "../../lib/policy-tree.ts"
-  import { buildPolicyTree, getPolicyUpdates } from "../../lib/policy-tree.ts"
+  import { buildPolicyTree, toggledBinding } from "../../lib/policy-tree.ts"
   import { PolicyPicker } from "../policy-picker/index.ts"
   import { getPolicyTreeContext } from "./context.ts"
 
@@ -34,8 +33,8 @@
   })
 
   const collapsedIds = new SvelteSet<number>()
-  const pending = new SvelteMap<string, BindingDTO>()
-  const tree = $derived(buildPolicyTree(currentPolicyQuery.data, pending))
+  const pending = new SvelteSet<string>()
+  const tree = $derived(buildPolicyTree(currentPolicyQuery.data))
 
   let error = $state("")
 
@@ -44,11 +43,11 @@
     return visual === "off" ? "false" : "true"
   }
 
-  const getCheckboxLabel = (name: string, visual: CheckVisual) => {
-    if (visual === "indeterminate") return `${name}, partially applied`
-    if (visual === "inherited") return `${name}, inherited`
-    if (visual === "on") return `${name}, applied`
-    return `${name}, off`
+  const getCheckboxLabel = ({ item, state, visual }: PolicyNode) => {
+    let assignment = "off"
+    if (state.assigned) assignment = state.binding.override === "inherit" ? "inherited" : "assigned"
+    const mixed = visual === "indeterminate" ? ", mixed assignments" : ""
+    return `${item.name}, ${assignment}, ${state.reason}${mixed}`
   }
 
   const getSchedule = (scheduleId?: number, isCleared?: boolean) =>
@@ -89,23 +88,19 @@
     return `${rule.action} ${rule.collection}${condition ? ` ${condition}` : ""}`
   }
 
-  const toggle = async (selected: PolicyNode) => {
+  const toggle = async (node: PolicyNode) => {
+    if (pending.has(node.key)) return
     const policy = policyTree.policy
-    const updates = getPolicyUpdates(selected, policy.preferExplicitBranch)
-    if (updates.some(({ node }) => pending.has(node.key))) return
     error = ""
-    for (const update of updates) pending.set(update.node.key, update.binding)
-
-    const results = await Promise.all(
-      updates.map(({ node, binding }) => toResult(policy.save(node.target, node.item.id, binding))),
-    )
-    const failed = results.find((result) => !result.ok)
-    if (failed) error = formatApiError(failed.error, "Failed to update policy.")
-
-    if (results.some((result) => result.ok)) {
+    pending.add(node.key)
+    try {
+      await policy.save(node.target, node.item.id, toggledBinding(node.state))
       await policy.refresh()
+    } catch (error_) {
+      error = formatApiError(error_, "Failed to update policy.")
+    } finally {
+      pending.delete(node.key)
     }
-    for (const update of updates) pending.delete(update.node.key)
   }
 </script>
 
@@ -116,7 +111,7 @@
     class="check"
     data-state={node.visual}
     aria-checked={getAriaChecked(node.visual)}
-    aria-label={getCheckboxLabel(node.item.name, node.visual)}
+    aria-label={getCheckboxLabel(node)}
     aria-disabled={pending.has(node.key) || undefined}
     onclick={() => void toggle(node)}
   >
@@ -129,6 +124,9 @@
 {/snippet}
 
 {#snippet trailingControl(node: PolicyNode, hasParent: boolean)}
+  {#if node.state.assigned && node.state.reason !== "Active"}
+    <span class="caption">{node.state.reason}</span>
+  {/if}
   <div class="policy">
     <PolicyPicker
       policy={policyTree.policy}
@@ -140,13 +138,13 @@
       effectiveScheduleId={node.state.schedule_id}
       inheritedOn={node.state.inherited_on}
       {hasParent}
+      hasChildren={node.children.length > 0}
     />
   </div>
 {/snippet}
 
-{#snippet branch(nodes: PolicyNode[], depth: number, parentDisabled: boolean)}
+{#snippet branch(nodes: PolicyNode[], depth: number)}
   {#each nodes as node (node.key)}
-    {const disabled = $derived(parentDisabled || !node.item.is_active)}
     <TreeRow
       {depth}
       name={node.item.name}
@@ -154,7 +152,7 @@
       tooltip={"condition" in node.item ? describeRuleTooltip(node.item) : undefined}
       hasChildren={node.children.length > 0}
       expanded={!collapsedIds.has(node.item.id)}
-      disabled={disabled || (node.visual === "off" && node.state.binding.override === "off")}
+      disabled={node.state.reason !== "Active" && node.state.reason !== "Not attached"}
       onToggle={() => toggleCollapse(node.item.id)}
     >
       {#snippet checkbox()}
@@ -165,7 +163,7 @@
       {/snippet}
     </TreeRow>
     {#if node.children.length > 0 && !collapsedIds.has(node.item.id)}
-      {@render branch(node.children, depth + 1, disabled)}
+      {@render branch(node.children, depth + 1)}
     {/if}
   {/each}
 {/snippet}
@@ -182,10 +180,13 @@
   {#if currentPolicyQuery.data?.compilation_error}
     <p class="error" role="alert">{currentPolicyQuery.data.compilation_error}</p>
   {/if}
-  <span class="caption">Faded checkmarks are inherited from a parent group.</span>
+  <span class="caption">
+    Checks show assignments. Faded checks are inherited. A dash means assignments differ within the
+    group.
+  </span>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <div class="list">
-    {@render branch(tree, 0, false)}
+    {@render branch(tree, 0)}
   </div>
 {/if}
 

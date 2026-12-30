@@ -11,52 +11,38 @@ export interface PolicyNode {
   visual: CheckVisual
 }
 
-const checkVisual = (
-  override: BindingDTO["override"],
-  inheritedOn: boolean,
-  children: PolicyNode[],
-): CheckVisual => {
-  if (children.length > 0) {
-    if (children.every((child) => child.visual === "off")) return "off"
-    if (children.some((child) => child.visual === "off" || child.visual === "indeterminate")) {
-      return "indeterminate"
-    }
-  } else if (override === "off" || (override === "inherit" && !inheritedOn)) {
-    return "off"
+const checkVisual = (state: PolicyStateDTO, children: PolicyNode[]): CheckVisual => {
+  if (
+    children.some(
+      (child) => child.visual === "indeterminate" || child.state.assigned !== state.assigned,
+    )
+  ) {
+    return "indeterminate"
   }
-  return override === "inherit" && inheritedOn ? "inherited" : "on"
+  if (!state.assigned) return "off"
+  return state.binding.override === "inherit" ? "inherited" : "on"
 }
 
-export const buildPolicyTree = (
-  policy: PolicyResponseBody | undefined,
-  pending: ReadonlyMap<string, BindingDTO>,
-) => {
+export const buildPolicyTree = (policy: PolicyResponseBody | undefined) => {
   const groups = Object.groupBy(policy?.groups ?? [], (entry) => entry.group.parent_id ?? 0)
   const rules = Object.groupBy(policy?.rules ?? [], (entry) => entry.group_id)
 
-  const branch = (parentId: number, pendingParent?: boolean): PolicyNode[] => {
+  const branch = (parentId: number): PolicyNode[] => {
     const node = (
       target: PolicyNode["target"],
       item: PolicyNode["item"],
       state: PolicyStateDTO,
     ): PolicyNode => {
-      const key = `${target}:${item.id}`
-      const update = pending.get(key)
-      const binding = update ?? state.binding
-      const inheritedOn = pendingParent ?? state.inherited_on
-      const selected = binding.override === "inherit" ? inheritedOn : binding.override === "on"
-      const preview = update || pendingParent !== undefined ? selected : undefined
-      const children = target === "group" ? branch(item.id, preview) : []
+      const children = target === "group" ? branch(item.id) : []
       return {
-        key,
+        key: `${target}:${item.id}`,
         target,
         item,
-        state: { ...state, binding },
+        state,
         children,
-        visual: checkVisual(binding.override, inheritedOn, children),
+        visual: checkVisual(state, children),
       }
     }
-
     return [
       ...(groups[parentId] ?? []).map((entry) => node("group", entry.group, entry.state)),
       ...(rules[parentId] ?? []).map((entry) => node("rule", entry.rule, entry.state)),
@@ -65,22 +51,8 @@ export const buildPolicyTree = (
   return branch(0)
 }
 
-export const getPolicyUpdates = (selected: PolicyNode, preferExplicitBranch: boolean) => {
-  const on = selected.visual === "off" || selected.visual === "indeterminate"
-  const updates = new Map<string, { node: PolicyNode; binding: BindingDTO }>()
-  const visit = (node: PolicyNode) => {
-    const { binding, inherited_on } = node.state
-    // WHY: A device can inherit different defaults for each subgroup. Selecting a whole branch must cover them all.
-    const inherit =
-      node !== selected ||
-      (on === inherited_on && !(preferExplicitBranch && node.children.length > 0))
-    const explicit = on ? "on" : "off"
-    const override = inherit ? "inherit" : explicit
-    if (override !== binding.override) {
-      updates.set(node.key, { node, binding: { override } })
-    }
-    node.children.forEach(visit)
-  }
-  visit(selected)
-  return [...updates.values()]
+// WHY: A mixed checkmark describes descendants. Only toggle this node's assignment.
+export const toggledBinding = ({ assigned, inherited_on }: PolicyStateDTO): BindingDTO => {
+  if (assigned !== inherited_on) return { override: "inherit" }
+  return { override: assigned ? "off" : "on" }
 }

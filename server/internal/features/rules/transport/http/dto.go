@@ -93,6 +93,8 @@ type RuleConditionDTO struct {
 }
 
 type RuleDTO struct {
+	ScheduleID     *int64                   `json:"schedule_id,omitempty"`
+	ClearSchedule  bool                     `json:"clear_schedule,omitempty"`
 	ID             int64                    `json:"id"`
 	WorkspaceID    int64                    `json:"workspace_id"`
 	Name           string                   `json:"name"`
@@ -150,8 +152,8 @@ func ruleGroupDTOFromDomain(g domain.RuleGroup) RuleGroupDTO {
 		ID:            g.ID,
 		WorkspaceID:   g.WorkspaceID,
 		ParentID:      g.ParentID,
-		ScheduleID:    g.ScheduleID,
-		ClearSchedule: g.ClearSchedule,
+		ScheduleID:    g.Schedule.ScheduleID(),
+		ClearSchedule: g.Schedule.AlwaysOn(),
 		Name:          g.Name,
 		Icon:          iconFromDomain(g.Icon),
 		IsActive:      g.IsActive,
@@ -216,6 +218,8 @@ func ruleDTOFromDomain(r domain.Rule) RuleDTO {
 		gids = []int64{}
 	}
 	return RuleDTO{
+		ScheduleID:     r.Schedule.ScheduleID(),
+		ClearSchedule:  r.Schedule.AlwaysOn(),
 		ID:             r.ID,
 		WorkspaceID:    r.WorkspaceID,
 		Name:           r.Name,

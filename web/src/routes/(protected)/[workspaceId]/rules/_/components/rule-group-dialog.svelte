@@ -23,6 +23,10 @@
   } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
+  import {
+    ScheduleAssignment,
+    SchedulePicker,
+  } from "#routes/(protected)/[workspaceId]/_/modules/schedules/index.ts"
 
   import RuleIconPicker from "./rule-icon-picker.svelte"
 
@@ -40,6 +44,7 @@
   let name = $state("")
   let parentId = $state("")
   let icon = $state<IconDTO | null>(null)
+  let assignment = $state.raw(new ScheduleAssignment())
   let formError = $state("")
   let deleteError = $state("")
   let formKey = $state(0)
@@ -78,31 +83,24 @@
       return
     }
 
-    const parsedParentId = parentId ? Number(parentId) : undefined
+    formError = assignment.validate()
+    if (formError) return
 
-    const savedGroup = editingGroup
-      ? await toResult(
-          updateGroupMutation.mutateAsync({
+    const body = {
+      name: trimmedName,
+      parent_id: parentId ? Number(parentId) : undefined,
+      icon: icon ?? undefined,
+      ...(editingGroup ? {} : { is_active: true }),
+      ...assignment.payload(),
+    }
+    const savedGroup = await toResult(
+      editingGroup
+        ? updateGroupMutation.mutateAsync({
             path: { workspace_id: workspaceId, id: editingGroup.id },
-            body: {
-              name: trimmedName,
-              parent_id: parsedParentId,
-              icon: icon ?? undefined,
-              is_active: editingGroup.is_active,
-            },
-          }),
-        )
-      : await toResult(
-          createGroupMutation.mutateAsync({
-            path: { workspace_id: workspaceId },
-            body: {
-              name: trimmedName,
-              parent_id: parsedParentId,
-              icon: icon ?? undefined,
-              is_active: true,
-            },
-          }),
-        )
+            body,
+          })
+        : createGroupMutation.mutateAsync({ path: { workspace_id: workspaceId }, body }),
+    )
 
     if (!savedGroup.ok) {
       formError = formatApiError(savedGroup.error, "Failed to save rule group.")
@@ -131,6 +129,7 @@
   }
 
   export const openCreate = (initialParentId: number | null = null) => {
+    assignment = new ScheduleAssignment()
     editingGroup = null
     name = ""
     parentId = initialParentId ? String(initialParentId) : ""
@@ -141,6 +140,7 @@
   }
 
   export const openEdit = (group: RuleGroupDTO) => {
+    assignment = new ScheduleAssignment(group)
     editingGroup = group
     name = group.name
     parentId = group.parent_id ? String(group.parent_id) : ""
@@ -217,6 +217,8 @@
                 </Combobox.Root>
               </div>
 
+              <SchedulePicker {workspaceId} {assignment} />
+
               {#if formError}
                 <p class="error" role="alert">{formError}</p>
               {/if}
@@ -288,6 +290,7 @@
 <style>
   .dialog {
     gap: 0;
+    inline-size: min(36rem, calc(100% - var(--spacing-xl)));
     padding: 0;
     overflow: hidden;
   }

@@ -266,15 +266,80 @@ test.describe("Group rules", () => {
     await page.goto(HOME_LAB_URL)
   })
 
+  test("Should preserve a shared scheduled rule and reset nested settings only after confirmation", async ({
+    page,
+  }) => {
+    const path = "/api/v1/workspaces/1/policies/device-group/10"
+    const groupPath = "/api/v1/workspaces/1/policies/device-group/10/rule-group/1"
+    const resetPath = `${path}/rule-groups/1/descendants`
+    const assigned = {
+      assigned: true,
+      inherited_on: false,
+      binding: { override: "on" },
+      reason: "Active",
+    }
+    const groups = [1, 2].map((id) => ({
+      group: { id, name: `Group ${id}`, is_active: true },
+      state: assigned,
+    }))
+    const rules = [1, 2].map((group_id) => ({
+      group_id,
+      rule: {
+        id: 7,
+        name: "Chrome",
+        is_active: true,
+        condition: { path: { pattern: "chrome.exe" } },
+        collection: "exe",
+        action: "deny",
+      },
+      state: {
+        ...assigned,
+        inherited_on: true,
+        reason: "Off: schedule",
+        schedule_id: 4,
+        binding: { override: "on", schedule_id: 4 },
+      },
+    }))
+    await mockResponse(page, { path, method: "GET", body: { groups, rules } })
+    await mockResponse(page, { path: groupPath, method: "PUT", status: 204 })
+    await mockResponse(page, { path: resetPath, method: "DELETE", status: 204 })
+    const writes = trackRequests(page, { path: /\/policies\//, methods: ["PUT", "DELETE"] })
+    await page.getByRole("button", { name: "Manage rules" }).click()
+    await expect(
+      page.getByRole("checkbox", { name: "Chrome, assigned, Off: schedule" }),
+    ).toHaveCount(2)
+    await expect(page.getByText("Off: schedule", { exact: true })).toHaveCount(2)
+    await Promise.all([
+      waitResponse(page, { path, method: "GET" }),
+      page.getByRole("checkbox", { name: /^Group 1,/ }).click(),
+    ])
+    expect(writes.map((req) => req.postDataJSON())).toEqual([{ override: "inherit" }])
+    expect(writes[0].url()).toContain(groupPath)
+    await page.getByRole("button", { name: "Policy for Group 1" }).click()
+    await page.getByRole("button", { name: /Reset nested settings/ }).click()
+    await expect(page.getByText(/rules shared outside/)).toBeVisible()
+    expect(writes).toHaveLength(1)
+    await Promise.all([
+      waitResponse(page, { path: resetPath, method: "DELETE" }),
+      page.getByRole("button", { name: "Confirm reset" }).click(),
+    ])
+    expect(writes).toHaveLength(2)
+  })
+
   test("Should turn an inherited subgroup off and restore inheritance on the next click", async ({
     page,
   }) => {
     const path = "/api/v1/workspaces/1/policies/device-group/10"
-    const subgroupPutPath = "/api/v1/workspaces/1/device-groups/10/policies/rule-groups/2"
+    const subgroupPutPath = "/api/v1/workspaces/1/policies/device-group/10/rule-group/2"
     const inherited = { override: "inherit" }
     const enabled = { override: "on" }
     const disabled = { override: "off" }
-    const state = { active: true, inherited_on: true, reason: "Active", binding: inherited }
+    const state = {
+      assigned: true,
+      inherited_on: true,
+      reason: "Active",
+      binding: inherited,
+    }
     const policy = (binding: typeof inherited) => ({
       groups: [
         {
@@ -286,7 +351,7 @@ test.describe("Group rules", () => {
           state: {
             ...state,
             binding,
-            active: binding.override !== "off",
+            assigned: binding.override !== "off",
             reason: binding.override === "off" ? "Off: device group" : "Active",
           },
         },
@@ -332,9 +397,9 @@ test.describe("Group rules", () => {
     page,
   }) => {
     const path = "/api/v1/workspaces/1/policies/device-group/10"
-    const rulePutPath = "/api/v1/workspaces/1/device-groups/10/policies/rules/2"
+    const rulePutPath = "/api/v1/workspaces/1/policies/device-group/10/rule/2"
     const state = {
-      active: true,
+      assigned: true,
       inherited_on: true,
       reason: "Active",
       binding: { override: "inherit" },
@@ -352,7 +417,12 @@ test.describe("Group rules", () => {
       path,
       method: "GET",
       body: {
-        groups: [{ group, state: { ...state, inherited_on: false, binding: { override: "on" } } }],
+        groups: [
+          {
+            group,
+            state: { ...state, inherited_on: false, binding: { override: "on" } },
+          },
+        ],
         rules: [{ group_id: 1, rule, state }],
         compiled_count: 0,
         compilation_error: "rule expands to more than 64 rules (limit 64)",
@@ -414,11 +484,11 @@ test("Should enable a group and disable an inherited raw rule on a device", asyn
   await mockResponse(page, { path: DEVICES_PATH, body: [DEVICE] })
   const path = "/api/v1/workspaces/1/policies/device/201"
   const groupPath = "/api/v1/workspaces/1/policies/device-group/10"
-  const groupRuleGroupPutPath = "/api/v1/workspaces/1/device-groups/10/policies/rule-groups/1"
-  const deviceRuleGroupPutPath = "/api/v1/workspaces/1/devices/201/policies/rule-groups/1"
-  const deviceRulePutPath = "/api/v1/workspaces/1/devices/201/policies/rules/2"
+  const groupRuleGroupPutPath = "/api/v1/workspaces/1/policies/device-group/10/rule-group/1"
+  const deviceRuleGroupPutPath = "/api/v1/workspaces/1/policies/device/201/rule-group/1"
+  const deviceRulePutPath = "/api/v1/workspaces/1/policies/device/201/rule/2"
   const state = {
-    active: true,
+    assigned: true,
     inherited_on: true,
     reason: "Active",
     binding: { override: "inherit" },
@@ -437,7 +507,15 @@ test("Should enable a group and disable an inherited raw rule on a device", asyn
     method: "GET",
     body: {
       groups: [
-        { group, state: { ...state, active: false, inherited_on: false, reason: "Not attached" } },
+        {
+          group,
+          state: {
+            ...state,
+            assigned: false,
+            inherited_on: false,
+            reason: "Not attached",
+          },
+        },
       ],
       rules: [],
     },
@@ -503,9 +581,9 @@ test("Should enable only one rule inside a disabled group and show a mixed paren
   await mockResponse(page, { path: DEVICES_PATH, body: [DEVICE] })
   await mockResponse(page, { path: "/api/v1/workspaces/1/schedules", body: [] })
   const path = "/api/v1/workspaces/1/policies/device/201"
-  const rulePutPath = "/api/v1/workspaces/1/devices/201/policies/rules/2"
+  const rulePutPath = "/api/v1/workspaces/1/policies/device/201/rule/2"
   const off = {
-    active: false,
+    assigned: false,
     inherited_on: false,
     reason: "Off: device",
     binding: { override: "inherit" },
@@ -541,7 +619,12 @@ test("Should enable only one rule inside a disabled group and show a mixed paren
   await expect(parent).not.toBeChecked()
   await expect(chrome).toBeEnabled()
   const requests = trackRequests(page, { path: rulePutPath, methods: ["PUT"] })
-  const on = { ...off, active: true, reason: "Active", binding: { override: "on" } }
+  const on = {
+    ...off,
+    assigned: true,
+    reason: "Active",
+    binding: { override: "on" },
+  }
   await mockResponse(page, {
     path,
     method: "GET",

@@ -82,16 +82,8 @@ WHERE
     AND deleted_at IS NULL;
 
 -- name: DeleteBindingsForDevice :exec
-WITH removed AS (
-    UPDATE device_rule_groups
-    SET deleted_at = CURRENT_TIMESTAMP
-    WHERE
-        device_id = $1
-        AND deleted_at IS NULL
-)
-
-UPDATE device_rules
+UPDATE policy_bindings
 SET deleted_at = CURRENT_TIMESTAMP
 WHERE
-    device_rules.device_id = $1
-    AND device_rules.deleted_at IS NULL;
+    device_id = @device_id::BIGINT
+    AND deleted_at IS NULL;

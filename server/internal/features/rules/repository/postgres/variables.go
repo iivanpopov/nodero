@@ -146,11 +146,11 @@ func (r *RulesRepository) DeleteVariable(ctx context.Context, id, workspaceID in
 	return nil
 }
 
-func (r *RulesRepository) ListActiveRulesReferencingVariable(ctx context.Context, variableID int64) ([]domain.Rule, []domain.VariableRefBlocker, error) {
+func (r *RulesRepository) ListRulesReferencingVariable(ctx context.Context, variableID int64) ([]domain.Rule, []domain.VariableRefBlocker, error) {
 	opCtx, cancel := r.withOpTimeout(ctx)
 	defer cancel()
 
-	rows, err := r.queries(opCtx).ListActiveRulesReferencingVariable(opCtx, variableID)
+	rows, err := r.queries(opCtx).ListRulesReferencingVariable(opCtx, variableID)
 	if err != nil {
 		return nil, nil, fmt.Errorf("list referencing rules: %w", r.mapError(err))
 	}

@@ -92,19 +92,14 @@
     activeCollection = initialCollection
     selectedColor = initialCollection === "hugeicons" ? (value?.color ?? null) : null
     selectedBlendMode = value?.blend ?? DEFAULT_RULE_ICON_BLEND_MODE
-    void loadIndex(initialCollection)
-  }
-
-  const resetPickerState = () => {
     query = ""
     hoveredName = null
+    void loadIndex(initialCollection)
   }
 
   const handleToggle = (event: ToggleEvent) => {
     if (event.newState === "open") {
       openPickerState()
-    } else {
-      resetPickerState()
     }
   }
 
@@ -126,7 +121,6 @@
   const selectIcon = (collection: IconDTOCollectionEnum, name: string) => {
     const color = collection === "hugeicons" ? selectedColor : null
     onChange(buildRuleIcon(collection, name, color, selectedBlendMode))
-    resetPickerState()
     popupEl?.hidePopover()
   }
 

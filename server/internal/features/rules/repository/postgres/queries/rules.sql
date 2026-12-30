@@ -96,13 +96,15 @@ WHERE
     AND workspace_id = $2
     AND deleted_at IS NULL;
 
--- name: ListActiveRulesReferencingVariable :many
+-- name: ListRulesReferencingVariable :many
 SELECT
     r.id,
     r.workspace_id,
     r.name,
     r.icon,
     r.is_active,
+    r.schedule_id,
+    r.clear_schedule,
     r.collection,
     r.action,
     r.condition_type,
@@ -186,13 +188,15 @@ WHERE
     AND rg.deleted_at IS NULL;
 
 -- name: CreateRuleGroup :one
-INSERT INTO rule_groups (workspace_id, parent_id, name, icon, is_active)
+INSERT INTO rule_groups (workspace_id, parent_id, name, icon, is_active, schedule_id, clear_schedule)
 SELECT
     w.id,
     $2,
     $3,
     $4,
-    $5
+    $5,
+    sqlc.narg(schedule_id),
+    @clear_schedule
 FROM workspaces AS w
 INNER JOIN workspace_members AS m ON m.workspace_id = w.id
 WHERE
@@ -216,16 +220,22 @@ SET
     parent_id = $1,
     name = $2,
     icon = $3,
-    is_active = $4,
-    schedule_id = CASE WHEN $4 THEN rg.schedule_id ELSE NULL END,
-    clear_schedule = CASE WHEN $4 THEN rg.clear_schedule ELSE FALSE END,
+    is_active = COALESCE(sqlc.narg(is_active)::BOOLEAN, rg.is_active),
+    schedule_id = CASE
+        WHEN @set_schedule::BOOLEAN THEN sqlc.narg(schedule_id)::BIGINT
+        ELSE rg.schedule_id
+    END,
+    clear_schedule = CASE
+        WHEN @set_schedule::BOOLEAN THEN @clear_schedule::BOOLEAN
+        ELSE rg.clear_schedule
+    END,
     updated_at = CURRENT_TIMESTAMP
 FROM workspace_members AS m
 WHERE
     rg.workspace_id = m.workspace_id
-    AND rg.id = $5
-    AND rg.workspace_id = $6
-    AND m.user_id = $7
+    AND rg.id = $4
+    AND rg.workspace_id = $5
+    AND m.user_id = $6
     AND rg.deleted_at IS NULL
 RETURNING
     rg.id,
@@ -263,6 +273,8 @@ SELECT
     r.name,
     r.icon,
     r.is_active,
+    r.schedule_id,
+    r.clear_schedule,
     r.collection,
     r.action,
     r.condition_type,
@@ -298,6 +310,8 @@ SELECT
     r.name,
     r.icon,
     r.is_active,
+    r.schedule_id,
+    r.clear_schedule,
     r.collection,
     r.action,
     r.condition_type,
@@ -337,7 +351,9 @@ INSERT INTO
         action,
         condition_type,
         condition,
-        user_or_group_sid
+        user_or_group_sid,
+        schedule_id,
+        clear_schedule
     )
 SELECT
     w.id,
@@ -348,7 +364,9 @@ SELECT
     $6,
     $7,
     $8,
-    $9
+    $9,
+    sqlc.narg(schedule_id),
+    @clear_schedule
 FROM workspaces AS w
 INNER JOIN workspace_members AS m ON m.workspace_id = w.id
 WHERE
@@ -360,6 +378,8 @@ RETURNING
     name,
     icon,
     is_active,
+    schedule_id,
+    clear_schedule,
     collection,
     action,
     condition_type,
@@ -379,6 +399,14 @@ SET
     condition_type = $6,
     condition = $7,
     user_or_group_sid = $8,
+    schedule_id = CASE
+        WHEN @set_schedule::BOOLEAN THEN sqlc.narg(schedule_id)::BIGINT
+        ELSE r.schedule_id
+    END,
+    clear_schedule = CASE
+        WHEN @set_schedule::BOOLEAN THEN @clear_schedule::BOOLEAN
+        ELSE r.clear_schedule
+    END,
     updated_at = CURRENT_TIMESTAMP
 FROM workspace_members AS m
 WHERE
@@ -393,6 +421,8 @@ RETURNING
     r.name,
     r.icon,
     r.is_active,
+    r.schedule_id,
+    r.clear_schedule,
     r.collection,
     r.action,
     r.condition_type,
@@ -443,7 +473,7 @@ INSERT INTO rule_variable_refs (rule_id, variable_id)
 VALUES ($1, $2)
 ON CONFLICT (rule_id, variable_id) DO NOTHING;
 
--- name: CountActiveRuleGroupsByIDs :one
+-- name: CountRuleGroupsByIDs :one
 SELECT COUNT(*)::BIGINT
 FROM rule_groups
 WHERE
@@ -458,3 +488,27 @@ WHERE
     rule_id = $1
     AND deleted_at IS NULL
     AND NOT (rule_group_id = ANY(@group_ids::BIGINT[]));
+
+-- name: SetRuleActive :one
+UPDATE rules r
+SET is_active = @is_active, updated_at = CURRENT_TIMESTAMP
+FROM workspace_members AS m
+WHERE
+    r.workspace_id = m.workspace_id
+    AND r.workspace_id = @workspace_id
+    AND m.user_id = @user_id
+    AND r.id = @id
+    AND r.deleted_at IS NULL
+RETURNING r.id;
+
+-- name: SetRuleGroupActive :one
+UPDATE rule_groups rg
+SET is_active = @is_active, updated_at = CURRENT_TIMESTAMP
+FROM workspace_members AS m
+WHERE
+    rg.workspace_id = m.workspace_id
+    AND rg.workspace_id = @workspace_id
+    AND m.user_id = @user_id
+    AND rg.id = @id
+    AND rg.deleted_at IS NULL
+RETURNING rg.id;

@@ -97,12 +97,28 @@ export const iconDTOSchema = v.strictObject({
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
 })
 
+export const scheduleWindowSchema = v.strictObject({
+  days: v.nullable(v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(7))),
+  end: v.string(),
+  start: v.string(),
+})
+
+export const schedulePayloadDTOSchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/SchedulePayloadDTO.json'] }))),
+  name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
+  timezone: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
+  windows: v.nullable(v.pipe(v.array(scheduleWindowSchema), v.minLength(1))),
+})
+
 export const createRuleGroupRequestBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/CreateRuleGroupRequestBody.json'] }))),
+  clear_schedule: v.optional(v.pipe(v.boolean(), v.description('True for 24/7, false without an ID to inherit. Omit all schedule fields to keep the current setting.'))),
   icon: v.optional(iconDTOSchema),
   is_active: v.optional(v.boolean()),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
   parent_id: v.optional(v.pipe(v.number(), v.integer())),
+  schedule: v.optional(schedulePayloadDTOSchema),
+  schedule_id: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 })
 
 export const createVariableRequestBodySchema = v.strictObject({
@@ -186,7 +202,7 @@ export const ruleGroupDTOSchema = v.strictObject({
 })
 
 export const policyStateDTOSchema = v.strictObject({
-  active: v.boolean(),
+  assigned: v.boolean(),
   binding: bindingDTOSchema,
   inherited_on: v.boolean(),
   reason: v.picklist(['Active', 'Not attached', 'Off: rule group', 'Off: device group', 'Off: device', 'Off: rule', 'Off: schedule']),
@@ -224,6 +240,7 @@ export const loginWithGoogleBodySchema = v.strictObject({
 export const ruleDTOSchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/RuleDTO.json'] }))),
   action: v.picklist(['allow', 'deny']),
+  clear_schedule: v.optional(v.boolean()),
   collection: v.picklist(['exe', 'script', 'msi', 'appx']),
   condition: ruleConditionDTOSchema,
   condition_type: v.picklist(['path', 'publisher', 'hash']),
@@ -233,6 +250,7 @@ export const ruleDTOSchema = v.strictObject({
   id: v.pipe(v.number(), v.integer()),
   is_active: v.boolean(),
   name: v.string(),
+  schedule_id: v.optional(v.pipe(v.number(), v.integer())),
   updated_at: v.pipe(v.string(), v.isoTimestamp()),
   user_or_group_sid: v.string(),
   workspace_id: v.pipe(v.number(), v.integer()),
@@ -275,6 +293,7 @@ export const previewRuleResponseBodySchema = v.strictObject({
 export const rulePayloadDTOSchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/RulePayloadDTO.json'] }))),
   action: v.picklist(['allow', 'deny']),
+  clear_schedule: v.optional(v.pipe(v.boolean(), v.description('True for 24/7, false without an ID to inherit. Omit all schedule fields to keep the current setting.'))),
   collection: v.picklist(['exe', 'script', 'msi', 'appx']),
   condition: ruleConditionDTOSchema,
   condition_type: v.picklist(['path', 'publisher', 'hash']),
@@ -282,13 +301,9 @@ export const rulePayloadDTOSchema = v.strictObject({
   icon: v.optional(iconDTOSchema),
   is_active: v.optional(v.boolean()),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
+  schedule: v.optional(schedulePayloadDTOSchema),
+  schedule_id: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
   user_or_group_sid: v.optional(v.pipe(v.string(), v.maxLength(64))),
-})
-
-export const scheduleWindowSchema = v.strictObject({
-  days: v.nullable(v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(7))),
-  end: v.string(),
-  start: v.string(),
 })
 
 export const scheduleDTOSchema = v.strictObject({
@@ -299,18 +314,16 @@ export const scheduleDTOSchema = v.strictObject({
   windows: v.nullable(v.pipe(v.array(scheduleWindowSchema), v.minLength(1))),
 })
 
-export const schedulePayloadDTOSchema = v.strictObject({
-  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/SchedulePayloadDTO.json'] }))),
-  name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
-  timezone: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
-  windows: v.nullable(v.pipe(v.array(scheduleWindowSchema), v.minLength(1))),
+export const scheduleInputDTOSchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/ScheduleInputDTO.json'] }))),
+  clear_schedule: v.optional(v.pipe(v.boolean(), v.description('True for 24/7, false without an ID to inherit. Omit all schedule fields to keep the current setting.'))),
+  schedule: v.optional(schedulePayloadDTOSchema),
+  schedule_id: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 })
 
-export const setRuleGroupPolicyRequestBodySchema = v.strictObject({
-  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/SetRuleGroupPolicyRequestBody.json'] }))),
-  clear_schedule: v.optional(v.boolean()),
+export const setActiveRequestBodySchema = v.strictObject({
+  $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/SetActiveRequestBody.json'] }))),
   is_active: v.boolean(),
-  schedule_id: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 })
 
 export const updateDeviceGroupBodySchema = v.strictObject({
@@ -340,10 +353,13 @@ export const updateDeviceStatusesRequestBodySchema = v.strictObject({
 
 export const updateRuleGroupRequestBodySchema = v.strictObject({
   $schema: v.optional(v.pipe(v.pipe(v.string(), v.url()), v.description('A URL to the JSON Schema for this object.'), v.metadata({ examples: ['https://example.com/schemas/UpdateRuleGroupRequestBody.json'] }))),
+  clear_schedule: v.optional(v.pipe(v.boolean(), v.description('True for 24/7, false without an ID to inherit. Omit all schedule fields to keep the current setting.'))),
   icon: v.optional(iconDTOSchema),
-  is_active: v.boolean(),
+  is_active: v.optional(v.boolean()),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
   parent_id: v.optional(v.pipe(v.number(), v.integer())),
+  schedule: v.optional(schedulePayloadDTOSchema),
+  schedule_id: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 })
 
 export const updateVariableRequestBodySchema = v.strictObject({
@@ -719,94 +735,6 @@ export const patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathSchema = v.object(
   id: patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdPathIdSchema,
 })
 
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdPathRuleGroupIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdStatus204Schema = v.unknown()
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdStatusDefaultSchema = errorModelSchema
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdResponseSchema = putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdStatus204Schema
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdErrorSchema = putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdStatusDefaultSchema
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdBodySchema = v.omit(bindingDTOSchema, ['$schema'])
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdPathSchema = v.object({
-  workspace_id: putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdPathWorkspaceIdSchema,
-  id: putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdPathIdSchema,
-  rule_group_id: putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdPathRuleGroupIdSchema,
-})
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdPathRuleIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdStatus204Schema = v.unknown()
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdStatusDefaultSchema = errorModelSchema
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdResponseSchema = putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdStatus204Schema
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdErrorSchema = putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdStatusDefaultSchema
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdBodySchema = v.omit(bindingDTOSchema, ['$schema'])
-
-export const putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdPathSchema = v.object({
-  workspace_id: putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdPathWorkspaceIdSchema,
-  id: putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdPathIdSchema,
-  rule_id: putApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdPathRuleIdSchema,
-})
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdPathRuleGroupIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdStatus204Schema = v.unknown()
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdStatusDefaultSchema = errorModelSchema
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdResponseSchema = putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdStatus204Schema
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdErrorSchema = putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdStatusDefaultSchema
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdBodySchema = v.omit(bindingDTOSchema, ['$schema'])
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdPathSchema = v.object({
-  workspace_id: putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdPathWorkspaceIdSchema,
-  id: putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdPathIdSchema,
-  rule_group_id: putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdPathRuleGroupIdSchema,
-})
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdPathRuleIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdStatus204Schema = v.unknown()
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdStatusDefaultSchema = errorModelSchema
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdResponseSchema = putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdStatus204Schema
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdErrorSchema = putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdStatusDefaultSchema
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdBodySchema = v.omit(bindingDTOSchema, ['$schema'])
-
-export const putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdPathSchema = v.object({
-  workspace_id: putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdPathWorkspaceIdSchema,
-  id: putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdPathIdSchema,
-  rule_id: putApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdPathRuleIdSchema,
-})
-
 export const getApiV1WorkspacesWorkspaceIdPoliciesScopeIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
 
 export const getApiV1WorkspacesWorkspaceIdPoliciesScopeIdPathScopeSchema = v.picklist(['device-group', 'device'])
@@ -825,6 +753,57 @@ export const getApiV1WorkspacesWorkspaceIdPoliciesScopeIdPathSchema = v.object({
   workspace_id: getApiV1WorkspacesWorkspaceIdPoliciesScopeIdPathWorkspaceIdSchema,
   scope: getApiV1WorkspacesWorkspaceIdPoliciesScopeIdPathScopeSchema,
   id: getApiV1WorkspacesWorkspaceIdPoliciesScopeIdPathIdSchema,
+})
+
+export const deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsPathScopeSchema = v.picklist(['device-group', 'device'])
+
+export const deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsPathRuleGroupIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsStatus204Schema = v.unknown()
+
+export const deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsStatusDefaultSchema = errorModelSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsResponseSchema = deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsStatus204Schema
+
+export const deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsErrorSchema = deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsStatusDefaultSchema
+
+export const deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsPathSchema = v.object({
+  workspace_id: deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsPathWorkspaceIdSchema,
+  scope: deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsPathScopeSchema,
+  id: deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsPathIdSchema,
+  rule_group_id: deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsPathRuleGroupIdSchema,
+})
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathScopeSchema = v.picklist(['device-group', 'device'])
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathTargetSchema = v.picklist(['rule-group', 'rule'])
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathTargetIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdStatus204Schema = v.unknown()
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdStatusDefaultSchema = errorModelSchema
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdResponseSchema = putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdStatus204Schema
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdErrorSchema = putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdStatusDefaultSchema
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdBodySchema = v.omit(bindingDTOSchema, ['$schema'])
+
+export const putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathSchema = v.object({
+  workspace_id: putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathWorkspaceIdSchema,
+  scope: putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathScopeSchema,
+  id: putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathIdSchema,
+  target: putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathTargetSchema,
+  target_id: putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdPathTargetIdSchema,
 })
 
 export const getApiV1WorkspacesWorkspaceIdRuleGroupsPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
@@ -893,6 +872,25 @@ export const patchApiV1WorkspacesWorkspaceIdRuleGroupsIdPathSchema = v.object({
   id: patchApiV1WorkspacesWorkspaceIdRuleGroupsIdPathIdSchema,
 })
 
+export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdActivePathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdActivePathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveStatus204Schema = v.unknown()
+
+export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveStatusDefaultSchema = errorModelSchema
+
+export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveResponseSchema = putApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveStatus204Schema
+
+export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveErrorSchema = putApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveStatusDefaultSchema
+
+export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveBodySchema = v.omit(setActiveRequestBodySchema, ['$schema'])
+
+export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdActivePathSchema = v.object({
+  workspace_id: putApiV1WorkspacesWorkspaceIdRuleGroupsIdActivePathWorkspaceIdSchema,
+  id: putApiV1WorkspacesWorkspaceIdRuleGroupsIdActivePathIdSchema,
+})
+
 export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
 
 export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyPathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
@@ -905,7 +903,7 @@ export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyResponseSchema = put
 
 export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyErrorSchema = putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyStatusDefaultSchema
 
-export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyBodySchema = v.omit(setRuleGroupPolicyRequestBodySchema, ['$schema'])
+export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyBodySchema = v.omit(scheduleInputDTOSchema, ['$schema'])
 
 export const putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyPathSchema = v.object({
   workspace_id: putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyPathWorkspaceIdSchema,
@@ -992,6 +990,25 @@ export const patchApiV1WorkspacesWorkspaceIdRulesIdBodySchema = v.omit(rulePaylo
 export const patchApiV1WorkspacesWorkspaceIdRulesIdPathSchema = v.object({
   workspace_id: patchApiV1WorkspacesWorkspaceIdRulesIdPathWorkspaceIdSchema,
   id: patchApiV1WorkspacesWorkspaceIdRulesIdPathIdSchema,
+})
+
+export const putApiV1WorkspacesWorkspaceIdRulesIdActivePathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const putApiV1WorkspacesWorkspaceIdRulesIdActivePathIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+export const putApiV1WorkspacesWorkspaceIdRulesIdActiveStatus204Schema = v.unknown()
+
+export const putApiV1WorkspacesWorkspaceIdRulesIdActiveStatusDefaultSchema = errorModelSchema
+
+export const putApiV1WorkspacesWorkspaceIdRulesIdActiveResponseSchema = putApiV1WorkspacesWorkspaceIdRulesIdActiveStatus204Schema
+
+export const putApiV1WorkspacesWorkspaceIdRulesIdActiveErrorSchema = putApiV1WorkspacesWorkspaceIdRulesIdActiveStatusDefaultSchema
+
+export const putApiV1WorkspacesWorkspaceIdRulesIdActiveBodySchema = v.omit(setActiveRequestBodySchema, ['$schema'])
+
+export const putApiV1WorkspacesWorkspaceIdRulesIdActivePathSchema = v.object({
+  workspace_id: putApiV1WorkspacesWorkspaceIdRulesIdActivePathWorkspaceIdSchema,
+  id: putApiV1WorkspacesWorkspaceIdRulesIdActivePathIdSchema,
 })
 
 export const getApiV1WorkspacesWorkspaceIdSchedulesPathWorkspaceIdSchema = v.pipe(v.number(), v.integer(), v.minValue(1))

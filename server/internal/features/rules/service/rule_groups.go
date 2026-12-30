@@ -28,8 +28,12 @@ func (s *RulesService) CreateRuleGroup(
 	parentID *int64,
 	name string,
 	icon *domain.Icon,
-	is_active bool,
+	isActive bool,
+	input ScheduleInput,
 ) (*domain.RuleGroup, error) {
+	if err := input.validate(); err != nil {
+		return nil, err
+	}
 	name = strings.TrimSpace(name)
 	if name == "" || utf8.RuneCountInString(name) > domain.MaxRuleGroupNameLen {
 		return nil, domain.ErrInvalidRuleGroupName
@@ -76,7 +80,15 @@ func (s *RulesService) CreateRuleGroup(
 			}
 		}
 
-		created, err = s.repo.CreateRuleGroup(txCtx, workspaceID, userID, parentID, name, icon, is_active)
+		schedule, err := s.createOrLockSchedule(txCtx, workspaceID, input)
+		if err != nil {
+			return err
+		}
+		group := domain.RuleGroup{
+			ParentID: parentID, Name: name, Icon: icon, IsActive: isActive,
+			Schedule: schedule,
+		}
+		created, err = s.repo.CreateRuleGroup(txCtx, workspaceID, userID, group)
 		return err
 	})
 	if err != nil {
@@ -92,8 +104,12 @@ func (s *RulesService) UpdateRuleGroup(
 	parentID *int64,
 	name string,
 	icon *domain.Icon,
-	is_active bool,
+	isActive *bool,
+	input ScheduleInput,
 ) (*domain.RuleGroup, error) {
+	if err := input.validate(); err != nil {
+		return nil, err
+	}
 	name = strings.TrimSpace(name)
 	if name == "" || utf8.RuneCountInString(name) > domain.MaxRuleGroupNameLen {
 		return nil, domain.ErrInvalidRuleGroupName
@@ -168,7 +184,15 @@ func (s *RulesService) UpdateRuleGroup(
 			}
 		}
 
-		updated, err = s.repo.UpdateRuleGroup(txCtx, id, workspaceID, userID, parentID, name, icon, is_active)
+		schedule, err := s.createOrLockSchedule(txCtx, workspaceID, input)
+		if err != nil {
+			return err
+		}
+		group := domain.RuleGroup{
+			ParentID: parentID, Name: name, Icon: icon,
+			Schedule: schedule,
+		}
+		updated, err = s.repo.UpdateRuleGroup(txCtx, id, workspaceID, userID, group, isActive, input.isSet())
 		return err
 	})
 	if err != nil {
@@ -282,4 +306,8 @@ func collectSubtreeIDs(nodes []domain.RuleGroupNode, rootID int64) []int64 {
 	walk(rootID)
 
 	return ids
+}
+
+func (s *RulesService) SetRuleGroupActive(ctx context.Context, workspaceID, userID, id int64, active bool) error {
+	return s.repo.SetRuleGroupActive(ctx, workspaceID, userID, id, active)
 }

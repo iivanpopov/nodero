@@ -37,10 +37,12 @@ type fakePolicyRepo struct {
 	setBindingErr   error
 
 	gotGroupPolicyID int64
-	gotGroupBinding  domain.Binding
+	gotGroupSchedule *domain.ScheduleRef
+	gotActive        *bool
 
 	gotMethod     string
 	gotScope      domain.PolicyScope
+	gotForRule    bool
 	gotTargetID   int64
 	gotBinding    domain.Binding
 	gotForDevice  bool
@@ -72,7 +74,7 @@ func (r *fakePolicyRepo) LockSchedule(_ context.Context, _, id int64) error {
 	return r.lockScheduleErr
 }
 
-func (r *fakePolicyRepo) ReadPolicyScope(_ context.Context, workspaceID, id int64, forDevice bool) (domain.PolicyScope, error) {
+func (r *fakePolicyRepo) ReadPolicyScope(_ context.Context, workspaceID, _, id int64, forDevice bool) (domain.PolicyScope, error) {
 	r.gotForDevice = forDevice
 	r.gotOwnerID = id
 	if r.lockScopeErr != nil {
@@ -87,47 +89,32 @@ func (r *fakePolicyRepo) ReadPolicyScope(_ context.Context, workspaceID, id int6
 }
 
 func (r *fakePolicyRepo) LockPolicyScope(_ context.Context, workspaceID, id int64, forDevice bool) (domain.PolicyScope, error) {
-	return r.ReadPolicyScope(context.Background(), workspaceID, id, forDevice)
+	return r.ReadPolicyScope(context.Background(), workspaceID, 0, id, forDevice)
 }
 
 func (r *fakePolicyRepo) ListBindings(_ context.Context, _ domain.PolicyScope) (domain.Bindings, error) {
 	return r.listBindings, nil
 }
 
-func (r *fakePolicyRepo) SetGroupPolicy(_ context.Context, _, id int64, binding domain.Binding) error {
+func (r *fakePolicyRepo) SetGroupPolicy(_ context.Context, _, id int64, schedule *domain.ScheduleRef) error {
 	r.gotGroupPolicyID = id
-	r.gotGroupBinding = binding
+	r.gotGroupSchedule = schedule
 	return r.setGroupErr
 }
 
-func (r *fakePolicyRepo) SetDeviceGroupRuleGroupBinding(_ context.Context, scope domain.PolicyScope, ruleGroupID int64, binding domain.Binding) error {
-	r.gotMethod = "device-group:rule-group"
+func (r *fakePolicyRepo) SetBinding(_ context.Context, scope domain.PolicyScope, targetID int64, forRule bool, binding domain.Binding) error {
+	owner := "device-group"
+	if scope.DeviceID != 0 {
+		owner = "device"
+	}
+	target := "rule-group"
+	if forRule {
+		target = "rule"
+	}
+	r.gotMethod = owner + ":" + target
 	r.gotScope = scope
-	r.gotTargetID = ruleGroupID
-	r.gotBinding = binding
-	return r.setBindingErr
-}
-
-func (r *fakePolicyRepo) SetDeviceGroupRuleBinding(_ context.Context, scope domain.PolicyScope, ruleID int64, binding domain.Binding) error {
-	r.gotMethod = "device-group:rule"
-	r.gotScope = scope
-	r.gotTargetID = ruleID
-	r.gotBinding = binding
-	return r.setBindingErr
-}
-
-func (r *fakePolicyRepo) SetDeviceRuleGroupBinding(_ context.Context, scope domain.PolicyScope, ruleGroupID int64, binding domain.Binding) error {
-	r.gotMethod = "device:rule-group"
-	r.gotScope = scope
-	r.gotTargetID = ruleGroupID
-	r.gotBinding = binding
-	return r.setBindingErr
-}
-
-func (r *fakePolicyRepo) SetDeviceRuleBinding(_ context.Context, scope domain.PolicyScope, ruleID int64, binding domain.Binding) error {
-	r.gotMethod = "device:rule"
-	r.gotScope = scope
-	r.gotTargetID = ruleID
+	r.gotTargetID = targetID
+	r.gotForRule = forRule
 	r.gotBinding = binding
 	return r.setBindingErr
 }
@@ -170,43 +157,38 @@ func TestPolicyEndpointInvariants(t *testing.T) {
 	}{
 		{
 			name: "should reject 400 when clear_schedule is true and schedule_id is provided on binding",
-			path: "/workspaces/1/device-groups/2/policies/rule-groups/3",
+			path: "/workspaces/1/policies/device-group/2/rule-group/3",
 			body: map[string]any{"override": "on", "schedule_id": 9, "clear_schedule": true},
 		},
 		{
 			name: "should reject 400 when clear_schedule is true and schedule_id is provided on rule-group policy",
 			path: "/workspaces/1/rule-groups/3/policy",
-			body: map[string]any{"is_active": true, "schedule_id": 9, "clear_schedule": true},
+			body: map[string]any{"schedule_id": 9, "clear_schedule": true},
+		},
+		{
+			name: "should reject 400 when no schedule option is provided on rule-group policy",
+			path: "/workspaces/1/rule-groups/3/policy",
+			body: map[string]any{},
 		},
 		{
 			name: "should reject 400 when override is off and schedule_id is provided",
-			path: "/workspaces/1/devices/2/policies/rules/3",
+			path: "/workspaces/1/policies/device/2/rule/3",
 			body: map[string]any{"override": "off", "schedule_id": 9},
 		},
 		{
 			name: "should reject 400 when override is off and clear_schedule is true",
-			path: "/workspaces/1/device-groups/2/policies/rules/3",
+			path: "/workspaces/1/policies/device-group/2/rule/3",
 			body: map[string]any{"override": "off", "clear_schedule": true},
 		},
 		{
 			name: "should reject 400 when override is inherit and schedule_id is provided",
-			path: "/workspaces/1/devices/2/policies/rule-groups/3",
+			path: "/workspaces/1/policies/device/2/rule-group/3",
 			body: map[string]any{"override": "inherit", "schedule_id": 9},
 		},
 		{
 			name: "should reject 400 when override is inherit and clear_schedule is true",
-			path: "/workspaces/1/device-groups/2/policies/rules/3",
+			path: "/workspaces/1/policies/device-group/2/rule/3",
 			body: map[string]any{"override": "inherit", "clear_schedule": true},
-		},
-		{
-			name: "should reject 400 when rule-group policy sets is_active false with schedule_id",
-			path: "/workspaces/1/rule-groups/3/policy",
-			body: map[string]any{"is_active": false, "schedule_id": 9},
-		},
-		{
-			name: "should reject 400 when rule-group policy sets is_active false with clear_schedule true",
-			path: "/workspaces/1/rule-groups/3/policy",
-			body: map[string]any{"is_active": false, "clear_schedule": true},
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -224,12 +206,23 @@ func TestPolicyEndpointInvariants(t *testing.T) {
 	}
 }
 
+func TestGroupSchedulePresence(t *testing.T) {
+	t.Run("inherit", func(t *testing.T) {
+		repo := &fakePolicyRepo{}
+		api := newTestPolicyAPI(t, repo)
+		resp := api.Put("/workspaces/1/rule-groups/6/policy", testAuthHeader, map[string]any{"clear_schedule": false})
+		if resp.Code != http.StatusNoContent || repo.gotGroupPolicyID != 6 || repo.gotGroupSchedule != nil {
+			t.Fatalf("unexpected group change: %d %+v", resp.Code, repo.gotGroupSchedule)
+		}
+	})
+}
+
 func TestPolicySplitRoutesAndBindings(t *testing.T) {
 	t.Run("should return 204 and soft-delete binding when override is inherit", func(t *testing.T) {
 		repo := &fakePolicyRepo{}
 		api := newTestPolicyAPI(t, repo)
 
-		resp := api.Put("/workspaces/1/devices/5/policies/rule-groups/8", testAuthHeader, map[string]any{
+		resp := api.Put("/workspaces/1/policies/device/5/rule-group/8", testAuthHeader, map[string]any{
 			"override": "inherit",
 		})
 		if resp.Code != http.StatusNoContent {
@@ -245,7 +238,7 @@ func TestPolicySplitRoutesAndBindings(t *testing.T) {
 		repo := &fakePolicyRepo{}
 		api := newTestPolicyAPI(t, repo)
 
-		resp := api.Put("/workspaces/1/device-groups/4/policies/rules/12", testAuthHeader, map[string]any{
+		resp := api.Put("/workspaces/1/policies/device-group/4/rule/12", testAuthHeader, map[string]any{
 			"override":    "on",
 			"schedule_id": 99,
 		})
@@ -266,14 +259,13 @@ func TestPolicySplitRoutesAndBindings(t *testing.T) {
 		api := newTestPolicyAPI(t, repo)
 
 		resp := api.Put("/workspaces/1/rule-groups/6/policy", testAuthHeader, map[string]any{
-			"is_active":      true,
 			"clear_schedule": true,
 		})
 		if resp.Code != http.StatusNoContent {
 			t.Fatalf("expected 204, got %d: %s", resp.Code, resp.Body.String())
 		}
-		if repo.gotGroupPolicyID != 6 || repo.gotGroupBinding.Override != domain.OverrideOn || !repo.gotGroupBinding.ClearSchedule {
-			t.Fatalf("unexpected group policy call: id=%d binding=%+v", repo.gotGroupPolicyID, repo.gotGroupBinding)
+		if repo.gotGroupPolicyID != 6 || !repo.gotGroupSchedule.AlwaysOn() {
+			t.Fatalf("unexpected group policy call: id=%d schedule=%+v", repo.gotGroupPolicyID, repo.gotGroupSchedule)
 		}
 	})
 
@@ -301,31 +293,31 @@ func TestPolicyNotFoundErrors(t *testing.T) {
 	}{
 		{
 			name: "should return 404 when schedule_id does not exist",
-			path: "/workspaces/1/devices/2/policies/rules/3",
+			path: "/workspaces/1/policies/device/2/rule/3",
 			body: map[string]any{"override": "on", "schedule_id": 404},
 			repo: &fakePolicyRepo{lockScheduleErr: apperr.ErrNotFound},
 		},
 		{
 			name: "should return 404 when rule_id does not exist",
-			path: "/workspaces/1/device-groups/2/policies/rules/404",
+			path: "/workspaces/1/policies/device-group/2/rule/404",
 			body: map[string]any{"override": "on"},
 			repo: &fakePolicyRepo{setBindingErr: apperr.ErrNotFound},
 		},
 		{
 			name: "should return 404 when rule_group_id does not exist",
 			path: "/workspaces/1/rule-groups/404/policy",
-			body: map[string]any{"is_active": true},
+			body: map[string]any{"clear_schedule": true},
 			repo: &fakePolicyRepo{setGroupErr: apperr.ErrNotFound},
 		},
 		{
 			name: "should return 404 when device_id does not exist",
-			path: "/workspaces/1/devices/404/policies/rule-groups/3",
+			path: "/workspaces/1/policies/device/404/rule-group/3",
 			body: map[string]any{"override": "on"},
 			repo: &fakePolicyRepo{lockScopeErr: apperr.ErrNotFound},
 		},
 		{
 			name: "should return 404 when device_group_id does not exist",
-			path: "/workspaces/1/device-groups/404/policies/rule-groups/3",
+			path: "/workspaces/1/policies/device-group/404/rule-group/3",
 			body: map[string]any{"override": "on"},
 			repo: &fakePolicyRepo{lockScopeErr: apperr.ErrNotFound},
 		},
@@ -344,12 +336,12 @@ func TestGetPolicyCompilationError(t *testing.T) {
 	t.Run("should return 200 with compilation_error and compiled_count 0 on TemplateError", func(t *testing.T) {
 		repo := &fakePolicyRepo{
 			listBindings: domain.Bindings{
-				Groups: map[int64]domain.Binding{
-					1: {Override: domain.OverrideOn, ClearSchedule: true},
+				DeviceGroupRuleGroups: map[int64]domain.Binding{
+					1: {Override: domain.OverrideOn, Schedule: &domain.ScheduleRef{}},
 				},
 			},
 			listGroups: []domain.RuleGroup{
-				{ID: 1, WorkspaceID: 1, Name: "Apps", IsActive: true, ClearSchedule: true},
+				{ID: 1, WorkspaceID: 1, Name: "Apps", IsActive: true, Schedule: &domain.ScheduleRef{}},
 			},
 			listRules: []domain.Rule{
 				{
@@ -360,11 +352,12 @@ func TestGetPolicyCompilationError(t *testing.T) {
 					Collection:    domain.RuleCollectionExe,
 					Action:        domain.RuleActionAllow,
 					ConditionType: domain.RuleConditionPath,
-					Condition:     domain.RuleCondition{Path: &domain.RulePathCondition{Pattern: `C:\{{v}}\{{v}}\app.exe`}},
+					Condition:     domain.RuleCondition{Path: &domain.RulePathCondition{Pattern: `C:\{{v}}\{{w}}\app.exe`}},
 					GroupIDs:      []int64{1},
 				},
 			},
 			listVariables: map[string][]string{
+				"w": {"b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"},
 				"v": {"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9"},
 			},
 		}
@@ -397,6 +390,62 @@ func TestGetPolicyCompilationError(t *testing.T) {
 		}
 		if len(body.Groups) != 1 || !body.Groups[0].Group.ClearSchedule || !body.Groups[0].State.Binding.ClearSchedule {
 			t.Fatalf("expected clear_schedule to be exposed on group and binding DTOs, got %+v", body.Groups)
+		}
+	})
+}
+
+func (r *fakePolicyRepo) SetRuleActive(_ context.Context, workspaceID, userID, id int64, active bool) error {
+	r.gotMethod = "rules"
+	r.gotTargetID = id
+	r.gotActive = &active
+	return nil
+}
+
+func (r *fakePolicyRepo) SetRuleGroupActive(_ context.Context, workspaceID, userID, id int64, active bool) error {
+	r.gotMethod = "rule-groups"
+	r.gotTargetID = id
+	r.gotActive = &active
+	return nil
+}
+
+func (r *fakePolicyRepo) LockRuleGroupTree(context.Context, int64) error { return nil }
+
+func (r *fakePolicyRepo) ResetDescendantBindings(_ context.Context, scope domain.PolicyScope, id int64) error {
+	r.gotTargetID = id
+	r.gotScope = scope
+	return nil
+}
+
+func TestPolicyWriteRoutes(t *testing.T) {
+	for _, resource := range []string{"rules", "rule-groups"} {
+		t.Run(resource, func(t *testing.T) {
+			repo := &fakePolicyRepo{}
+			api := newTestPolicyAPI(t, repo)
+			path := "/workspaces/1/" + resource + "/3/active"
+			resp := api.Put(path, testAuthHeader, map[string]any{})
+			if resp.Code != http.StatusUnprocessableEntity || repo.gotMethod != "" {
+				t.Fatalf("accepted missing is_active: %d", resp.Code)
+			}
+			resp = api.Put(path, testAuthHeader, map[string]any{"is_active": false})
+			if resp.Code != http.StatusNoContent || repo.gotMethod != resource || repo.gotTargetID != 3 || repo.gotActive == nil || *repo.gotActive || repo.txCalls != 0 {
+				t.Fatalf("unexpected activity update: %d %+v", resp.Code, repo)
+			}
+		})
+	}
+	t.Run("schedule only", func(t *testing.T) {
+		repo := &fakePolicyRepo{}
+		api := newTestPolicyAPI(t, repo)
+		resp := api.Put("/workspaces/1/rule-groups/3/policy", testAuthHeader, map[string]any{"schedule_id": 4})
+		if resp.Code != http.StatusNoContent || repo.gotGroupSchedule.ScheduleID() == nil || *repo.gotGroupSchedule.ScheduleID() != 4 {
+			t.Fatalf("unexpected schedule update: %d %+v", resp.Code, repo.gotGroupSchedule)
+		}
+	})
+	t.Run("reset nested settings", func(t *testing.T) {
+		repo := &fakePolicyRepo{}
+		api := newTestPolicyAPI(t, repo)
+		resp := api.Delete("/workspaces/1/policies/device/5/rule-groups/3/descendants", testAuthHeader)
+		if resp.Code != http.StatusNoContent || repo.txCalls != 1 || repo.gotScope.DeviceID != 5 || repo.gotScope.WorkspaceID != 1 || repo.gotTargetID != 3 {
+			t.Fatalf("unexpected branch reset: %d %+v", resp.Code, repo)
 		}
 	})
 }

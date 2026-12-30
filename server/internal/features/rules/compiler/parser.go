@@ -126,76 +126,94 @@ func ValidateVariableValues(values []string) error {
 	return nil
 }
 
-// ValidateRuleInput validates a rule and returns unique referenced user variable names (excluding built-ins).
-func ValidateRuleInput(rule domain.Rule) ([]string, error) {
-	_, userRefs, err := validateRuleAndTokens(rule)
-	return userRefs, err
+type ParsedRule struct {
+	Rule          domain.Rule
+	VariableNames []string
+	tokens        []VarToken
 }
 
-func validateRuleAndTokens(rule domain.Rule) ([]VarToken, []string, error) {
-	if strings.ContainsRune(rule.Name, 0) {
-		return nil, nil, templateErrorf("rule name cannot contain a NUL character")
+func ParseRule(rule domain.Rule) (ParsedRule, error) {
+	rule.Name = strings.TrimSpace(rule.Name)
+	rule.UserOrGroupSID = strings.TrimSpace(rule.UserOrGroupSID)
+	if rule.UserOrGroupSID == "" {
+		rule.UserOrGroupSID = domain.DefaultRuleSID
 	}
-	if strings.TrimSpace(rule.Name) == "" {
-		return nil, nil, templateErrorf("rule name is required")
+	if rule.Icon != nil {
+		icon := *rule.Icon
+		icon.Normalize()
+		rule.Icon = &icon
+	}
+	if path := rule.Condition.Path; path != nil {
+		rule.Condition.Path = &domain.RulePathCondition{Pattern: NormalizeWindowsPath(path.Pattern)}
+	}
+	rule, tokens, names, err := validateAndNormalizeRule(rule)
+	if err != nil {
+		return ParsedRule{}, err
+	}
+	return ParsedRule{Rule: rule, tokens: tokens, VariableNames: names}, nil
+}
+
+func validateAndNormalizeRule(rule domain.Rule) (domain.Rule, []VarToken, []string, error) {
+	if strings.ContainsRune(rule.Name, 0) {
+		return domain.Rule{}, nil, nil, templateErrorf("rule name cannot contain a NUL character")
+	}
+	if rule.Name == "" {
+		return domain.Rule{}, nil, nil, templateErrorf("rule name is required")
 	}
 	if utf8.RuneCountInString(rule.Name) > domain.MaxRuleNameLen {
-		return nil, nil, templateErrorf("rule name exceeds %d characters", domain.MaxRuleNameLen)
+		return domain.Rule{}, nil, nil, templateErrorf("rule name exceeds %d characters", domain.MaxRuleNameLen)
 	}
 	if rule.Icon != nil {
 		if err := rule.Icon.Validate(); err != nil {
-			return nil, nil, err
+			return domain.Rule{}, nil, nil, err
 		}
 	}
 
 	switch rule.Collection {
 	case domain.RuleCollectionExe, domain.RuleCollectionScript, domain.RuleCollectionMSI, domain.RuleCollectionAppx:
 	default:
-		return nil, nil, templateErrorf("invalid collection %q", rule.Collection)
+		return domain.Rule{}, nil, nil, templateErrorf("invalid collection %q", rule.Collection)
 	}
 
 	switch rule.Action {
 	case domain.RuleActionAllow, domain.RuleActionDeny:
 	default:
-		return nil, nil, templateErrorf("invalid action %q", rule.Action)
+		return domain.Rule{}, nil, nil, templateErrorf("invalid action %q", rule.Action)
 	}
 
 	switch rule.ConditionType {
 	case domain.RuleConditionPath, domain.RuleConditionPublisher, domain.RuleConditionHash:
 	default:
-		return nil, nil, templateErrorf("invalid condition_type %q", rule.ConditionType)
+		return domain.Rule{}, nil, nil, templateErrorf("invalid condition_type %q", rule.ConditionType)
 	}
 
 	if rule.Collection == domain.RuleCollectionAppx && rule.ConditionType != domain.RuleConditionPublisher {
-		return nil, nil, templateErrorf("appx rules support only publisher conditions")
+		return domain.Rule{}, nil, nil, templateErrorf("appx rules support only publisher conditions")
 	}
 
-	sid := strings.TrimSpace(rule.UserOrGroupSID)
-	if sid == "" {
-		sid = domain.DefaultRuleSID
-	}
+	sid := rule.UserOrGroupSID
 	if len(sid) > domain.MaxRuleSIDLen {
-		return nil, nil, templateErrorf("user_or_group_sid exceeds %d characters", domain.MaxRuleSIDLen)
+		return domain.Rule{}, nil, nil, templateErrorf("user_or_group_sid exceeds %d characters", domain.MaxRuleSIDLen)
 	}
 	if !sidRegex.MatchString(sid) {
-		return nil, nil, templateErrorf("invalid user_or_group_sid %q", sid)
+		return domain.Rule{}, nil, nil, templateErrorf("invalid user_or_group_sid %q", sid)
 	}
 
 	switch rule.ConditionType {
 	case domain.RuleConditionPath:
 		if rule.Condition.Path == nil || rule.Condition.Publisher != nil || rule.Condition.Hash != nil {
-			return nil, nil, templateErrorf("condition must contain only path for condition_type=path")
+			return domain.Rule{}, nil, nil, templateErrorf("condition must contain only path for condition_type=path")
 		}
-		pattern := strings.TrimSpace(rule.Condition.Path.Pattern)
+		pattern := rule.Condition.Path.Pattern
 		if pattern == "" {
-			return nil, nil, templateErrorf("path pattern is required")
+			return domain.Rule{}, nil, nil, templateErrorf("path pattern is required")
 		}
 		if strings.ContainsRune(pattern, 0) {
-			return nil, nil, templateErrorf("path pattern cannot contain a NUL character")
+			return domain.Rule{}, nil, nil, templateErrorf("path pattern cannot contain a NUL character")
 		}
 		tokens, err := ExtractVarTokens(pattern)
 		if err != nil {
-			return nil, nil, err
+			return domain.Rule{}, nil, nil, err
 		}
 		var userRefs []string
 		seen := make(map[string]struct{}, len(tokens))
@@ -210,60 +228,87 @@ func validateRuleAndTokens(rule domain.Rule) ([]VarToken, []string, error) {
 			userRefs = append(userRefs, tok.Name)
 		}
 		slices.Sort(userRefs)
-		return tokens, userRefs, nil
+		return rule, tokens, userRefs, nil
 
 	case domain.RuleConditionPublisher:
 		if rule.Condition.Publisher == nil || rule.Condition.Path != nil || rule.Condition.Hash != nil {
-			return nil, nil, templateErrorf("condition must contain only publisher for condition_type=publisher")
+			return domain.Rule{}, nil, nil, templateErrorf("condition must contain only publisher for condition_type=publisher")
 		}
 		pub := rule.Condition.Publisher
 		if strings.ContainsRune(pub.Publisher, 0) || strings.ContainsRune(pub.Product, 0) || strings.ContainsRune(pub.Binary, 0) {
-			return nil, nil, templateErrorf("publisher condition cannot contain a NUL character")
+			return domain.Rule{}, nil, nil, templateErrorf("publisher condition cannot contain a NUL character")
 		}
-		if strings.TrimSpace(pub.Publisher) == "" {
-			return nil, nil, templateErrorf("publisher name is required")
+		publisher := strings.TrimSpace(pub.Publisher)
+		product := strings.TrimSpace(pub.Product)
+		binary := strings.TrimSpace(pub.Binary)
+		if publisher == "" {
+			return domain.Rule{}, nil, nil, templateErrorf("publisher name is required")
 		}
-		if strings.TrimSpace(pub.Product) == "" {
-			return nil, nil, templateErrorf("publisher product is required")
+		if product == "" {
+			return domain.Rule{}, nil, nil, templateErrorf("publisher product is required")
 		}
-		if strings.TrimSpace(pub.Binary) == "" {
-			return nil, nil, templateErrorf("publisher binary is required")
+		if binary == "" {
+			return domain.Rule{}, nil, nil, templateErrorf("publisher binary is required")
 		}
-		if v := strings.TrimSpace(pub.MinVersion); v != "" && !versionRegex.MatchString(v) {
-			return nil, nil, templateErrorf("invalid min_version %q: expected a.b.c.d or *", v)
+		minV := strings.TrimSpace(pub.MinVersion)
+		if minV != "" && !versionRegex.MatchString(minV) {
+			return domain.Rule{}, nil, nil, templateErrorf("invalid min_version %q: expected a.b.c.d or *", minV)
 		}
-		if v := strings.TrimSpace(pub.MaxVersion); v != "" && !versionRegex.MatchString(v) {
-			return nil, nil, templateErrorf("invalid max_version %q: expected a.b.c.d or *", v)
+		if minV == "" {
+			minV = "0.0.0.0"
+		}
+		maxV := strings.TrimSpace(pub.MaxVersion)
+		if maxV != "" && !versionRegex.MatchString(maxV) {
+			return domain.Rule{}, nil, nil, templateErrorf("invalid max_version %q: expected a.b.c.d or *", maxV)
+		}
+		if maxV == "" {
+			maxV = "*"
+		}
+		// Uppercase fields match Windows AppLocker XML exports; empty bounds become 0.0.0.0..*.
+		rule.Condition.Publisher = &domain.RulePublisherCondition{
+			Publisher:  strings.ToUpper(publisher),
+			Product:    strings.ToUpper(product),
+			Binary:     strings.ToUpper(binary),
+			MinVersion: minV,
+			MaxVersion: maxV,
 		}
 
 	case domain.RuleConditionHash:
 		if rule.Condition.Hash == nil || rule.Condition.Path != nil || rule.Condition.Publisher != nil {
-			return nil, nil, templateErrorf("condition must contain only hash for condition_type=hash")
+			return domain.Rule{}, nil, nil, templateErrorf("condition must contain only hash for condition_type=hash")
 		}
 		h := rule.Condition.Hash
 		if !strings.EqualFold(strings.TrimSpace(h.Algorithm), "SHA256") {
-			return nil, nil, templateErrorf("hash algorithm must be SHA256")
+			return domain.Rule{}, nil, nil, templateErrorf("hash algorithm must be SHA256")
 		}
 		rawHash := strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(h.Hash), "0x"), "0X")
 		if len(rawHash) != 64 {
-			return nil, nil, templateErrorf("SHA256 hash must be exactly 64 hex characters")
+			return domain.Rule{}, nil, nil, templateErrorf("SHA256 hash must be exactly 64 hex characters")
 		}
 		for _, ch := range rawHash {
 			isHex := (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F')
 			if !isHex {
-				return nil, nil, templateErrorf("hash value must contain only hex digits")
+				return domain.Rule{}, nil, nil, templateErrorf("hash value must contain only hex digits")
 			}
 		}
-		if strings.TrimSpace(h.FileName) == "" {
-			return nil, nil, templateErrorf("hash file_name is required")
+		fileName := strings.TrimSpace(h.FileName)
+		if fileName == "" {
+			return domain.Rule{}, nil, nil, templateErrorf("hash file_name is required")
 		}
-		if strings.ContainsRune(h.FileName, 0) {
-			return nil, nil, templateErrorf("hash file_name cannot contain a NUL character")
+		if strings.ContainsRune(fileName, 0) {
+			return domain.Rule{}, nil, nil, templateErrorf("hash file_name cannot contain a NUL character")
 		}
 		if h.FileLength < 0 {
-			return nil, nil, templateErrorf("hash file_length cannot be negative")
+			return domain.Rule{}, nil, nil, templateErrorf("hash file_length cannot be negative")
+		}
+		// AppLocker XML expects Data as "0x" + uppercase SHA256 hex.
+		rule.Condition.Hash = &domain.RuleHashCondition{
+			Algorithm:  "SHA256",
+			Hash:       "0x" + strings.ToUpper(rawHash),
+			FileName:   fileName,
+			FileLength: h.FileLength,
 		}
 	}
 
-	return nil, nil, nil
+	return rule, nil, nil, nil
 }

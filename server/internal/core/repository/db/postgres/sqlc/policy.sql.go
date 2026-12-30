@@ -42,19 +42,11 @@ func (q *Queries) CreateSchedule(ctx context.Context, arg CreateScheduleParams) 
 }
 
 const deleteBindingsForRule = `-- name: DeleteBindingsForRule :exec
-WITH removed AS (
-    UPDATE device_group_rules
-    SET deleted_at = CURRENT_TIMESTAMP
-    WHERE
-        rule_id = $1
-        AND deleted_at IS NULL
-)
-
-UPDATE device_rules
+UPDATE policy_bindings
 SET deleted_at = CURRENT_TIMESTAMP
 WHERE
-    device_rules.rule_id = $1
-    AND device_rules.deleted_at IS NULL
+    rule_id = $1::BIGINT
+    AND deleted_at IS NULL
 `
 
 func (q *Queries) DeleteBindingsForRule(ctx context.Context, ruleID int64) error {
@@ -63,19 +55,11 @@ func (q *Queries) DeleteBindingsForRule(ctx context.Context, ruleID int64) error
 }
 
 const deleteBindingsForRuleGroups = `-- name: DeleteBindingsForRuleGroups :exec
-WITH removed AS (
-    UPDATE device_group_rule_groups
-    SET deleted_at = CURRENT_TIMESTAMP
-    WHERE
-        rule_group_id = ANY($1::BIGINT[])
-        AND deleted_at IS NULL
-)
-
-UPDATE device_rule_groups
+UPDATE policy_bindings
 SET deleted_at = CURRENT_TIMESTAMP
 WHERE
-    device_rule_groups.rule_group_id = ANY($1::BIGINT[])
-    AND device_rule_groups.deleted_at IS NULL
+    rule_group_id = ANY($1::BIGINT[])
+    AND deleted_at IS NULL
 `
 
 func (q *Queries) DeleteBindingsForRuleGroups(ctx context.Context, ids []int64) error {
@@ -105,135 +89,56 @@ func (q *Queries) DeleteSchedule(ctx context.Context, arg DeleteScheduleParams) 
 	return id, err
 }
 
-const listDeviceBindings = `-- name: ListDeviceBindings :many
-SELECT device_id, rule_group_id, override, schedule_id, clear_schedule, deleted_at
-FROM device_rule_groups
+const listBindings = `-- name: ListBindings :many
+SELECT
+    device_group_id,
+    device_id,
+    rule_group_id,
+    rule_id,
+    override,
+    schedule_id,
+    clear_schedule
+FROM policy_bindings
 WHERE
-    device_id = $1
-    AND deleted_at IS NULL
+    deleted_at IS NULL
+    AND (
+        device_group_id = $1
+        OR device_id = $2::BIGINT
+    )
 `
 
-func (q *Queries) ListDeviceBindings(ctx context.Context, deviceID int64) ([]DeviceRuleGroup, error) {
-	rows, err := q.db.Query(ctx, listDeviceBindings, deviceID)
+type ListBindingsParams struct {
+	DeviceGroupID *int64 `json:"device_group_id"`
+	DeviceID      *int64 `json:"device_id"`
+}
+
+type ListBindingsRow struct {
+	DeviceGroupID *int64 `json:"device_group_id"`
+	DeviceID      *int64 `json:"device_id"`
+	RuleGroupID   *int64 `json:"rule_group_id"`
+	RuleID        *int64 `json:"rule_id"`
+	Override      string `json:"override"`
+	ScheduleID    *int64 `json:"schedule_id"`
+	ClearSchedule bool   `json:"clear_schedule"`
+}
+
+func (q *Queries) ListBindings(ctx context.Context, arg ListBindingsParams) ([]ListBindingsRow, error) {
+	rows, err := q.db.Query(ctx, listBindings, arg.DeviceGroupID, arg.DeviceID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []DeviceRuleGroup{}
+	items := []ListBindingsRow{}
 	for rows.Next() {
-		var i DeviceRuleGroup
+		var i ListBindingsRow
 		if err := rows.Scan(
+			&i.DeviceGroupID,
 			&i.DeviceID,
 			&i.RuleGroupID,
-			&i.Override,
-			&i.ScheduleID,
-			&i.ClearSchedule,
-			&i.DeletedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listGroupBindings = `-- name: ListGroupBindings :many
-SELECT device_group_id, rule_group_id, override, schedule_id, clear_schedule, deleted_at
-FROM device_group_rule_groups
-WHERE
-    device_group_id = $1
-    AND deleted_at IS NULL
-`
-
-func (q *Queries) ListGroupBindings(ctx context.Context, deviceGroupID int64) ([]DeviceGroupRuleGroup, error) {
-	rows, err := q.db.Query(ctx, listGroupBindings, deviceGroupID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []DeviceGroupRuleGroup{}
-	for rows.Next() {
-		var i DeviceGroupRuleGroup
-		if err := rows.Scan(
-			&i.DeviceGroupID,
-			&i.RuleGroupID,
-			&i.Override,
-			&i.ScheduleID,
-			&i.ClearSchedule,
-			&i.DeletedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listGroupRuleBindings = `-- name: ListGroupRuleBindings :many
-SELECT device_group_id, rule_id, override, schedule_id, clear_schedule, deleted_at
-FROM device_group_rules
-WHERE
-    device_group_id = $1
-    AND deleted_at IS NULL
-`
-
-func (q *Queries) ListGroupRuleBindings(ctx context.Context, deviceGroupID int64) ([]DeviceGroupRule, error) {
-	rows, err := q.db.Query(ctx, listGroupRuleBindings, deviceGroupID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []DeviceGroupRule{}
-	for rows.Next() {
-		var i DeviceGroupRule
-		if err := rows.Scan(
-			&i.DeviceGroupID,
 			&i.RuleID,
 			&i.Override,
 			&i.ScheduleID,
 			&i.ClearSchedule,
-			&i.DeletedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listRuleBindings = `-- name: ListRuleBindings :many
-SELECT device_id, rule_id, override, schedule_id, clear_schedule, deleted_at
-FROM device_rules
-WHERE
-    device_id = $1
-    AND deleted_at IS NULL
-`
-
-func (q *Queries) ListRuleBindings(ctx context.Context, deviceID int64) ([]DeviceRule, error) {
-	rows, err := q.db.Query(ctx, listRuleBindings, deviceID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []DeviceRule{}
-	for rows.Next() {
-		var i DeviceRule
-		if err := rows.Scan(
-			&i.DeviceID,
-			&i.RuleID,
-			&i.Override,
-			&i.ScheduleID,
-			&i.ClearSchedule,
-			&i.DeletedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -394,170 +299,185 @@ func (q *Queries) PolicyRuleGroup(ctx context.Context, arg PolicyRuleGroupParams
 const readPolicyScope = `-- name: ReadPolicyScope :one
 SELECT g.id
 FROM device_groups AS g
+INNER JOIN workspace_members AS m ON m.workspace_id = g.workspace_id
 WHERE
     g.workspace_id = $1
-    AND g.id = $2
-    AND NOT $3::BOOLEAN
+    AND m.user_id = $2
+    AND g.id = $3
+    AND NOT $4::BOOLEAN
 UNION ALL
 SELECT d.device_group_id
 FROM devices AS d
 INNER JOIN device_groups AS g ON g.id = d.device_group_id
+INNER JOIN workspace_members AS m ON m.workspace_id = g.workspace_id
 WHERE
     g.workspace_id = $1
-    AND d.id = $2
+    AND m.user_id = $2
+    AND d.id = $3
     AND d.deleted_at IS NULL
-    AND $3::BOOLEAN
+    AND $4::BOOLEAN
 `
 
 type ReadPolicyScopeParams struct {
 	WorkspaceID int64 `json:"workspace_id"`
+	UserID      int64 `json:"user_id"`
 	OwnerID     int64 `json:"owner_id"`
 	ForDevice   bool  `json:"for_device"`
 }
 
 func (q *Queries) ReadPolicyScope(ctx context.Context, arg ReadPolicyScopeParams) (int64, error) {
-	row := q.db.QueryRow(ctx, readPolicyScope, arg.WorkspaceID, arg.OwnerID, arg.ForDevice)
+	row := q.db.QueryRow(ctx, readPolicyScope,
+		arg.WorkspaceID,
+		arg.UserID,
+		arg.OwnerID,
+		arg.ForDevice,
+	)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
 }
 
-const removeDeviceBinding = `-- name: RemoveDeviceBinding :exec
-UPDATE device_rule_groups
+const removeBinding = `-- name: RemoveBinding :exec
+UPDATE policy_bindings
 SET deleted_at = CURRENT_TIMESTAMP
 WHERE
-    device_id = $1
-    AND rule_group_id = $2
-    AND deleted_at IS NULL
+    deleted_at IS NULL
+    AND device_group_id IS NOT DISTINCT FROM $1::BIGINT
+    AND device_id IS NOT DISTINCT FROM $2::BIGINT
+    AND rule_group_id IS NOT DISTINCT FROM $3::BIGINT
+    AND rule_id IS NOT DISTINCT FROM $4::BIGINT
 `
 
-type RemoveDeviceBindingParams struct {
-	DeviceID    int64 `json:"device_id"`
-	RuleGroupID int64 `json:"rule_group_id"`
+type RemoveBindingParams struct {
+	DeviceGroupID *int64 `json:"device_group_id"`
+	DeviceID      *int64 `json:"device_id"`
+	RuleGroupID   *int64 `json:"rule_group_id"`
+	RuleID        *int64 `json:"rule_id"`
 }
 
-func (q *Queries) RemoveDeviceBinding(ctx context.Context, arg RemoveDeviceBindingParams) error {
-	_, err := q.db.Exec(ctx, removeDeviceBinding, arg.DeviceID, arg.RuleGroupID)
-	return err
-}
-
-const removeGroupBinding = `-- name: RemoveGroupBinding :exec
-UPDATE device_group_rule_groups
-SET deleted_at = CURRENT_TIMESTAMP
-WHERE
-    device_group_id = $1
-    AND rule_group_id = $2
-    AND deleted_at IS NULL
-`
-
-type RemoveGroupBindingParams struct {
-	DeviceGroupID int64 `json:"device_group_id"`
-	RuleGroupID   int64 `json:"rule_group_id"`
-}
-
-func (q *Queries) RemoveGroupBinding(ctx context.Context, arg RemoveGroupBindingParams) error {
-	_, err := q.db.Exec(ctx, removeGroupBinding, arg.DeviceGroupID, arg.RuleGroupID)
-	return err
-}
-
-const removeGroupRuleBinding = `-- name: RemoveGroupRuleBinding :exec
-UPDATE device_group_rules
-SET deleted_at = CURRENT_TIMESTAMP
-WHERE
-    device_group_id = $1
-    AND rule_id = $2
-    AND deleted_at IS NULL
-`
-
-type RemoveGroupRuleBindingParams struct {
-	DeviceGroupID int64 `json:"device_group_id"`
-	RuleID        int64 `json:"rule_id"`
-}
-
-func (q *Queries) RemoveGroupRuleBinding(ctx context.Context, arg RemoveGroupRuleBindingParams) error {
-	_, err := q.db.Exec(ctx, removeGroupRuleBinding, arg.DeviceGroupID, arg.RuleID)
-	return err
-}
-
-const removeRuleBinding = `-- name: RemoveRuleBinding :exec
-UPDATE device_rules
-SET deleted_at = CURRENT_TIMESTAMP
-WHERE
-    device_id = $1
-    AND rule_id = $2
-    AND deleted_at IS NULL
-`
-
-type RemoveRuleBindingParams struct {
-	DeviceID int64 `json:"device_id"`
-	RuleID   int64 `json:"rule_id"`
-}
-
-func (q *Queries) RemoveRuleBinding(ctx context.Context, arg RemoveRuleBindingParams) error {
-	_, err := q.db.Exec(ctx, removeRuleBinding, arg.DeviceID, arg.RuleID)
-	return err
-}
-
-const setDeviceBinding = `-- name: SetDeviceBinding :exec
-INSERT INTO
-    device_rule_groups (
-        device_id, rule_group_id, override, schedule_id, clear_schedule
-    )
-VALUES ($1, $2, $3, $5, $4)
-ON CONFLICT (device_id, rule_group_id) WHERE deleted_at IS NULL
-DO UPDATE SET
-    override = excluded.override,
-    schedule_id = excluded.schedule_id,
-    clear_schedule = excluded.clear_schedule
-`
-
-type SetDeviceBindingParams struct {
-	DeviceID      int64  `json:"device_id"`
-	RuleGroupID   int64  `json:"rule_group_id"`
-	Override      string `json:"override"`
-	ClearSchedule bool   `json:"clear_schedule"`
-	ScheduleID    *int64 `json:"schedule_id"`
-}
-
-func (q *Queries) SetDeviceBinding(ctx context.Context, arg SetDeviceBindingParams) error {
-	_, err := q.db.Exec(ctx, setDeviceBinding,
+func (q *Queries) RemoveBinding(ctx context.Context, arg RemoveBindingParams) error {
+	_, err := q.db.Exec(ctx, removeBinding,
+		arg.DeviceGroupID,
 		arg.DeviceID,
 		arg.RuleGroupID,
-		arg.Override,
-		arg.ClearSchedule,
-		arg.ScheduleID,
+		arg.RuleID,
 	)
 	return err
 }
 
-const setGroupBinding = `-- name: SetGroupBinding :exec
+const resetDescendantBindings = `-- name: ResetDescendantBindings :one
+WITH RECURSIVE branch AS (
+    SELECT g.id
+    FROM rule_groups AS g
+    WHERE
+        g.workspace_id = $2
+        AND g.id = $1::BIGINT
+        AND g.deleted_at IS NULL
+    UNION ALL
+    SELECT child.id
+    FROM rule_groups AS child
+    INNER JOIN branch AS parent ON child.parent_id = parent.id
+    WHERE
+        child.workspace_id = $2
+        AND child.deleted_at IS NULL
+),
+
+exclusive_rules AS (
+    SELECT link.rule_id
+    FROM rule_group_rules AS link
+    INNER JOIN rule_groups AS g ON g.id = link.rule_group_id
+    LEFT JOIN branch AS b ON b.id = g.id
+    WHERE
+        g.workspace_id = $2
+        AND g.deleted_at IS NULL
+        AND link.deleted_at IS NULL
+    GROUP BY link.rule_id
+    HAVING BOOL_AND(b.id IS NOT NULL)
+),
+
+reset AS (
+    UPDATE policy_bindings
+    SET deleted_at = CURRENT_TIMESTAMP
+    WHERE
+        deleted_at IS NULL
+        AND (
+            device_group_id = $3::BIGINT
+            OR device_id = $4::BIGINT
+        )
+        AND (
+            rule_group_id IN (
+                SELECT b.id FROM branch AS b
+                WHERE b.id <> $1::BIGINT
+            )
+            OR rule_id IN (SELECT e.rule_id FROM exclusive_rules AS e)
+        )
+)
+
+SELECT b.id FROM branch AS b
+WHERE b.id = $1::BIGINT
+`
+
+type ResetDescendantBindingsParams struct {
+	RootID        int64  `json:"root_id"`
+	WorkspaceID   int64  `json:"workspace_id"`
+	DeviceGroupID *int64 `json:"device_group_id"`
+	DeviceID      *int64 `json:"device_id"`
+}
+
+// A rule binding belongs to the rule across all memberships. Only reset
+// rules whose entire set of live memberships is inside this branch.
+func (q *Queries) ResetDescendantBindings(ctx context.Context, arg ResetDescendantBindingsParams) (int64, error) {
+	row := q.db.QueryRow(ctx, resetDescendantBindings,
+		arg.RootID,
+		arg.WorkspaceID,
+		arg.DeviceGroupID,
+		arg.DeviceID,
+	)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
+const setBinding = `-- name: SetBinding :exec
 INSERT INTO
-    device_group_rule_groups (
-        device_group_id, rule_group_id, override, schedule_id, clear_schedule
+    policy_bindings (
+        device_group_id, device_id, rule_group_id, rule_id, override, schedule_id, clear_schedule
     )
-VALUES ($1, $2, $3, $5, $4)
-ON CONFLICT (device_group_id, rule_group_id) WHERE deleted_at IS NULL
+VALUES (
+    $1,
+    $2,
+    $3,
+    $4,
+    $5,
+    $6,
+    $7
+)
+ON CONFLICT (device_group_id, device_id, rule_group_id, rule_id) WHERE deleted_at IS NULL
 DO UPDATE SET
     override = excluded.override,
     schedule_id = excluded.schedule_id,
     clear_schedule = excluded.clear_schedule
 `
 
-type SetGroupBindingParams struct {
-	DeviceGroupID int64  `json:"device_group_id"`
-	RuleGroupID   int64  `json:"rule_group_id"`
+type SetBindingParams struct {
+	DeviceGroupID *int64 `json:"device_group_id"`
+	DeviceID      *int64 `json:"device_id"`
+	RuleGroupID   *int64 `json:"rule_group_id"`
+	RuleID        *int64 `json:"rule_id"`
 	Override      string `json:"override"`
-	ClearSchedule bool   `json:"clear_schedule"`
 	ScheduleID    *int64 `json:"schedule_id"`
+	ClearSchedule bool   `json:"clear_schedule"`
 }
 
-func (q *Queries) SetGroupBinding(ctx context.Context, arg SetGroupBindingParams) error {
-	_, err := q.db.Exec(ctx, setGroupBinding,
+func (q *Queries) SetBinding(ctx context.Context, arg SetBindingParams) error {
+	_, err := q.db.Exec(ctx, setBinding,
 		arg.DeviceGroupID,
+		arg.DeviceID,
 		arg.RuleGroupID,
+		arg.RuleID,
 		arg.Override,
-		arg.ClearSchedule,
 		arg.ScheduleID,
+		arg.ClearSchedule,
 	)
 	return err
 }
@@ -565,12 +485,8 @@ func (q *Queries) SetGroupBinding(ctx context.Context, arg SetGroupBindingParams
 const setGroupPolicy = `-- name: SetGroupPolicy :one
 UPDATE rule_groups
 SET
-    is_active = $3::BOOLEAN,
-    schedule_id = CASE WHEN $3::BOOLEAN THEN $4::BIGINT ELSE NULL END,
-    clear_schedule = CASE
-        WHEN $3::BOOLEAN THEN $5::BOOLEAN
-        ELSE FALSE
-    END,
+    schedule_id = $3,
+    clear_schedule = $4,
     updated_at = CURRENT_TIMESTAMP
 WHERE
     workspace_id = $1
@@ -582,7 +498,6 @@ RETURNING id
 type SetGroupPolicyParams struct {
 	WorkspaceID   int64  `json:"workspace_id"`
 	ID            int64  `json:"id"`
-	IsActive      bool   `json:"is_active"`
 	ScheduleID    *int64 `json:"schedule_id"`
 	ClearSchedule bool   `json:"clear_schedule"`
 }
@@ -591,77 +506,12 @@ func (q *Queries) SetGroupPolicy(ctx context.Context, arg SetGroupPolicyParams) 
 	row := q.db.QueryRow(ctx, setGroupPolicy,
 		arg.WorkspaceID,
 		arg.ID,
-		arg.IsActive,
 		arg.ScheduleID,
 		arg.ClearSchedule,
 	)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
-}
-
-const setGroupRuleBinding = `-- name: SetGroupRuleBinding :exec
-INSERT INTO
-    device_group_rules (
-        device_group_id, rule_id, override, schedule_id, clear_schedule
-    )
-VALUES ($1, $2, $3, $5, $4)
-ON CONFLICT (device_group_id, rule_id) WHERE deleted_at IS NULL
-DO UPDATE SET
-    override = excluded.override,
-    schedule_id = excluded.schedule_id,
-    clear_schedule = excluded.clear_schedule
-`
-
-type SetGroupRuleBindingParams struct {
-	DeviceGroupID int64  `json:"device_group_id"`
-	RuleID        int64  `json:"rule_id"`
-	Override      string `json:"override"`
-	ClearSchedule bool   `json:"clear_schedule"`
-	ScheduleID    *int64 `json:"schedule_id"`
-}
-
-func (q *Queries) SetGroupRuleBinding(ctx context.Context, arg SetGroupRuleBindingParams) error {
-	_, err := q.db.Exec(ctx, setGroupRuleBinding,
-		arg.DeviceGroupID,
-		arg.RuleID,
-		arg.Override,
-		arg.ClearSchedule,
-		arg.ScheduleID,
-	)
-	return err
-}
-
-const setRuleBinding = `-- name: SetRuleBinding :exec
-INSERT INTO
-    device_rules (
-        device_id, rule_id, override, schedule_id, clear_schedule
-    )
-VALUES ($1, $2, $3, $5, $4)
-ON CONFLICT (device_id, rule_id) WHERE deleted_at IS NULL
-DO UPDATE SET
-    override = excluded.override,
-    schedule_id = excluded.schedule_id,
-    clear_schedule = excluded.clear_schedule
-`
-
-type SetRuleBindingParams struct {
-	DeviceID      int64  `json:"device_id"`
-	RuleID        int64  `json:"rule_id"`
-	Override      string `json:"override"`
-	ClearSchedule bool   `json:"clear_schedule"`
-	ScheduleID    *int64 `json:"schedule_id"`
-}
-
-func (q *Queries) SetRuleBinding(ctx context.Context, arg SetRuleBindingParams) error {
-	_, err := q.db.Exec(ctx, setRuleBinding,
-		arg.DeviceID,
-		arg.RuleID,
-		arg.Override,
-		arg.ClearSchedule,
-		arg.ScheduleID,
-	)
-	return err
 }
 
 const unlinkSchedule = `-- name: UnlinkSchedule :exec
@@ -671,27 +521,15 @@ WITH groups AS (
     WHERE rule_groups.schedule_id = $1
 ),
 
-group_bindings AS (
-    UPDATE device_group_rule_groups
-    SET schedule_id = NULL
-    WHERE device_group_rule_groups.schedule_id = $1
-),
-
-group_rules AS (
-    UPDATE device_group_rules
-    SET schedule_id = NULL
-    WHERE device_group_rules.schedule_id = $1
-),
-
-device_bindings AS (
-    UPDATE device_rule_groups
-    SET schedule_id = NULL
-    WHERE device_rule_groups.schedule_id = $1
+rule_schedules AS (
+    UPDATE rules
+    SET schedule_id = NULL, updated_at = CURRENT_TIMESTAMP
+    WHERE rules.schedule_id = $1
 )
 
-UPDATE device_rules
+UPDATE policy_bindings
 SET schedule_id = NULL
-WHERE device_rules.schedule_id = $1
+WHERE policy_bindings.schedule_id = $1
 `
 
 func (q *Queries) UnlinkSchedule(ctx context.Context, scheduleID *int64) error {

@@ -22,6 +22,23 @@ type ScheduleWindow struct {
 	End   string   `json:"end"`
 }
 
+// A nil *ScheduleRef inherits the next schedule. A local reference either
+// names a schedule or explicitly allows all hours (no ID).
+type ScheduleRef struct {
+	ID *int64
+}
+
+func (s *ScheduleRef) AlwaysOn() bool {
+	return s != nil && s.ID == nil
+}
+
+func (s *ScheduleRef) ScheduleID() *int64 {
+	if s == nil {
+		return nil
+	}
+	return s.ID
+}
+
 type Schedule struct {
 	ID             int64
 	Name, Timezone string
@@ -30,7 +47,7 @@ type Schedule struct {
 
 func (s Schedule) Validate() error {
 	if s.Name == "" || utf8.RuneCountInString(s.Name) > MaxScheduleNameLen || len(s.Windows) == 0 {
-		return fmt.Errorf("%w: schedule needs a name and time slots", apperr.ErrInvalidArgument)
+		return fmt.Errorf("%w: schedule needs a name and time intervals", apperr.ErrInvalidArgument)
 	}
 	if s.Timezone == "" || s.Timezone == "Local" || len(s.Timezone) > MaxTimezoneLen {
 		return fmt.Errorf("%w: invalid timezone", apperr.ErrInvalidArgument)
@@ -43,7 +60,7 @@ func (s Schedule) Validate() error {
 		_, startErr := time.Parse("15:04", w.Start)
 		_, endErr := time.Parse("15:04", w.End)
 		if len(w.Days) == 0 || len(w.Start) != 5 || len(w.End) != 5 || startErr != nil || (endErr != nil && w.End != "24:00") || w.Start >= w.End {
-			return fmt.Errorf("%w: invalid time slot", apperr.ErrInvalidArgument)
+			return fmt.Errorf("%w: invalid time interval", apperr.ErrInvalidArgument)
 		}
 		for _, day := range w.Days {
 			switch day {
@@ -53,7 +70,7 @@ func (s Schedule) Validate() error {
 			}
 			for _, other := range byDay[day] {
 				if w.Start < other.End && other.Start < w.End {
-					return fmt.Errorf("%w: overlapping time slots", apperr.ErrInvalidArgument)
+					return fmt.Errorf("%w: overlapping time intervals", apperr.ErrInvalidArgument)
 				}
 			}
 			byDay[day] = append(byDay[day], w)

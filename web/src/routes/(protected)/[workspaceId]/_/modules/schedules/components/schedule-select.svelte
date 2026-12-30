@@ -7,63 +7,69 @@
   import IconUnfoldMore from "~icons/hugeicons/unfold-more"
 
   import type { ScheduleDTO } from "#api"
-  import ScheduleTimeline from "#routes/(protected)/[workspaceId]/_/components/schedule-timeline.svelte"
-  import {
-    describeDays,
-    describeSlotSummary,
-    groupSlotsByDays,
-  } from "#routes/(protected)/[workspaceId]/_/lib/schedule.ts"
+
+  import type { ScheduleChoice } from "../lib/schedule.ts"
+  import { describeDays, describeIntervalSummary, groupIntervalsByDays } from "../lib/schedule.ts"
+  import ScheduleTimeline from "./schedule-timeline.svelte"
 
   interface Props {
     workspaceId: number
     schedules: readonly ScheduleDTO[]
     isPending: boolean
     isError: boolean
-    scheduleId?: number
-    clearSchedule: boolean
-    onChange: (scheduleId: number | undefined, clearSchedule: boolean) => void
+    choice: ScheduleChoice | "new"
+    onCreate?: () => void
+    onChange: (choice: ScheduleChoice) => void
   }
 
-  let { workspaceId, schedules, isPending, isError, scheduleId, clearSchedule, onChange }: Props =
-    $props()
+  let { workspaceId, schedules, isPending, isError, choice, onCreate, onChange }: Props = $props()
 
-  const selected = $derived(schedules.find((schedule) => schedule.id === scheduleId))
+  const selected = $derived(schedules.find((schedule) => schedule.id === choice))
 
   const options = $derived([
-    { value: "0", label: "Use default schedule" },
+    { value: "inherit", label: "Use inherited schedule" },
     { value: "always", label: "Always on (24/7)" },
+    ...(onCreate ? [{ value: "new", label: "Create schedule" }] : []),
     ...schedules.map((schedule) => ({
       value: String(schedule.id),
       label: schedule.name,
     })),
   ])
 
-  const value = $derived(clearSchedule ? "always" : String(scheduleId ?? 0))
+  const value = $derived(String(choice))
   const label = $derived(
-    clearSchedule ? "Always on (24/7)" : (selected?.name ?? "Use default schedule"),
+    options.find((option) => option.value === value)?.label ??
+      (isPending ? "Loading…" : "Schedule unavailable"),
   )
 
   const handleChange = (next: string) => {
-    if (next === "always") {
-      onChange(undefined, true)
+    if (next === "new") {
+      onCreate?.()
       return
     }
-    onChange(Number(next) || undefined, false)
+    if (next === "always" || next === "inherit") {
+      onChange(next)
+      return
+    }
+    const id = Number(next)
+    if (schedules.some((schedule) => schedule.id === id)) onChange(id)
   }
 </script>
 
 <div class="field">
   <div class="item">
     <span class="label">Schedule</span>
-    <a
-      class="link"
-      href={resolve("/(protected)/[workspaceId]/schedules", {
-        workspaceId: String(workspaceId),
-      })}
-    >
-      <IconSettings class="icon" aria-hidden="true" />
-      Manage schedules
-    </a>
+    {#if !onCreate}
+      <a
+        class="link"
+        href={resolve("/(protected)/[workspaceId]/schedules", {
+          workspaceId: String(workspaceId),
+        })}
+      >
+        <IconSettings class="icon" aria-hidden="true" />
+        Manage schedules
+      </a>
+    {/if}
   </div>
 
   <Combobox.Root {value} onValueChange={handleChange}>
@@ -98,27 +104,29 @@
   </Combobox.Root>
 </div>
 
-{#if clearSchedule}
-  <p class="caption">Runs 24/7 (ignores inherited schedule).</p>
-{:else if isError}
-  <p class="error" role="alert">Failed to load schedules.</p>
-{:else if isPending}
-  <p class="caption" role="status">Loading…</p>
-{:else if selected}
-  <div class="preview">
-    {#each groupSlotsByDays(selected.windows ?? []) as slots, index (index)}
-      <div class="group">
-        <div class="item">
-          <span class="days">{describeDays(slots[0].days ?? [])}</span>
-          {#if index === 0}
-            <span class="zone">{selected.timezone}</span>
-          {/if}
+{#if choice !== "new"}
+  {#if choice === "always"}
+    <p class="caption">Runs 24/7 (ignores inherited schedule).</p>
+  {:else if isError}
+    <p class="error" role="alert">Failed to load schedules.</p>
+  {:else if isPending}
+    <p class="caption" role="status">Loading…</p>
+  {:else if selected}
+    <div class="preview">
+      {#each groupIntervalsByDays(selected.windows ?? []) as intervals, index (index)}
+        <div class="group">
+          <div class="item">
+            <span class="days">{describeDays(intervals[0].days ?? [])}</span>
+            {#if index === 0}
+              <span class="zone">{selected.timezone}</span>
+            {/if}
+          </div>
+          <ScheduleTimeline windows={intervals} scale="compact" />
+          <span class="summary">{describeIntervalSummary(intervals)}</span>
         </div>
-        <ScheduleTimeline windows={slots} scale="compact" />
-        <span class="summary">{describeSlotSummary(slots)}</span>
-      </div>
-    {/each}
-  </div>
+      {/each}
+    </div>
+  {/if}
 {/if}
 
 <style>
@@ -127,6 +135,17 @@
     flex-direction: column;
     gap: 6px;
     min-inline-size: 0;
+
+    :global(.picker) {
+      justify-content: space-between;
+      inline-size: 100%;
+      max-inline-size: none;
+    }
+
+    :global(.chevron) {
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
   }
 
   .item {

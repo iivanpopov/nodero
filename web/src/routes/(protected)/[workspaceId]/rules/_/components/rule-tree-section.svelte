@@ -1,16 +1,16 @@
 <script lang="ts">
   import { Empty, Typography } from "@nodero/ui"
-  import { createMutation, createQuery } from "@tanstack/svelte-query"
+  import { createQuery } from "@tanstack/svelte-query"
   import { SvelteMap, SvelteSet } from "svelte/reactivity"
 
   import type { RuleDTO, RuleGroupDTO, ScheduleDTO } from "#api"
   import {
     getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions,
-    patchApiV1WorkspacesWorkspaceIdRulesIdMutationOptions,
+    putApiV1WorkspacesWorkspaceIdRulesIdActive,
+    putApiV1WorkspacesWorkspaceIdRuleGroupsIdActive,
   } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
-  import { saveRuleGroupPolicy } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
 
   import { buildRuleTree, collectMatchingRuleGroups } from "../lib/rule-tree.ts"
   import RuleRow from "./rule-row.svelte"
@@ -43,10 +43,6 @@
   const schedulesQuery = createQuery(() =>
     getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions({ path: { workspace_id: workspaceId } }),
   )
-  const updateRuleMutation = createMutation(() =>
-    patchApiV1WorkspacesWorkspaceIdRulesIdMutationOptions(),
-  )
-
   const pendingGroupIds = new SvelteSet<number>()
   const pendingRuleIds = new SvelteSet<number>()
   const collapsedGroupIds = new SvelteSet<number>()
@@ -87,25 +83,12 @@
     pendingIds.add(item.id)
     try {
       const path = { workspace_id: workspaceId, id: item.id }
-      const result =
+      const body = { is_active: enabled }
+      const update =
         "condition" in item
-          ? await toResult(
-              updateRuleMutation.mutateAsync({
-                path,
-                body: {
-                  name: item.name,
-                  icon: item.icon,
-                  is_active: enabled,
-                  collection: item.collection,
-                  action: item.action,
-                  condition_type: item.condition_type,
-                  condition: item.condition,
-                  user_or_group_sid: item.user_or_group_sid,
-                  group_ids: item.group_ids,
-                },
-              }),
-            )
-          : await toResult(saveRuleGroupPolicy(workspaceId, item.id, enabled))
+          ? putApiV1WorkspacesWorkspaceIdRulesIdActive
+          : putApiV1WorkspacesWorkspaceIdRuleGroupsIdActive
+      const result = await toResult(update({ path, body }))
       if (!result.ok) {
         toggleError = formatApiError(result.error, `Failed to update ${item.name}.`)
         return
@@ -175,6 +158,11 @@
         <div class="list">
           {#each tree.unassigned as rule (rule.id)}
             <RuleRow
+              schedule={
+                rule.clear_schedule || !rule.schedule_id
+                  ? undefined
+                  : schedules.get(rule.schedule_id)
+              }
               {workspaceId}
               {rule}
               isHighlighted={highlightMatch.ruleIds.has(rule.id)}

@@ -1,16 +1,17 @@
 <script lang="ts">
-  import { Button, Popover } from "@nodero/ui"
-  import { createQuery } from "@tanstack/svelte-query"
-  import { untrack } from "svelte"
+  import { Button, Popover, Spinner } from "@nodero/ui"
 
   import type { RuleGroupDTO, ScheduleDTO } from "#api"
-  import { getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
+  import { invalidatePolicyData } from "#routes/(protected)/[workspaceId]/_/lib/policy-cache.ts"
+  import {
+    ScheduleAssignment,
+    SchedulePicker,
+  } from "#routes/(protected)/[workspaceId]/_/modules/schedules/index.ts"
 
-  import { refreshSchedules, saveRuleGroupPolicy } from "../lib/policy.ts"
+  import { saveRuleGroupPolicy } from "../lib/policy.ts"
   import PolicyTrigger from "./policy-trigger.svelte"
-  import ScheduleSelect from "./schedule-select.svelte"
 
   interface Props {
     workspaceId: number
@@ -20,18 +21,11 @@
 
   let { workspaceId, group, schedule }: Props = $props()
 
-  const schedulesQuery = createQuery(() =>
-    getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions({
-      path: { workspace_id: workspaceId },
-    }),
-  )
-
   let open = $state(false)
   let mounted = $state(false)
   let openCount = $state(0)
   let popup = $state<HTMLDivElement | null>(null)
-  let scheduleId = $state<number | undefined>(untrack(() => group.schedule_id))
-  let clearSchedule = $state(untrack(() => group.clear_schedule === true))
+  let assignment = $state.raw(new ScheduleAssignment())
   let isSaving = $state(false)
   let error = $state("")
 
@@ -42,8 +36,7 @@
     open = nextOpen
     if (nextOpen) {
       openCount += 1
-      scheduleId = group.schedule_id
-      clearSchedule = group.clear_schedule === true
+      assignment = new ScheduleAssignment(group)
       error = ""
       mounted = true
     }
@@ -55,25 +48,27 @@
     }
   }
 
-  const handleScheduleChange = (nextId: number | undefined, nextClear: boolean) => {
-    scheduleId = nextId
-    clearSchedule = nextClear
-  }
-
   const save = async () => {
     if (isSaving) return
+    error = assignment.validate()
+    if (error) return
+    const change = assignment.payload()
+    if (Object.keys(change).length === 0) {
+      closePopover()
+      return
+    }
     isSaving = true
-    error = ""
-    const result = await toResult(
-      saveRuleGroupPolicy(workspaceId, group.id, group.is_active, scheduleId, clearSchedule),
-    )
+    const result = await toResult(saveRuleGroupPolicy(workspaceId, group.id, change))
     isSaving = false
     if (!result.ok) {
       error = formatApiError(result.error, "Failed to save policy.")
       return
     }
     closePopover()
-    await refreshSchedules(workspaceId)
+    await invalidatePolicyData(workspaceId, {
+      rules: false,
+      schedules: Boolean(change.schedule),
+    })
   }
 </script>
 
@@ -97,19 +92,7 @@
             <div class="root">
               <strong class="title">{group.name}</strong>
               <div class="body">
-                {#if group.is_active}
-                  <ScheduleSelect
-                    {workspaceId}
-                    schedules={schedulesQuery.data ?? []}
-                    isPending={schedulesQuery.isPending}
-                    isError={schedulesQuery.isError}
-                    {scheduleId}
-                    {clearSchedule}
-                    onChange={handleScheduleChange}
-                  />
-                {:else}
-                  <p class="caption">Enable this rule group to assign a schedule.</p>
-                {/if}
+                <SchedulePicker {workspaceId} {assignment} />
                 {#if error}
                   <p class="error" role="alert">{error}</p>
                 {/if}
@@ -127,6 +110,7 @@
                   aria-busy={isSaving}
                   onclick={save}
                 >
+                  {#if isSaving}<Spinner size="sm" />{/if}
                   Apply
                 </Button>
               </div>
@@ -173,23 +157,6 @@
     gap: 12px;
     min-inline-size: 0;
     padding: 14px 16px;
-
-    :global(.picker) {
-      justify-content: space-between;
-      inline-size: 100%;
-      max-inline-size: none;
-    }
-
-    :global(.chevron) {
-      flex-shrink: 0;
-      color: var(--muted-foreground);
-    }
-  }
-
-  .caption {
-    font-size: 0.75rem;
-    line-height: 1.45;
-    color: var(--muted-foreground);
   }
 
   .error {

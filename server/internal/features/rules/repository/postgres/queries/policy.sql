@@ -45,37 +45,21 @@ WITH groups AS (
     WHERE rule_groups.schedule_id = $1
 ),
 
-group_bindings AS (
-    UPDATE device_group_rule_groups
-    SET schedule_id = NULL
-    WHERE device_group_rule_groups.schedule_id = $1
-),
-
-group_rules AS (
-    UPDATE device_group_rules
-    SET schedule_id = NULL
-    WHERE device_group_rules.schedule_id = $1
-),
-
-device_bindings AS (
-    UPDATE device_rule_groups
-    SET schedule_id = NULL
-    WHERE device_rule_groups.schedule_id = $1
+rule_schedules AS (
+    UPDATE rules
+    SET schedule_id = NULL, updated_at = CURRENT_TIMESTAMP
+    WHERE rules.schedule_id = $1
 )
 
-UPDATE device_rules
+UPDATE policy_bindings
 SET schedule_id = NULL
-WHERE device_rules.schedule_id = $1;
+WHERE policy_bindings.schedule_id = $1;
 
 -- name: SetGroupPolicy :one
 UPDATE rule_groups
 SET
-    is_active = sqlc.arg(is_active)::BOOLEAN,
-    schedule_id = CASE WHEN sqlc.arg(is_active)::BOOLEAN THEN sqlc.narg(schedule_id)::BIGINT ELSE NULL END,
-    clear_schedule = CASE
-        WHEN sqlc.arg(is_active)::BOOLEAN THEN sqlc.arg(clear_schedule)::BOOLEAN
-        ELSE FALSE
-    END,
+    schedule_id = sqlc.narg(schedule_id),
+    clear_schedule = @clear_schedule,
     updated_at = CURRENT_TIMESTAMP
 WHERE
     workspace_id = $1
@@ -86,16 +70,20 @@ RETURNING id;
 -- name: ReadPolicyScope :one
 SELECT g.id
 FROM device_groups AS g
+INNER JOIN workspace_members AS m ON m.workspace_id = g.workspace_id
 WHERE
     g.workspace_id = @workspace_id
+    AND m.user_id = @user_id
     AND g.id = @owner_id
     AND NOT @for_device::BOOLEAN
 UNION ALL
 SELECT d.device_group_id
 FROM devices AS d
 INNER JOIN device_groups AS g ON g.id = d.device_group_id
+INNER JOIN workspace_members AS m ON m.workspace_id = g.workspace_id
 WHERE
     g.workspace_id = @workspace_id
+    AND m.user_id = @user_id
     AND d.id = @owner_id
     AND d.deleted_at IS NULL
     AND @for_device::BOOLEAN;
@@ -136,140 +124,116 @@ WHERE
     AND deleted_at IS NULL
 FOR SHARE;
 
--- name: ListGroupBindings :many
-SELECT *
-FROM device_group_rule_groups
+-- name: ListBindings :many
+SELECT
+    device_group_id,
+    device_id,
+    rule_group_id,
+    rule_id,
+    override,
+    schedule_id,
+    clear_schedule
+FROM policy_bindings
 WHERE
-    device_group_id = $1
-    AND deleted_at IS NULL;
+    deleted_at IS NULL
+    AND (
+        device_group_id = @device_group_id
+        OR device_id = sqlc.narg(device_id)::BIGINT
+    );
 
--- name: SetGroupBinding :exec
+-- name: SetBinding :exec
 INSERT INTO
-    device_group_rule_groups (
-        device_group_id, rule_group_id, override, schedule_id, clear_schedule
+    policy_bindings (
+        device_group_id, device_id, rule_group_id, rule_id, override, schedule_id, clear_schedule
     )
-VALUES ($1, $2, $3, sqlc.narg(schedule_id), $4)
-ON CONFLICT (device_group_id, rule_group_id) WHERE deleted_at IS NULL
+VALUES (
+    sqlc.narg(device_group_id),
+    sqlc.narg(device_id),
+    sqlc.narg(rule_group_id),
+    sqlc.narg(rule_id),
+    @override,
+    sqlc.narg(schedule_id),
+    @clear_schedule
+)
+ON CONFLICT (device_group_id, device_id, rule_group_id, rule_id) WHERE deleted_at IS NULL
 DO UPDATE SET
     override = excluded.override,
     schedule_id = excluded.schedule_id,
     clear_schedule = excluded.clear_schedule;
 
--- name: RemoveGroupBinding :exec
-UPDATE device_group_rule_groups
+-- name: RemoveBinding :exec
+UPDATE policy_bindings
 SET deleted_at = CURRENT_TIMESTAMP
 WHERE
-    device_group_id = $1
-    AND rule_group_id = $2
-    AND deleted_at IS NULL;
-
--- name: ListGroupRuleBindings :many
-SELECT *
-FROM device_group_rules
-WHERE
-    device_group_id = $1
-    AND deleted_at IS NULL;
-
--- name: SetGroupRuleBinding :exec
-INSERT INTO
-    device_group_rules (
-        device_group_id, rule_id, override, schedule_id, clear_schedule
-    )
-VALUES ($1, $2, $3, sqlc.narg(schedule_id), $4)
-ON CONFLICT (device_group_id, rule_id) WHERE deleted_at IS NULL
-DO UPDATE SET
-    override = excluded.override,
-    schedule_id = excluded.schedule_id,
-    clear_schedule = excluded.clear_schedule;
-
--- name: RemoveGroupRuleBinding :exec
-UPDATE device_group_rules
-SET deleted_at = CURRENT_TIMESTAMP
-WHERE
-    device_group_id = $1
-    AND rule_id = $2
-    AND deleted_at IS NULL;
-
--- name: ListDeviceBindings :many
-SELECT *
-FROM device_rule_groups
-WHERE
-    device_id = $1
-    AND deleted_at IS NULL;
-
--- name: SetDeviceBinding :exec
-INSERT INTO
-    device_rule_groups (
-        device_id, rule_group_id, override, schedule_id, clear_schedule
-    )
-VALUES ($1, $2, $3, sqlc.narg(schedule_id), $4)
-ON CONFLICT (device_id, rule_group_id) WHERE deleted_at IS NULL
-DO UPDATE SET
-    override = excluded.override,
-    schedule_id = excluded.schedule_id,
-    clear_schedule = excluded.clear_schedule;
-
--- name: RemoveDeviceBinding :exec
-UPDATE device_rule_groups
-SET deleted_at = CURRENT_TIMESTAMP
-WHERE
-    device_id = $1
-    AND rule_group_id = $2
-    AND deleted_at IS NULL;
-
--- name: ListRuleBindings :many
-SELECT *
-FROM device_rules
-WHERE
-    device_id = $1
-    AND deleted_at IS NULL;
-
--- name: SetRuleBinding :exec
-INSERT INTO
-    device_rules (
-        device_id, rule_id, override, schedule_id, clear_schedule
-    )
-VALUES ($1, $2, $3, sqlc.narg(schedule_id), $4)
-ON CONFLICT (device_id, rule_id) WHERE deleted_at IS NULL
-DO UPDATE SET
-    override = excluded.override,
-    schedule_id = excluded.schedule_id,
-    clear_schedule = excluded.clear_schedule;
-
--- name: RemoveRuleBinding :exec
-UPDATE device_rules
-SET deleted_at = CURRENT_TIMESTAMP
-WHERE
-    device_id = $1
-    AND rule_id = $2
-    AND deleted_at IS NULL;
+    deleted_at IS NULL
+    AND device_group_id IS NOT DISTINCT FROM sqlc.narg(device_group_id)::BIGINT
+    AND device_id IS NOT DISTINCT FROM sqlc.narg(device_id)::BIGINT
+    AND rule_group_id IS NOT DISTINCT FROM sqlc.narg(rule_group_id)::BIGINT
+    AND rule_id IS NOT DISTINCT FROM sqlc.narg(rule_id)::BIGINT;
 
 -- name: DeleteBindingsForRuleGroups :exec
-WITH removed AS (
-    UPDATE device_group_rule_groups
-    SET deleted_at = CURRENT_TIMESTAMP
-    WHERE
-        rule_group_id = ANY(@ids::BIGINT[])
-        AND deleted_at IS NULL
-)
-
-UPDATE device_rule_groups
+UPDATE policy_bindings
 SET deleted_at = CURRENT_TIMESTAMP
 WHERE
-    device_rule_groups.rule_group_id = ANY(@ids::BIGINT[])
-    AND device_rule_groups.deleted_at IS NULL;
+    rule_group_id = ANY(@ids::BIGINT[])
+    AND deleted_at IS NULL;
 
 -- name: DeleteBindingsForRule :exec
-WITH removed AS (
-    UPDATE device_group_rules
-    SET deleted_at = CURRENT_TIMESTAMP
-    WHERE
-        rule_id = $1
-        AND deleted_at IS NULL
-)
-
-UPDATE device_rules
+UPDATE policy_bindings
 SET deleted_at = CURRENT_TIMESTAMP
 WHERE
-    device_rules.rule_id = $1
-    AND device_rules.deleted_at IS NULL;
+    rule_id = @rule_id::BIGINT
+    AND deleted_at IS NULL;
+
+-- name: ResetDescendantBindings :one
+-- A rule binding belongs to the rule across all memberships. Only reset
+-- rules whose entire set of live memberships is inside this branch.
+WITH RECURSIVE branch AS (
+    SELECT g.id
+    FROM rule_groups AS g
+    WHERE
+        g.workspace_id = @workspace_id
+        AND g.id = @root_id::BIGINT
+        AND g.deleted_at IS NULL
+    UNION ALL
+    SELECT child.id
+    FROM rule_groups AS child
+    INNER JOIN branch AS parent ON child.parent_id = parent.id
+    WHERE
+        child.workspace_id = @workspace_id
+        AND child.deleted_at IS NULL
+),
+
+exclusive_rules AS (
+    SELECT link.rule_id
+    FROM rule_group_rules AS link
+    INNER JOIN rule_groups AS g ON g.id = link.rule_group_id
+    LEFT JOIN branch AS b ON b.id = g.id
+    WHERE
+        g.workspace_id = @workspace_id
+        AND g.deleted_at IS NULL
+        AND link.deleted_at IS NULL
+    GROUP BY link.rule_id
+    HAVING BOOL_AND(b.id IS NOT NULL)
+),
+
+reset AS (
+    UPDATE policy_bindings
+    SET deleted_at = CURRENT_TIMESTAMP
+    WHERE
+        deleted_at IS NULL
+        AND (
+            device_group_id = sqlc.narg(device_group_id)::BIGINT
+            OR device_id = sqlc.narg(device_id)::BIGINT
+        )
+        AND (
+            rule_group_id IN (
+                SELECT b.id FROM branch AS b
+                WHERE b.id <> @root_id::BIGINT
+            )
+            OR rule_id IN (SELECT e.rule_id FROM exclusive_rules AS e)
+        )
+)
+
+SELECT b.id FROM branch AS b
+WHERE b.id = @root_id::BIGINT;
