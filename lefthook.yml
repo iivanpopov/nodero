@@ -27,9 +27,9 @@ pre-commit:
             glob: "server/**/*.go"
             run: cd server && go vet ./...
 
-          - name: go-feature-boundaries
+          - name: go-tests
             glob: "server/**/*.go"
-            run: cd server && go test ./internal
+            run: cd server && go test ./internal/...
 
     - name: rust
       group:

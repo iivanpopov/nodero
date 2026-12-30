@@ -26,7 +26,7 @@ minimumReleaseAgeExclude:
   - "@kubb/plugin-valibot@0.4.17"
   - "@rofd/lint@0.4.0 || 0.5.0 || 0.6.0"
   - "@rofd/stylelint@0.2.1"
-  - "@iivanpopov/arcana@0.1.2"
+  - "@iivanpopov/arcana@0.1.2 || 0.3.1 || 0.4.0"
 
 permissions:
   "@iivanpopov/arcana":

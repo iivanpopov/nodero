@@ -156,37 +156,37 @@ func TestPolicyEndpointInvariants(t *testing.T) {
 		body map[string]any
 	}{
 		{
-			name: "should reject 400 when clear_schedule is true and schedule_id is provided on binding",
+			name: "binding with clear_schedule and schedule_id",
 			path: "/workspaces/1/policies/device-group/2/rule-group/3",
 			body: map[string]any{"override": "on", "schedule_id": 9, "clear_schedule": true},
 		},
 		{
-			name: "should reject 400 when clear_schedule is true and schedule_id is provided on rule-group policy",
+			name: "rule-group policy with clear_schedule and schedule_id",
 			path: "/workspaces/1/rule-groups/3/policy",
 			body: map[string]any{"schedule_id": 9, "clear_schedule": true},
 		},
 		{
-			name: "should reject 400 when no schedule option is provided on rule-group policy",
+			name: "rule-group policy with no schedule option",
 			path: "/workspaces/1/rule-groups/3/policy",
 			body: map[string]any{},
 		},
 		{
-			name: "should reject 400 when override is off and schedule_id is provided",
+			name: "override off with schedule_id",
 			path: "/workspaces/1/policies/device/2/rule/3",
 			body: map[string]any{"override": "off", "schedule_id": 9},
 		},
 		{
-			name: "should reject 400 when override is off and clear_schedule is true",
+			name: "override off with clear_schedule",
 			path: "/workspaces/1/policies/device-group/2/rule/3",
 			body: map[string]any{"override": "off", "clear_schedule": true},
 		},
 		{
-			name: "should reject 400 when override is inherit and schedule_id is provided",
+			name: "override inherit with schedule_id",
 			path: "/workspaces/1/policies/device/2/rule-group/3",
 			body: map[string]any{"override": "inherit", "schedule_id": 9},
 		},
 		{
-			name: "should reject 400 when override is inherit and clear_schedule is true",
+			name: "override inherit with clear_schedule",
 			path: "/workspaces/1/policies/device-group/2/rule/3",
 			body: map[string]any{"override": "inherit", "clear_schedule": true},
 		},
@@ -197,7 +197,7 @@ func TestPolicyEndpointInvariants(t *testing.T) {
 
 			resp := api.Put(tt.path, testAuthHeader, tt.body)
 			if resp.Code != http.StatusBadRequest {
-				t.Fatalf("expected 400, got %d: %s", resp.Code, resp.Body.String())
+				t.Fatalf("PUT %s: status = %d, want 400; body = %s", tt.path, resp.Code, resp.Body.String())
 			}
 			if repo.txCalls != 0 || repo.memberCalls != 0 {
 				t.Fatalf("validation must run before DB access, got tx=%d member=%d", repo.txCalls, repo.memberCalls)
@@ -218,7 +218,7 @@ func TestGroupSchedulePresence(t *testing.T) {
 }
 
 func TestPolicySplitRoutesAndBindings(t *testing.T) {
-	t.Run("should return 204 and soft-delete binding when override is inherit", func(t *testing.T) {
+	t.Run("inherit override soft-deletes binding", func(t *testing.T) {
 		repo := &fakePolicyRepo{}
 		api := newTestPolicyAPI(t, repo)
 
@@ -234,7 +234,7 @@ func TestPolicySplitRoutesAndBindings(t *testing.T) {
 		}
 	})
 
-	t.Run("should return 204 when setting a single rule override on a device-group", func(t *testing.T) {
+	t.Run("single rule override on device-group", func(t *testing.T) {
 		repo := &fakePolicyRepo{}
 		api := newTestPolicyAPI(t, repo)
 
@@ -254,7 +254,7 @@ func TestPolicySplitRoutesAndBindings(t *testing.T) {
 		}
 	})
 
-	t.Run("should return 204 when setting rule-group policy with clear_schedule", func(t *testing.T) {
+	t.Run("rule-group policy with clear_schedule", func(t *testing.T) {
 		repo := &fakePolicyRepo{}
 		api := newTestPolicyAPI(t, repo)
 
@@ -269,7 +269,7 @@ func TestPolicySplitRoutesAndBindings(t *testing.T) {
 		}
 	})
 
-	t.Run("should remove legacy PUT /policies/{scope}/{id} route", func(t *testing.T) {
+	t.Run("legacy PUT /policies/{scope}/{id} removed", func(t *testing.T) {
 		repo := &fakePolicyRepo{}
 		api := newTestPolicyAPI(t, repo)
 
@@ -292,31 +292,31 @@ func TestPolicyNotFoundErrors(t *testing.T) {
 		repo *fakePolicyRepo
 	}{
 		{
-			name: "should return 404 when schedule_id does not exist",
+			name: "missing schedule_id",
 			path: "/workspaces/1/policies/device/2/rule/3",
 			body: map[string]any{"override": "on", "schedule_id": 404},
 			repo: &fakePolicyRepo{lockScheduleErr: apperr.ErrNotFound},
 		},
 		{
-			name: "should return 404 when rule_id does not exist",
+			name: "missing rule_id",
 			path: "/workspaces/1/policies/device-group/2/rule/404",
 			body: map[string]any{"override": "on"},
 			repo: &fakePolicyRepo{setBindingErr: apperr.ErrNotFound},
 		},
 		{
-			name: "should return 404 when rule_group_id does not exist",
+			name: "missing rule_group_id",
 			path: "/workspaces/1/rule-groups/404/policy",
 			body: map[string]any{"clear_schedule": true},
 			repo: &fakePolicyRepo{setGroupErr: apperr.ErrNotFound},
 		},
 		{
-			name: "should return 404 when device_id does not exist",
+			name: "missing device_id",
 			path: "/workspaces/1/policies/device/404/rule-group/3",
 			body: map[string]any{"override": "on"},
 			repo: &fakePolicyRepo{lockScopeErr: apperr.ErrNotFound},
 		},
 		{
-			name: "should return 404 when device_group_id does not exist",
+			name: "missing device_group_id",
 			path: "/workspaces/1/policies/device-group/404/rule-group/3",
 			body: map[string]any{"override": "on"},
 			repo: &fakePolicyRepo{lockScopeErr: apperr.ErrNotFound},
@@ -326,14 +326,14 @@ func TestPolicyNotFoundErrors(t *testing.T) {
 			api := newTestPolicyAPI(t, tt.repo)
 			resp := api.Put(tt.path, testAuthHeader, tt.body)
 			if resp.Code != http.StatusNotFound {
-				t.Fatalf("expected 404, got %d: %s", resp.Code, resp.Body.String())
+				t.Fatalf("PUT %s: status = %d, want 404; body = %s", tt.path, resp.Code, resp.Body.String())
 			}
 		})
 	}
 }
 
 func TestGetPolicyCompilationError(t *testing.T) {
-	t.Run("should return 200 with compilation_error and compiled_count 0 on TemplateError", func(t *testing.T) {
+	t.Run("returns 200 with compilation_error on TemplateError", func(t *testing.T) {
 		repo := &fakePolicyRepo{
 			listBindings: domain.Bindings{
 				DeviceGroupRuleGroups: map[int64]domain.Binding{

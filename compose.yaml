@@ -16,5 +16,22 @@ services:
       timeout: 5s
       retries: 5
 
+  postgres-test:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nodero_test
+      POSTGRES_USER: nodero_test
+      POSTGRES_PASSWORD: nodero_test
+    tmpfs:
+      - /var/lib/postgresql
+    ports:
+      - "${POSTGRES_TEST_PORT:-5434}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nodero_test -d nodero_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:

@@ -202,17 +202,17 @@ importers:
   .:
     devDependencies:
       '@iivanpopov/arcana':
-        specifier: link:../arcana
-        version: link:../arcana
+        specifier: ^0.4.0
+        version: 0.4.0(svelte@5.63.0)
       '@iivanpopov/lefthook':
-        specifier: link:../lefthook
-        version: link:../lefthook
+        specifier: ^0.1.1
+        version: 0.1.1(lefthook@2.3.3)
       '@iivanpopov/oxfmt':
-        specifier: link:../oxfmt
-        version: link:../oxfmt
+        specifier: ^0.1.1
+        version: 0.1.1(oxfmt@0.84.0(svelte@5.63.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))
       '@iivanpopov/oxlint':
-        specifier: link:../oxlint
-        version: link:../oxlint
+        specifier: ^0.3.1
+        version: 0.3.1(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))
       '@rofd/lint':
         specifier: ^0.6.0
         version: 0.6.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))
@@ -302,11 +302,11 @@ importers:
   web:
     dependencies:
       '@iivanpopov/arcana':
-        specifier: link:../../arcana
-        version: link:../../arcana
+        specifier: ^0.4.0
+        version: 0.4.0(svelte@5.63.0)
       '@iivanpopov/kubb':
-        specifier: link:../../kubb
-        version: link:../../kubb
+        specifier: ^0.2.0
+        version: 0.2.0(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(@scalar/openapi-types@0.9.10)(@tanstack/svelte-query@6.4.15(svelte@5.63.0))(kubb@5.44.0(@scalar/openapi-types@0.9.10)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)))(svelte@5.63.0)(typescript@7.1.2)(valibot@1.6.0(typescript@7.1.2))
       '@nodero/ui':
         specifier: workspace:*
         version: link:../packages/ui
@@ -516,6 +516,65 @@ packages:
 
   '@iconify/utils@3.1.8':
     resolution: {integrity: sha512-+O6OVI44LJv3GEgH9SLfRiT0lII6WQtIaoUDj3/likUG8+Dc9DR6Q9UXs3d63wi7bYi+ogAlqZ/L2EhDeebHTA==}
+
+  '@iivanpopov/arcana@0.4.0':
+    resolution: {integrity: sha512-c3go2XE19JocHQcViQe45Qw95UNj759JnMNP9+TN1fLsRf4J1NxkTdlktaoY4aZur+lI8iauOLZCxCYIEQvQbQ==}
+    hasBin: true
+    peerDependencies:
+      svelte: ^5.29.0
+
+  '@iivanpopov/kubb-svelte-query@0.2.0':
+    resolution: {integrity: sha512-ZYQ0UO4CyWdotSG032KtmQ5ZUPYUWredyP1N5DF10O1ohPAJ2ctMbfWiJSwkWlAWNGIqowmBvDzW0XM9C6P/bA==}
+    peerDependencies:
+      '@tanstack/svelte-query': ^6.0.0
+      kubb: '>=5.19.0'
+      svelte: ^5.25.0
+    peerDependenciesMeta:
+      '@tanstack/svelte-query':
+        optional: true
+      kubb:
+        optional: true
+      svelte:
+        optional: true
+
+  '@iivanpopov/kubb@0.2.0':
+    resolution: {integrity: sha512-0bhenfDQ3Ete1ki+4DapOOuylsJd4sWgYZkCY6O3tWczLLt1+n91dSEVRmyBbODni/iXpRmkOCO5lhYwOzmI5Q==}
+    peerDependencies:
+      kubb: '>=5.0.0'
+    peerDependenciesMeta:
+      kubb:
+        optional: true
+
+  '@iivanpopov/lefthook@0.1.1':
+    resolution: {integrity: sha512-/xWsTJPGpRdVLaQFu0Ovcr8ktHXbN6n9Te9JEN7ibGBfPR73TsY2klxGr3zqvdVL6uHppV8NDrA0MCOzSVModA==}
+    hasBin: true
+    peerDependencies:
+      lefthook: '>=2.0.0'
+    peerDependenciesMeta:
+      lefthook:
+        optional: true
+
+  '@iivanpopov/oxfmt@0.1.1':
+    resolution: {integrity: sha512-SilQJVcEQqgq+n81AJGEHr3ItPsQdWCE3BrPlrxXetKcHnfkp9BxaGGVuNng5iMz6tPdbXMLgwu5VkuYRImKBw==}
+    peerDependencies:
+      oxfmt: '>=0.70.0'
+      vite-plus: '>=1.0.0'
+    peerDependenciesMeta:
+      oxfmt:
+        optional: true
+      vite-plus:
+        optional: true
+
+  '@iivanpopov/oxlint@0.3.1':
+    resolution: {integrity: sha512-V/5gDQteSlas7bKJEfV3VdAmdpPejOe1xLICO0SvvMfXTIyfLVxf1opTCD+Qw8wWEHTE5ySV9YTUXMz9c5GZlA==}
+    peerDependencies:
+      oxlint: '>=1.90.0'
+      vite-plus: '>=1.0.0'
+    peerDependenciesMeta:
+      oxlint:
+        optional: true
+      vite-plus:
+        optional: true
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -747,6 +806,51 @@ packages:
   '@kubb/plugin-barrel@5.44.0':
     resolution: {integrity: sha512-EbIui7TYV48wmAcenlLf+VilZ7vTwoMIxoemI9md31TSGlsEbHkHJvqPmy4Ui/x+h0DQwWg22MoKDy0LThkSmg==}
     engines: {node: '>=22.22'}
+
+  '@kubb/plugin-client@6.9.2':
+    resolution: {integrity: sha512-07/pQePAPs+3pVv4GirirzlnRj9eS75Shw+vFJytYj1MCbY7GOvxU85KQrvRr+9obFrY+R71vpkxVSSuiLxeJA==}
+    engines: {node: '>=22.22'}
+    peerDependencies:
+      '@kubb/plugin-valibot': ^0.4.17
+      '@kubb/plugin-zod': ^5.14.4
+    peerDependenciesMeta:
+      '@kubb/plugin-valibot':
+        optional: true
+      '@kubb/plugin-zod':
+        optional: true
+
+  '@kubb/plugin-react-query@5.14.14':
+    resolution: {integrity: sha512-+3oGhUuEfNM2/owBLViKWsaIw6Sk4PyWog32QU3t7sDYxxbQnGpJ5zs+YnHuF1FJvoYE/sMnpq5k5ZQt11jTGg==}
+    engines: {node: '>=22.22'}
+    peerDependencies:
+      '@tanstack/react-query': ^5.82.0
+    peerDependenciesMeta:
+      '@tanstack/react-query':
+        optional: true
+
+  '@kubb/plugin-ts@6.0.15':
+    resolution: {integrity: sha512-U8D5WdfNhRCiekJ8qUKToLRq1fxY/P+77iXAnEL0gIi/NI2rohFHe6aLATjRPTS5gT6OrmfUVnbrcYK5kPJJ+A==}
+    engines: {node: '>=22.22'}
+    peerDependencies:
+      '@kubb/parser-ts': ^5.42.0
+      '@typescript/typescript6': ^6.0.2
+      typescript: '>=5.0.0'
+    peerDependenciesMeta:
+      '@kubb/parser-ts':
+        optional: true
+      '@typescript/typescript6':
+        optional: true
+      typescript:
+        optional: true
+
+  '@kubb/plugin-valibot@0.4.17':
+    resolution: {integrity: sha512-2dgFB/z9JFM1r0XurmMSGgS1BflInkBuf2dM/9Lu3SwWdidtT7GH7vHd8RuAeCW79MVcPL2r1fw6ZtjlxQz5VA==}
+    engines: {node: '>=22.22'}
+    peerDependencies:
+      valibot: ^1.2.0
+    peerDependenciesMeta:
+      valibot:
+        optional: true
 
   '@kubb/renderer-jsx@5.44.0':
     resolution: {integrity: sha512-X2JGAPtNlrGJVGybDLacMJodXXUWTVL2xVayaE+AeGib4CyJIWYQlvMceLw8YC/8Gqn8HArOI5cq12hWps2Oaw==}
@@ -2697,6 +2801,63 @@ snapshots:
       '@iconify/types': 2.0.0
       import-meta-resolve: 4.2.0
 
+  '@iivanpopov/arcana@0.4.0(svelte@5.63.0)':
+    dependencies:
+      svelte: 5.63.0
+
+  '@iivanpopov/kubb-svelte-query@0.2.0(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(@tanstack/svelte-query@6.4.15(svelte@5.63.0))(kubb@5.44.0(@scalar/openapi-types@0.9.10)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)))(svelte@5.63.0)(typescript@7.1.2)':
+    dependencies:
+      '@kubb/ast': 5.44.0
+      '@kubb/kit': 5.44.0
+      '@kubb/plugin-ts': 6.0.15(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(typescript@7.1.2)
+      '@kubb/renderer-jsx': 5.44.0(@kubb/ast@5.44.0)
+    optionalDependencies:
+      '@tanstack/svelte-query': 6.4.15(svelte@5.63.0)
+      kubb: 5.44.0(@scalar/openapi-types@0.9.10)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
+      svelte: 5.63.0
+    transitivePeerDependencies:
+      - '@kubb/parser-ts'
+      - '@typescript/typescript6'
+      - '@yuku-toolchain/wasm'
+      - typescript
+
+  '@iivanpopov/kubb@0.2.0(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(@scalar/openapi-types@0.9.10)(@tanstack/svelte-query@6.4.15(svelte@5.63.0))(kubb@5.44.0(@scalar/openapi-types@0.9.10)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)))(svelte@5.63.0)(typescript@7.1.2)(valibot@1.6.0(typescript@7.1.2))':
+    dependencies:
+      '@iivanpopov/kubb-svelte-query': 0.2.0(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(@tanstack/svelte-query@6.4.15(svelte@5.63.0))(kubb@5.44.0(@scalar/openapi-types@0.9.10)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)))(svelte@5.63.0)(typescript@7.1.2)
+      '@kubb/adapter-oas': 5.44.0(@scalar/openapi-types@0.9.10)
+      '@kubb/plugin-client': 6.9.2(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(@kubb/plugin-valibot@0.4.17(valibot@1.6.0(typescript@7.1.2)))(typescript@7.1.2)
+      '@kubb/plugin-react-query': 5.14.14(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(typescript@7.1.2)
+      '@kubb/plugin-ts': 6.0.15(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(typescript@7.1.2)
+      '@kubb/plugin-valibot': 0.4.17(valibot@1.6.0(typescript@7.1.2))
+      ofetch: 1.5.1
+    optionalDependencies:
+      kubb: 5.44.0(@scalar/openapi-types@0.9.10)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@kubb/parser-ts'
+      - '@kubb/plugin-zod'
+      - '@scalar/openapi-types'
+      - '@tanstack/react-query'
+      - '@tanstack/svelte-query'
+      - '@typescript/typescript6'
+      - '@yuku-toolchain/wasm'
+      - svelte
+      - typescript
+      - valibot
+
+  '@iivanpopov/lefthook@0.1.1(lefthook@2.3.3)':
+    optionalDependencies:
+      lefthook: 2.3.3
+
+  '@iivanpopov/oxfmt@0.1.1(oxfmt@0.84.0(svelte@5.63.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))':
+    optionalDependencies:
+      oxfmt: 0.84.0(svelte@5.63.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))
+      vite-plus: 1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)
+
+  '@iivanpopov/oxlint@0.3.1(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)))(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))':
+    optionalDependencies:
+      oxlint: 1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1))
+      vite-plus: 1.12.0(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.63.0)(typescript@7.1.2)(yaml@2.9.1)
+
   '@img/colour@1.1.0': {}
 
   '@img/sharp-darwin-arm64@0.35.5':
@@ -2892,6 +3053,52 @@ snapshots:
     dependencies:
       '@kubb/core': 5.44.0
       '@kubb/kit': 5.44.0
+
+  '@kubb/plugin-client@6.9.2(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(@kubb/plugin-valibot@0.4.17(valibot@1.6.0(typescript@7.1.2)))(typescript@7.1.2)':
+    dependencies:
+      '@kubb/ast': 5.44.0
+      '@kubb/kit': 5.44.0
+      '@kubb/plugin-ts': 6.0.15(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(typescript@7.1.2)
+      '@kubb/renderer-jsx': 5.44.0(@kubb/ast@5.44.0)
+    optionalDependencies:
+      '@kubb/plugin-valibot': 0.4.17(valibot@1.6.0(typescript@7.1.2))
+    transitivePeerDependencies:
+      - '@kubb/parser-ts'
+      - '@typescript/typescript6'
+      - '@yuku-toolchain/wasm'
+      - typescript
+
+  '@kubb/plugin-react-query@5.14.14(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(typescript@7.1.2)':
+    dependencies:
+      '@kubb/ast': 5.44.0
+      '@kubb/kit': 5.44.0
+      '@kubb/plugin-ts': 6.0.15(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(typescript@7.1.2)
+      '@kubb/renderer-jsx': 5.44.0(@kubb/ast@5.44.0)
+    transitivePeerDependencies:
+      - '@kubb/parser-ts'
+      - '@typescript/typescript6'
+      - '@yuku-toolchain/wasm'
+      - typescript
+
+  '@kubb/plugin-ts@6.0.15(@kubb/parser-ts@5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0))(typescript@7.1.2)':
+    dependencies:
+      '@kubb/ast': 5.44.0
+      '@kubb/kit': 5.44.0
+      '@kubb/renderer-jsx': 5.44.0(@kubb/ast@5.44.0)
+      yuku: 0.30.2
+    optionalDependencies:
+      '@kubb/parser-ts': 5.44.0(@kubb/ast@5.44.0)(@kubb/core@5.44.0)
+      typescript: 7.1.2
+    transitivePeerDependencies:
+      - '@yuku-toolchain/wasm'
+
+  '@kubb/plugin-valibot@0.4.17(valibot@1.6.0(typescript@7.1.2))':
+    dependencies:
+      '@kubb/ast': 5.44.0
+      '@kubb/kit': 5.44.0
+      '@kubb/renderer-jsx': 5.44.0(@kubb/ast@5.44.0)
+    optionalDependencies:
+      valibot: 1.6.0(typescript@7.1.2)
 
   '@kubb/renderer-jsx@5.44.0(@kubb/ast@5.44.0)':
     dependencies:

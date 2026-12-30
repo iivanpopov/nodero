@@ -107,7 +107,7 @@ func TestExplicitRuleUnderDisabledGroup(t *testing.T) {
 	}
 	delete(resolver.bindings.DeviceRules, 3)
 	if _, selected := resolver.resolve(groups, rules); len(selected) != 0 {
-		t.Fatal("removing the override should restore the disabled group default")
+		t.Fatal("removing override did not restore disabled group default")
 	}
 	resolver.bindings.DeviceRules[3] = on
 	groups[0].IsActive = false
@@ -159,7 +159,7 @@ func TestDeviceGroupRuleOverrides(t *testing.T) {
 		wantBinding10  domain.Override
 	}{
 		{
-			name: "should allow a device group to disable a single rule inside an enabled rule group",
+			name: "device group disables single rule in enabled rule group",
 			bindings: domain.Bindings{
 				DeviceGroupRuleGroups: map[int64]domain.Binding{parent: on},
 				DeviceGroupRules:      map[int64]domain.Binding{10: off},
@@ -169,7 +169,7 @@ func TestDeviceGroupRuleOverrides(t *testing.T) {
 			wantBinding10: domain.OverrideOff,
 		},
 		{
-			name: "should allow a device group to enable a single rule inside a disabled device-group binding",
+			name: "device group enables single rule in disabled binding",
 			bindings: domain.Bindings{
 				DeviceGroupRuleGroups: map[int64]domain.Binding{parent: off},
 				DeviceGroupRules:      map[int64]domain.Binding{10: on},
@@ -179,7 +179,7 @@ func TestDeviceGroupRuleOverrides(t *testing.T) {
 			wantBinding10: domain.OverrideOn,
 		},
 		{
-			name:      "should let a device rule override beat a device-group rule override (off over on)",
+			name:      "device rule override beats device-group rule override (off over on)",
 			forDevice: true,
 			bindings: domain.Bindings{
 				DeviceGroupRuleGroups: map[int64]domain.Binding{parent: on},
@@ -191,7 +191,7 @@ func TestDeviceGroupRuleOverrides(t *testing.T) {
 			wantBinding10: domain.OverrideOff,
 		},
 		{
-			name:      "should let a device rule override beat a device-group rule override (on over off)",
+			name:      "device rule override beats device-group rule override (on over off)",
 			forDevice: true,
 			bindings: domain.Bindings{
 				DeviceGroupRuleGroups: map[int64]domain.Binding{parent: on},
@@ -203,7 +203,7 @@ func TestDeviceGroupRuleOverrides(t *testing.T) {
 			wantBinding10: domain.OverrideOn,
 		},
 		{
-			name:      "should let a device rule-group off override beat a device-group rule on override",
+			name:      "device rule-group off beats device-group rule on",
 			forDevice: true,
 			bindings: domain.Bindings{
 				DeviceGroupRuleGroups: map[int64]domain.Binding{parent: on},
@@ -215,7 +215,7 @@ func TestDeviceGroupRuleOverrides(t *testing.T) {
 			wantBinding10: domain.OverrideInherit,
 		},
 		{
-			name:      "should let a device rule-group on override and schedule beat a device-group rule off override and schedule",
+			name:      "device rule-group on and schedule beat device-group rule off",
 			forDevice: true,
 			bindings: domain.Bindings{
 				DeviceGroupRuleGroups: map[int64]domain.Binding{parent: off},
@@ -228,7 +228,7 @@ func TestDeviceGroupRuleOverrides(t *testing.T) {
 			wantBinding10:  domain.OverrideInherit,
 		},
 		{
-			name: "should ignore device group and rule bindings when resolving device-group scope",
+			name: "device-group scope ignores device bindings",
 			bindings: domain.Bindings{
 				DeviceGroupRuleGroups: map[int64]domain.Binding{parent: on},
 				DeviceGroupRules:      map[int64]domain.Binding{10: on},
@@ -266,7 +266,7 @@ func TestDeviceGroupRuleOverrides(t *testing.T) {
 			}
 		})
 	}
-	t.Run("should allow direct device or device-group override on a rule with no groups", func(t *testing.T) {
+	t.Run("direct override on ungrouped rule", func(t *testing.T) {
 		ungrouped := []domain.Rule{{ID: 99, IsActive: true}}
 		for _, tt := range []struct {
 			name      string
@@ -328,7 +328,7 @@ func TestScheduleClearAndIsolation(t *testing.T) {
 		wantSchedule *int64
 	}{
 		{
-			name: "should inherit parent schedule when a child sets on with schedule_id nil and clear_schedule false",
+			name: "child inherits parent schedule when schedule_id nil and clear_schedule false",
 			groups: []domain.RuleGroup{
 				{ID: parent, IsActive: true},
 				{ID: child, ParentID: &parent, IsActive: true},
@@ -344,7 +344,7 @@ func TestScheduleClearAndIsolation(t *testing.T) {
 			wantSchedule: &schedInactive,
 		},
 		{
-			name: "should clear an inherited same-layer schedule and run always-on when a child sets on with clear_schedule true",
+			name: "child clears inherited same-layer schedule with clear_schedule true",
 			groups: []domain.RuleGroup{
 				{ID: parent, IsActive: true},
 				{ID: child, ParentID: &parent, IsActive: true},
@@ -360,7 +360,7 @@ func TestScheduleClearAndIsolation(t *testing.T) {
 			wantSchedule: nil,
 		},
 		{
-			name: "should clear a lower-layer rule-group schedule when device-group sets on with clear_schedule true",
+			name: "device-group clears lower-layer rule-group schedule",
 			groups: []domain.RuleGroup{
 				{ID: parent, IsActive: true, Schedule: &domain.ScheduleRef{ID: &schedInactive}},
 			},
@@ -372,7 +372,7 @@ func TestScheduleClearAndIsolation(t *testing.T) {
 			wantSchedule: nil,
 		},
 		{
-			name:      "should clear a lower-layer rule-group schedule when device sets on with clear_schedule true",
+			name:      "device clears lower-layer rule-group schedule",
 			forDevice: true,
 			groups: []domain.RuleGroup{
 				{ID: parent, IsActive: true, Schedule: &domain.ScheduleRef{ID: &schedInactive}},
@@ -386,7 +386,7 @@ func TestScheduleClearAndIsolation(t *testing.T) {
 			wantSchedule: nil,
 		},
 		{
-			name: "should allow a child rule group to clear its parent rule group global schedule via clear_schedule true",
+			name: "child rule group clears parent global schedule",
 			groups: []domain.RuleGroup{
 				{ID: parent, IsActive: true, Schedule: &domain.ScheduleRef{ID: &schedInactive}},
 				{ID: child, ParentID: &parent, IsActive: true, Schedule: &domain.ScheduleRef{}},
@@ -399,7 +399,7 @@ func TestScheduleClearAndIsolation(t *testing.T) {
 			wantSchedule: nil,
 		},
 		{
-			name: "should not leak any schedule to descendants from an off binding",
+			name: "off binding does not leak schedule to descendants",
 			groups: []domain.RuleGroup{
 				{ID: parent, IsActive: true},
 				{ID: child, ParentID: &parent, IsActive: true},
@@ -415,7 +415,7 @@ func TestScheduleClearAndIsolation(t *testing.T) {
 			wantSchedule: nil,
 		},
 		{
-			name:      "should not leak any schedule from a device off binding to a child on binding",
+			name:      "device off binding does not leak schedule to child on binding",
 			forDevice: true,
 			groups: []domain.RuleGroup{
 				{ID: parent, IsActive: true},
@@ -430,7 +430,7 @@ func TestScheduleClearAndIsolation(t *testing.T) {
 			wantSchedule: &schedActive,
 		},
 		{
-			name: "should restore a rule-group schedule on a grandchild after a child cleared it",
+			name: "grandchild restores rule-group schedule after child cleared it",
 			groups: []domain.RuleGroup{
 				{ID: parent, IsActive: true, Schedule: &domain.ScheduleRef{ID: &schedInactive}},
 				{ID: child, ParentID: &parent, IsActive: true, Schedule: &domain.ScheduleRef{}},

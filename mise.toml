@@ -27,6 +27,16 @@ dir = "server"
 env = { _.file = ".env.development" }
 run = "go run ./cmd/api"
 
+[tasks.server-test]
+description = "Run Go unit tests"
+dir = "server"
+run = "go test ./internal/..."
+
+[tasks.server-test-integration]
+description = "Run Go API integration tests against postgres-test"
+dir = "server"
+run = "go test -race -v ./tests/..."
+
 [tasks.web-run]
 description = "Run the web development server"
 dir = "web"
