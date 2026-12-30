@@ -1,6 +1,8 @@
 <script lang="ts">
   import { ColorPicker } from "@iivanpopov/vessel"
 
+  import "./color-picker.css"
+
   let { class: className, ...external }: ColorPicker.ColorPickerHueProps = $props()
 </script>
 
@@ -23,9 +25,9 @@
         border: 0;
 
         &:focus-visible {
-          outline: var(--focus-outline);
-          outline-offset: 3px;
+          outline: 2px solid transparent;
           border-radius: var(--radius-full);
+          box-shadow: var(--focus-ring);
         }
 
         &::-webkit-slider-runnable-track {

@@ -530,7 +530,7 @@
 
   .title {
     margin: 0;
-    font-size: var(--typography-dialog);
+    font-size: var(--typography-md);
     font-weight: 500;
     color: var(--foreground);
   }
@@ -602,7 +602,7 @@
     font-size: var(--typography-sm);
     font-weight: 500;
     line-height: 1.4;
-    color: var(--label-foreground);
+    color: var(--foreground);
   }
 
   .caption {
@@ -616,7 +616,7 @@
     gap: var(--spacing-sm);
     align-items: center;
     min-block-size: var(--control-sm);
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--muted-foreground);
     cursor: pointer;
   }
@@ -634,20 +634,20 @@
     min-block-size: var(--control-sm);
     padding-block: var(--spacing-xs);
     padding-inline-end: var(--spacing-sm);
-    font-size: var(--control-font);
-    color: var(--label-foreground);
+    font-size: var(--typography-sm);
+    color: var(--foreground);
     cursor: pointer;
     user-select: none;
     border-radius: var(--radius-md);
 
     &:hover {
-      background-color: var(--hover-subtle);
+      background-color: var(--hover);
     }
   }
 
   .error {
     margin: 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--danger);
   }
 

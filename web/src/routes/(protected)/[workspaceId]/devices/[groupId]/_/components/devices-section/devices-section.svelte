@@ -103,7 +103,7 @@
       </div>
 
       {#if devices.length === 0}
-        <Empty.Root variant="dashed">
+        <Empty.Root>
           <Empty.Description>No devices connected yet.</Empty.Description>
         </Empty.Root>
       {:else}
@@ -264,7 +264,7 @@
     min-width: 0;
 
     :global(tr[data-selected]) {
-      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      background-color: var(--hover);
     }
   }
 
@@ -305,7 +305,7 @@
     padding: var(--spacing-lg);
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
   }
 
   .date {

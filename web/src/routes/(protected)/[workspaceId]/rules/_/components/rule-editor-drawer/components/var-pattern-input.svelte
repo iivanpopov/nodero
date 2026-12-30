@@ -201,19 +201,20 @@
     display: grid;
     overflow: hidden;
     background-color: var(--control);
-    border: 1px solid var(--border-control);
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
     transition:
       border-color var(--transition-fast),
       background-color var(--transition-fast);
 
     &:focus-within {
-      border-color: var(--focus-border);
+      outline: 2px solid transparent;
+      border-color: var(--border-strong);
       box-shadow: var(--focus-ring);
     }
 
     &:hover:not(:focus-within) {
-      border-color: var(--border-highlight);
+      border-color: var(--border-strong);
     }
   }
 
@@ -226,7 +227,7 @@
     padding: 0 var(--spacing-sm);
     margin: 0;
     font-family: var(--font-mono);
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     font-size-adjust: none;
     font-style: normal;
     font-weight: 400;
@@ -262,11 +263,11 @@
     border: 0;
 
     &[data-kind="builtin"] {
-      color: var(--label-foreground);
+      color: var(--foreground);
     }
 
     &[data-kind="user"] {
-      color: color-mix(in oklab, var(--brand) 72%, var(--muted-foreground));
+      color: var(--syntax-user);
     }
 
     &[data-kind="wildcard"] {
@@ -306,8 +307,8 @@
     list-style: none;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-overlay);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
   }
 
   .option {
@@ -317,7 +318,7 @@
     justify-content: space-between;
     inline-size: 100%;
     padding: var(--spacing-xs) var(--spacing-sm);
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     text-align: start;
     cursor: pointer;
     background: transparent;
@@ -326,7 +327,7 @@
 
     &:hover,
     &[data-active] {
-      background-color: var(--hover-item);
+      background-color: var(--hover);
     }
   }
 
@@ -334,11 +335,11 @@
     font-family: var(--font-mono);
 
     &[data-kind="builtin"] {
-      color: var(--label-foreground);
+      color: var(--foreground);
     }
 
     &[data-kind="user"] {
-      color: color-mix(in oklab, var(--brand) 72%, var(--muted-foreground));
+      color: var(--syntax-user);
     }
   }
 

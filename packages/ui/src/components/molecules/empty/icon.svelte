@@ -24,7 +24,7 @@
       display: grid;
       place-items: center;
       margin-block-end: var(--spacing-xs);
-      font-size: var(--icon-lg);
+      font-size: var(--icon-md);
       color: var(--muted-foreground);
     }
   }

@@ -24,7 +24,7 @@
         appearance: none;
         cursor: pointer;
         background-color: var(--background);
-        border: 1px solid var(--border-highlight);
+        border: 1px solid var(--border-strong);
         border-radius: var(--radius-full);
         transition:
           background-color var(--transition-fast) ease,
@@ -59,7 +59,7 @@
         }
 
         &:hover:not(:disabled, [aria-disabled="true"]) {
-          background-color: color-mix(in oklab, var(--foreground) 6%, var(--background));
+          background-color: var(--hover);
 
           &::before {
             background-color: var(--foreground);
@@ -76,8 +76,8 @@
         }
 
         &:focus-visible {
-          outline: var(--focus-outline);
-          outline-offset: 2px;
+          outline: 2px solid transparent;
+          box-shadow: var(--focus-ring);
         }
 
         &[data-size="sm"] {

@@ -105,7 +105,7 @@
     overflow: hidden;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
 
     :global(.input) {
       width: 100%;

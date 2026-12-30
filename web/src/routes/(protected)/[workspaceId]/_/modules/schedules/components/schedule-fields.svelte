@@ -240,7 +240,7 @@
     font-size: var(--typography-sm);
     font-weight: 500;
     line-height: 1.4;
-    color: var(--label-foreground);
+    color: var(--foreground);
   }
 
   .caption {
@@ -315,12 +315,12 @@
 
     &:hover {
       color: var(--foreground);
-      background-color: var(--hover-item);
+      background-color: var(--hover);
     }
 
     &:focus-visible {
-      outline: var(--focus-outline);
-      outline-offset: -2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
 
     &[aria-pressed="true"] {

@@ -158,7 +158,7 @@
   .label {
     font-size: var(--typography-sm);
     font-weight: 500;
-    color: var(--label-foreground);
+    color: var(--foreground);
   }
 
   .link {
@@ -182,8 +182,8 @@
 
     &:focus-visible {
       color: var(--foreground);
-      outline: var(--focus-outline);
-      outline-offset: 2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
   }
 
@@ -212,12 +212,12 @@
   .days {
     font-size: 0.75rem;
     font-weight: 500;
-    color: var(--label-foreground);
+    color: var(--foreground);
   }
 
   .zone {
     font-size: 0.75rem;
-    color: var(--subtle-foreground);
+    color: var(--muted-foreground);
   }
 
   .summary {

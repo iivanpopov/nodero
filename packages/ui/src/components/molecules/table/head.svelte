@@ -16,7 +16,7 @@
         font-size: var(--typography-xs);
         font-weight: 500;
         line-height: 1.4;
-        color: var(--subtle-foreground);
+        color: var(--muted-foreground);
         text-align: start;
         text-transform: uppercase;
         letter-spacing: 0.05em;

@@ -20,8 +20,8 @@
   }
 
   button:focus-visible {
-    outline: var(--focus-outline);
-    outline-offset: 2px;
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
   }
 
   input[type="number"] {
@@ -36,7 +36,7 @@
 
   @supports not selector(::-webkit-scrollbar) {
     * {
-      scrollbar-color: var(--scrollbar-thumb-firefox) transparent;
+      scrollbar-color: var(--border) transparent;
       scrollbar-width: thin;
     }
   }
@@ -57,19 +57,18 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
+    background: var(--border);
     border-radius: var(--radius-full);
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background: var(--scrollbar-thumb-hover);
+    background: var(--border-strong);
   }
 
   @media (prefers-contrast: more) {
     :root {
-      --scrollbar-thumb: var(--foreground);
-      --scrollbar-thumb-hover: var(--foreground);
-      --scrollbar-thumb-firefox: var(--foreground);
+      --border: var(--foreground);
+      --border-strong: var(--foreground);
     }
   }
 }

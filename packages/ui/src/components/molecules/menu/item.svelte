@@ -41,11 +41,11 @@
         &:hover:not(:disabled, [aria-disabled="true"]),
         &:focus-visible {
           color: var(--foreground);
-          background-color: var(--hover-item);
+          background-color: var(--hover);
         }
 
         &:active:not(:disabled, [aria-disabled="true"]) {
-          background-color: var(--active-item);
+          background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
         }
 
         &:focus-visible {
@@ -68,11 +68,11 @@
           &:focus-visible,
           &:hover:not(:disabled, [aria-disabled="true"]) {
             color: var(--danger);
-            background-color: var(--danger-hover);
+            background-color: color-mix(in oklab, var(--danger) 18%, transparent);
           }
 
           &:active:not(:disabled, [aria-disabled="true"]) {
-            background-color: var(--danger-active);
+            background-color: color-mix(in oklab, var(--danger) 24%, transparent);
           }
         }
       }

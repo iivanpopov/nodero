@@ -11,7 +11,7 @@
 <style>
   @layer nds {
     :global(.nds-table) {
-      font-size: var(--control-font);
+      font-size: var(--typography-sm);
     }
   }
 </style>

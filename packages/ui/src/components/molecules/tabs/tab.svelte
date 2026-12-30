@@ -14,7 +14,7 @@
         align-items: center;
         min-block-size: calc(var(--control-sm) - 4px);
         padding: 0 var(--spacing-md);
-        font-size: var(--control-font);
+        font-size: var(--typography-sm);
         color: var(--muted-foreground);
         white-space: nowrap;
         cursor: pointer;
@@ -35,8 +35,8 @@
         }
 
         &:focus-visible {
-          outline: var(--focus-outline);
-          outline-offset: 2px;
+          outline: 2px solid transparent;
+          box-shadow: var(--focus-ring);
         }
 
         &[aria-disabled="true"] {

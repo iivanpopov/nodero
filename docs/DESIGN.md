@@ -1,6 +1,6 @@
 # Design Guidelines
 
-Rules for UI design and frontend components across `packages/ui` and `web`.
+Rules for UI design and frontend components across `packages/ui` and `web`. Visual tokens and component specs live in [`design/`](../design/README.md) (source of truth for web, viewed with `core-design`).
 
 ## Layout and grouping
 
@@ -12,11 +12,11 @@ Rules for UI design and frontend components across `packages/ui` and `web`.
 
 ## Style and tokens
 
-- Dark Supabase-inspired palette with tighter corners defined in `packages/ui/src/styles/tokens.css`:
-  - `--rounded-md: 4px` for controls (`Button`, `IconButton`, `Menu.Item`).
-  - `--rounded-lg: 6px` for overlays (`Popover.Popup`, `Menu.Popup`, `Dialog.Popup`).
-  - `--rounded-full: 999px` for pills and switches.
-- Use `--control` and `--border-control` for secondary buttons. On hover, lightly tint the background and highlight the border with `--border-highlight`.
+- Dark Supabase-inspired palette with compact corners defined in `packages/ui/src/styles/tokens.css`:
+  - `--radius-sm: 6px` for small controls and elements (`Checkbox`, `Badge`, `Code`, `Tooltip`, `Tabs.Tab`).
+  - `--radius-md: 8px` for controls and overlays (`Button`, `IconButton`, `Input`, `Popover.Popup`, `Menu.Popup`, `Dialog.Popup`, `Table`).
+  - `--radius-full: 9999px` for pills, spinners, and switches.
+- Use `--control` and `--border` for secondary buttons. On hover, lightly tint the background and highlight the border with `--border-strong`.
 - Keep destructive actions (`Button` and `Menu.Item` with `variant="danger"`) in `--danger` color by default, with a `--danger` border and subtle tint on hover and focus.
 - **Standardize button variants and labels:**
   - `variant="primary"` — single primary affirmative submit/CTA in a dialog, form, empty state, or section (`Create`, `Save`, `Done`).

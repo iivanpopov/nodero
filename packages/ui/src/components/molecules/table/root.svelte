@@ -16,11 +16,11 @@
         overflow: hidden;
         background-color: var(--surface);
         border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius-md);
 
         &:focus-visible {
-          outline: none;
-          border-color: var(--focus-border);
+          outline: 2px solid transparent;
+          border-color: var(--border-strong);
           box-shadow: var(--focus-ring);
         }
       }

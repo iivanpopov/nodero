@@ -24,7 +24,7 @@
         border-radius: var(--radius-full);
 
         &:hover {
-          border-color: var(--border-highlight);
+          border-color: var(--border-strong);
         }
 
         &[aria-pressed="true"] {
@@ -34,8 +34,8 @@
         }
 
         &:focus-visible {
-          outline: 2px solid var(--foreground);
-          outline-offset: 1px;
+          outline: 2px solid transparent;
+          box-shadow: var(--focus-ring);
         }
       }
     }

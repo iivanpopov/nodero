@@ -1,5 +1,20 @@
 @import "./fonts.css";
 
+:root {
+  --syntax-user: color-mix(in oklab, var(--brand) 72%, var(--muted-foreground));
+  --syntax-wildcard: #facc15;
+  --color-picker-wheel-gradient: conic-gradient(
+    from 0deg,
+    #f26569,
+    #facc15,
+    #3ecf8e,
+    #7dd3fc,
+    #a78bfa,
+    #f472b6,
+    #f26569
+  );
+}
+
 body {
   min-height: 100dvh;
   font-family: "Golos Text", sans-serif;

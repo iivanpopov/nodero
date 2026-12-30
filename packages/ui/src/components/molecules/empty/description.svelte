@@ -25,7 +25,7 @@
   @layer nds {
     :global(.nds-empty-description) {
       max-width: 48ch;
-      font-size: var(--control-font);
+      font-size: var(--typography-sm);
       line-height: 1.5;
       color: var(--muted-foreground);
       text-wrap: pretty;

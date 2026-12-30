@@ -43,12 +43,12 @@
         }
 
         &:hover:not([aria-disabled="true"]) {
-          background-color: var(--hover-subtle);
+          background-color: var(--hover);
         }
 
         &:focus-visible {
-          outline: 2px solid var(--foreground);
-          outline-offset: -2px;
+          outline: 2px solid transparent;
+          box-shadow: var(--focus-ring);
         }
 
         &[aria-disabled="true"] {

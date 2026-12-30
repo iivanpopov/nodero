@@ -135,7 +135,7 @@
     display: flex;
     flex-direction: column;
     inline-size: min(20rem, calc(100dvw - 2rem));
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     font-weight: 400;
     white-space: normal;
   }

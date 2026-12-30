@@ -20,7 +20,7 @@
         line-height: 1.5;
         color: var(--foreground);
         background-color: var(--control);
-        border: 1px solid var(--border-control);
+        border: 1px solid var(--border);
         border-radius: var(--radius-md);
         transition:
           border-color var(--transition-fast),
@@ -31,13 +31,13 @@
         }
 
         &:hover:not(:disabled, [aria-disabled="true"], :focus-visible) {
-          border-color: var(--border-highlight);
+          border-color: var(--border-strong);
         }
 
         &:focus,
         &:focus-visible {
-          outline: none;
-          border-color: var(--focus-border);
+          outline: 2px solid transparent;
+          border-color: var(--border-strong);
           box-shadow: var(--focus-ring);
         }
 

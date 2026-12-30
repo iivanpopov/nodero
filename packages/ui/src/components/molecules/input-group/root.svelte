@@ -39,7 +39,7 @@
     :global {
       .nds-input-group {
         --input-group-height: var(--control-md);
-        --input-group-font: var(--control-font);
+        --input-group-font: var(--typography-sm);
         --input-group-px: var(--spacing-md);
 
         display: flex;
@@ -51,7 +51,7 @@
         font-size: var(--input-group-font);
         color: var(--foreground);
         background-color: var(--control);
-        border: 1px solid var(--border-control);
+        border: 1px solid var(--border);
         border-radius: var(--radius-md);
         transition:
           border-color var(--transition-fast),
@@ -63,12 +63,6 @@
           --input-group-px: var(--spacing-sm);
         }
 
-        &[data-size="lg"] {
-          --input-group-height: var(--control-lg);
-          --input-group-font: var(--control-font);
-          --input-group-px: var(--spacing-lg);
-        }
-
         &:has(> .nds-input-group-addon[data-align="start"]) {
           padding-inline-start: var(--spacing-xs);
         }
@@ -78,12 +72,12 @@
         }
 
         &:hover:not([data-disabled], :focus-within) {
-          border-color: var(--border-highlight);
+          border-color: var(--border-strong);
         }
 
         &:focus-within {
-          outline: none;
-          border-color: var(--focus-border);
+          outline: 2px solid transparent;
+          border-color: var(--border-strong);
           box-shadow: var(--focus-ring);
         }
 
@@ -102,13 +96,14 @@
           }
 
           &:focus-within {
-            background-color: var(--hover-subtle);
-            border-color: var(--focus-border);
+            outline: 2px solid transparent;
+            background-color: var(--hover);
+            border-color: var(--border-strong);
             box-shadow: var(--focus-ring);
           }
 
           &:hover:not([data-disabled], :focus-within) {
-            background-color: var(--hover-subtle);
+            background-color: var(--hover);
             border-color: transparent;
           }
         }

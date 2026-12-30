@@ -2,10 +2,7 @@ import type { PolymorphicProps } from "@iivanpopov/vessel"
 import type { Snippet } from "svelte"
 import type { HTMLAttributes } from "svelte/elements"
 
-export type EmptyRootProps = HTMLAttributes<HTMLDivElement> &
-  PolymorphicProps & {
-    variant?: "dashed" | "plain"
-  }
+export type EmptyRootProps = HTMLAttributes<HTMLDivElement> & PolymorphicProps
 
 export type EmptyIconProps = HTMLAttributes<HTMLDivElement> & {
   children?: Snippet

@@ -141,7 +141,7 @@
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-overlay);
+      box-shadow: var(--shadow);
       opacity: 0;
       translate: -50% 4px;
       transition:

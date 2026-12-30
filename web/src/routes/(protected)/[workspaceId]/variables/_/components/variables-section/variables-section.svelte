@@ -76,7 +76,7 @@
     </Typography>
 
     {#if variables.length === 0}
-      <Empty.Root variant="dashed">
+      <Empty.Root>
         <Empty.Description>
           No custom variables yet. Multiple values expand into separate rules.
         </Empty.Description>
@@ -263,7 +263,7 @@
     color: var(--foreground);
     white-space: nowrap;
     text-decoration: underline;
-    text-decoration-color: var(--border-highlight);
+    text-decoration-color: var(--border-strong);
     text-underline-offset: 3px;
     border-radius: var(--radius-md);
     transition:
@@ -275,8 +275,8 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--foreground);
-      outline-offset: 2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
   }
 
@@ -288,12 +288,12 @@
 
   .name {
     font-family: var(--font-mono);
-    font-size: var(--control-font);
-    color: color-mix(in oklab, var(--brand) 72%, var(--muted-foreground));
+    font-size: var(--typography-sm);
+    color: var(--syntax-user);
     white-space: nowrap;
 
     &[data-kind="builtin"] {
-      color: var(--label-foreground);
+      color: var(--foreground);
     }
   }
 
@@ -323,7 +323,7 @@
   }
 
   .error {
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--danger);
   }
 

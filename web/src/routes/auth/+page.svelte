@@ -18,7 +18,7 @@
       {/snippet}
     </Typography>
     <Typography variant="description" class="subtitle">Sign in to your account</Typography>
-    <Button size="lg">
+    <Button>
       {#snippet render(props)}
         <a href={GOOGLE_OAUTH_URL} {...props}>
           <IconGoogle />

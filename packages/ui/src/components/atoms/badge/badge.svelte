@@ -44,18 +44,18 @@
 
       &[data-size="md"] {
         padding: 0.3125rem 0.625rem;
-        font-size: var(--control-font);
+        font-size: var(--typography-sm);
       }
 
       &[data-variant="primary"] {
         color: var(--brand);
         background-color: var(--brand-tint);
-        border-color: var(--brand-tint-border);
+        border-color: var(--brand-border);
       }
 
       &[data-variant="danger"] {
         color: var(--danger);
-        background-color: var(--danger-surface);
+        background-color: var(--danger-tint);
         border-color: var(--danger-border);
       }
     }

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { ColorPicker } from "@iivanpopov/vessel"
 
+  import "./color-picker.css"
+
   let { class: className, ...external }: ColorPicker.ColorPickerAreaProps = $props()
 </script>
 
@@ -37,8 +39,8 @@
         }
 
         &:focus-visible {
-          outline: 2px solid var(--foreground);
-          outline-offset: 2px;
+          outline: 2px solid transparent;
+          box-shadow: var(--focus-ring);
         }
       }
     }

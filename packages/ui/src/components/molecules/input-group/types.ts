@@ -1,7 +1,7 @@
 import type { PolymorphicProps } from "@iivanpopov/vessel"
 import type { HTMLAttributes, HTMLInputAttributes } from "svelte/elements"
 
-export type InputGroupSize = "sm" | "md" | "lg"
+export type InputGroupSize = "sm" | "md"
 export type InputGroupVariant = "default" | "ghost"
 export type InputGroupAddonAlign = "start" | "end"
 

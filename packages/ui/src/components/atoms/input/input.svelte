@@ -36,11 +36,11 @@
       min-block-size: var(--control-md);
       padding-inline: var(--spacing-md);
       font: inherit;
-      font-size: var(--control-font);
+      font-size: var(--typography-sm);
       line-height: 1.5;
       color: var(--foreground);
       background-color: var(--control);
-      border: 1px solid var(--border-control);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
       transition:
         border-color var(--transition-fast),
@@ -56,20 +56,14 @@
         font-size: var(--typography-sm);
       }
 
-      &[data-size="lg"] {
-        min-block-size: var(--control-lg);
-        padding-inline: var(--spacing-lg);
-        font-size: var(--control-font);
-      }
-
       &:hover:not(:disabled, [aria-disabled="true"], :focus-visible) {
-        border-color: var(--border-highlight);
+        border-color: var(--border-strong);
       }
 
       &:focus,
       &:focus-visible {
-        outline: none;
-        border-color: var(--focus-border);
+        outline: 2px solid transparent;
+        border-color: var(--border-strong);
         box-shadow: var(--focus-ring);
       }
 
@@ -84,8 +78,9 @@
 
         &:focus,
         &:focus-visible {
-          background-color: var(--hover-subtle);
-          border-color: var(--focus-border);
+          outline: 2px solid transparent;
+          background-color: var(--hover);
+          border-color: var(--border-strong);
           box-shadow: var(--focus-ring);
         }
 
@@ -95,7 +90,7 @@
         }
 
         &:hover:not(:disabled, [aria-disabled="true"], :focus-visible) {
-          background-color: var(--hover-subtle);
+          background-color: var(--hover);
           border-color: transparent;
         }
       }

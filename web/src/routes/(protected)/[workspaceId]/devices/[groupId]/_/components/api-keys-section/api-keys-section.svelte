@@ -44,7 +44,7 @@
   </div>
 
   {#if apiKeys.length === 0}
-    <Empty.Root variant="dashed">
+    <Empty.Root>
       <Empty.Description>No API keys yet.</Empty.Description>
     </Empty.Root>
   {:else}

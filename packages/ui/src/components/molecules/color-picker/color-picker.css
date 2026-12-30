@@ -1,0 +1,18 @@
+@layer nds {
+  .nds-color-picker-area,
+  .nds-color-picker-hue {
+    --color-picker-black: #000;
+    --color-picker-white: #fff;
+    --color-picker-thumb-ring: 0 1px 4px rgb(0 0 0 / 35%);
+    --color-picker-hue-gradient: linear-gradient(
+      to right,
+      #f00 0%,
+      #ff0 17%,
+      #0f0 33%,
+      #0ff 50%,
+      #00f 67%,
+      #f0f 83%,
+      #f00 100%
+    );
+  }
+}

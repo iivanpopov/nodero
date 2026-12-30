@@ -84,9 +84,9 @@
     font-size: 0.6875rem;
     font-weight: 500;
     line-height: 1;
-    color: var(--label-foreground);
+    color: var(--foreground);
     cursor: pointer;
-    background-color: var(--code-surface);
+    background-color: var(--hover);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     transition:
@@ -102,13 +102,13 @@
 
     &:hover {
       color: var(--foreground);
-      background-color: var(--hover-item);
-      border-color: var(--border-control);
+      background-color: var(--hover);
+      border-color: var(--border);
     }
 
     &:focus-visible {
-      outline: var(--focus-outline);
-      outline-offset: 2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
   }
 

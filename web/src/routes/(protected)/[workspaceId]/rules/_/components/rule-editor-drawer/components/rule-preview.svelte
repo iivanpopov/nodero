@@ -129,7 +129,7 @@
     font-size: var(--typography-sm);
     font-weight: 500;
     line-height: 1.4;
-    color: var(--label-foreground);
+    color: var(--foreground);
   }
 
   .count {
@@ -172,7 +172,7 @@
 
   .error {
     margin: 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--danger);
   }
 </style>

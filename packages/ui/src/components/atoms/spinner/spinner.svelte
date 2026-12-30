@@ -42,11 +42,6 @@
         width: var(--icon-md);
         height: var(--icon-md);
       }
-
-      &[data-size="lg"] {
-        width: var(--icon-lg);
-        height: var(--icon-lg);
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {

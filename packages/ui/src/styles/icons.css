@@ -7,7 +7,7 @@
   }
 
   [data-icon="hugeicons"] :is(path, circle, rect, line, polyline, polygon, ellipse) {
-    stroke-width: var(--icon-stroke-width);
+    stroke-width: var(--icon-stroke-width, 1.75);
     vector-effect: non-scaling-stroke;
   }
 }

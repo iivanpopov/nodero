@@ -47,15 +47,9 @@
           }
         }
 
-        &[data-size="lg"] {
-          min-inline-size: var(--control-lg);
-          min-block-size: var(--control-lg);
-          font-size: var(--icon-lg);
-        }
-
         &:focus-visible {
-          outline: var(--focus-outline);
-          outline-offset: 2px;
+          outline: 2px solid transparent;
+          box-shadow: var(--focus-ring);
         }
 
         &:disabled {
@@ -81,20 +75,19 @@
         }
 
         &[data-variant="secondary"] {
-          color: var(--label-foreground);
+          color: var(--foreground);
           background-color: var(--control);
-          border-color: var(--border-control);
+          border-color: var(--border);
 
           &:focus-visible {
             color: var(--foreground);
-            border-color: var(--focus-border);
-            box-shadow: var(--focus-ring);
+            border-color: var(--border-strong);
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]) {
             color: var(--foreground);
             background-color: color-mix(in oklab, var(--foreground) 6%, var(--control));
-            border-color: var(--border-highlight);
+            border-color: var(--border-strong);
           }
         }
 
@@ -103,7 +96,7 @@
 
           &:focus-visible {
             color: var(--foreground);
-            background-color: var(--hover-subtle);
+            background-color: var(--hover);
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]),
@@ -113,7 +106,7 @@
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]) {
-            background-color: var(--hover-subtle);
+            background-color: var(--hover);
           }
 
           &[aria-current="page"],

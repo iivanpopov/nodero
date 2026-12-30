@@ -209,7 +209,7 @@
 
   .title {
     min-width: 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     font-weight: 600;
     line-height: 1.4;
     color: var(--foreground);
@@ -296,7 +296,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--foreground);
   }
 

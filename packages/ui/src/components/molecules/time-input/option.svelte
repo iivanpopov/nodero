@@ -18,7 +18,7 @@
         justify-content: center;
         min-block-size: var(--control-sm);
         padding-inline: var(--spacing-xs);
-        font-size: var(--control-font);
+        font-size: var(--typography-sm);
         font-variant-numeric: tabular-nums;
         color: var(--muted-foreground);
         background: transparent;
@@ -31,20 +31,20 @@
 
         &:hover {
           color: var(--foreground);
-          background-color: var(--hover-item);
+          background-color: var(--hover);
         }
 
         &:focus-visible {
           color: var(--foreground);
-          outline: var(--focus-outline);
-          outline-offset: -2px;
+          outline: 2px solid transparent;
+          box-shadow: var(--focus-ring);
         }
 
         &[aria-selected="true"] {
           font-weight: 500;
           color: var(--brand);
           background-color: var(--brand-tint);
-          border-color: var(--brand-tint-border);
+          border-color: var(--brand-border);
         }
       }
     }

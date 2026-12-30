@@ -131,7 +131,7 @@
     :global(.item) {
       justify-content: space-between;
       max-width: none;
-      min-block-size: var(--control-lg);
+      min-block-size: var(--control-md);
     }
   }
 
@@ -142,7 +142,7 @@
 
   .empty {
     padding: var(--spacing-xl) 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--muted-foreground);
     text-align: center;
   }

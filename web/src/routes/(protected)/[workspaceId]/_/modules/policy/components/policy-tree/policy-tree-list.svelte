@@ -211,8 +211,8 @@
     color: var(--foreground);
     cursor: pointer;
     background-color: var(--background);
-    border: 1px solid var(--border-highlight);
-    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     transition:
       background-color var(--transition-fast) ease,
       border-color var(--transition-fast) ease,
@@ -235,13 +235,13 @@
     }
 
     &:hover:where(:not([aria-disabled="true"])) {
-      background-color: var(--hover-subtle);
+      background-color: var(--hover);
       border-color: var(--foreground);
     }
 
     &:focus-visible {
-      outline: var(--focus-outline);
-      outline-offset: 2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
 
     &[data-state="on"],
@@ -258,7 +258,7 @@
     &[data-state="inherited"] {
       color: var(--brand);
       background-color: var(--brand-tint);
-      border-color: var(--brand-tint-border);
+      border-color: var(--brand-border);
       opacity: 0.55;
 
       &:hover {

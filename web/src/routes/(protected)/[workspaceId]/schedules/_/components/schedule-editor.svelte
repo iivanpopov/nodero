@@ -155,7 +155,7 @@
   }
 
   .error {
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--danger);
   }
 

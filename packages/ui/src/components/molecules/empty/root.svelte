@@ -4,12 +4,11 @@
 
   import type { EmptyRootProps } from "./types"
 
-  let { variant = "dashed", render, children, ...external }: EmptyRootProps = $props()
+  let { render, children, ...external }: EmptyRootProps = $props()
 
-  const internal: HTMLAttributes<HTMLDivElement> = $derived({
+  const internal: HTMLAttributes<HTMLDivElement> = {
     class: "nds-empty",
-    "data-variant": variant,
-  })
+  }
 
   let merged = $derived(mergeProps(internal, external))
 </script>
@@ -30,19 +29,11 @@
       gap: var(--spacing-sm);
       align-items: center;
       justify-content: center;
-      padding: var(--spacing-2xl) var(--spacing-xl);
+      padding: var(--spacing-xl) var(--spacing-lg);
       text-align: center;
-      border-radius: var(--radius-lg);
-
-      &[data-variant="dashed"] {
-        padding: var(--spacing-xl) var(--spacing-lg);
-        background-color: transparent;
-        border: 1px dashed var(--border-control);
-      }
-
-      &[data-variant="plain"] {
-        padding-block: var(--spacing-xl);
-      }
+      background-color: transparent;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
     }
   }
 </style>

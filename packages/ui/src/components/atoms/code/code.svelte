@@ -4,12 +4,11 @@
 
   import type { CodeProps } from "./types"
 
-  let { variant = "default", children, ...external }: CodeProps = $props()
+  let { children, ...external }: CodeProps = $props()
 
-  const internal: HTMLAttributes<HTMLElement> = $derived({
+  const internal: HTMLAttributes<HTMLElement> = {
     class: "nds-code",
-    "data-variant": variant === "muted" ? "muted" : undefined,
-  })
+  }
 
   let merged = $derived(mergeProps(internal, external))
 </script>
@@ -28,14 +27,10 @@
       font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
       line-height: 1.4;
-      color: var(--label-foreground);
-      background-color: var(--code-surface);
+      color: var(--foreground);
+      background-color: var(--hover);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-
-      &[data-variant="muted"] {
-        color: var(--muted-foreground);
-      }
     }
   }
 </style>

@@ -25,7 +25,7 @@
         max-width: 18rem;
         min-block-size: var(--control-md);
         padding-inline: var(--spacing-md);
-        font-size: var(--control-font);
+        font-size: var(--typography-sm);
         font-weight: 500;
         line-height: 1;
         color: var(--foreground);
@@ -60,19 +60,9 @@
           }
         }
 
-        &[data-size="lg"] {
-          min-block-size: var(--control-lg);
-          padding-inline: var(--spacing-lg);
-          font-size: var(--control-font);
-
-          & [data-icon] {
-            font-size: var(--icon-md);
-          }
-        }
-
         &:focus-visible {
-          outline: var(--focus-outline);
-          outline-offset: 2px;
+          outline: 2px solid transparent;
+          box-shadow: var(--focus-ring);
         }
 
         &:disabled {
@@ -120,32 +110,32 @@
         &[data-variant="secondary"] {
           color: var(--foreground);
           background-color: var(--control);
-          border-color: var(--border-control);
+          border-color: var(--border);
 
           &:focus-visible {
-            border-color: var(--focus-border);
+            border-color: var(--border-strong);
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]) {
             background-color: color-mix(in oklab, var(--foreground) 6%, var(--control));
-            border-color: var(--border-highlight);
+            border-color: var(--border-strong);
           }
         }
 
         &[data-variant="danger"] {
           color: var(--danger);
-          background-color: var(--danger-surface);
+          background-color: var(--danger-tint);
           border-color: var(--danger-border);
 
           &:focus-visible,
           &:hover:not(:disabled, [aria-disabled="true"]) {
             color: var(--danger);
-            background-color: var(--danger-hover);
+            background-color: color-mix(in oklab, var(--danger) 18%, transparent);
             border-color: var(--danger);
           }
 
           &:active:not(:disabled, [aria-disabled="true"]) {
-            background-color: var(--danger-active);
+            background-color: color-mix(in oklab, var(--danger) 24%, transparent);
           }
         }
 
@@ -154,7 +144,7 @@
 
           &:focus-visible {
             color: var(--foreground);
-            background-color: var(--hover-subtle);
+            background-color: var(--hover);
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]),
@@ -164,12 +154,12 @@
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]) {
-            background-color: var(--hover-item);
+            background-color: var(--hover);
           }
 
           &[aria-current="page"],
           &[data-active] {
-            background-color: var(--hover-item);
+            background-color: var(--hover);
           }
         }
       }

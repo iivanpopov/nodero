@@ -13,7 +13,7 @@ import InputDefault from "../../../../tests/fixtures/input/default.svelte"
 import InputPolymorphic from "../../../../tests/fixtures/input/polymorphic.svelte"
 import { render } from "../../../../tests/render"
 
-const SIZES: InputSize[] = ["sm", "md", "lg"]
+const SIZES: InputSize[] = ["sm", "md"]
 const INPUT_TEST_ID = "input"
 
 describeContract({ default: InputDefault, polymorphic: InputPolymorphic }, ({ component }) => {

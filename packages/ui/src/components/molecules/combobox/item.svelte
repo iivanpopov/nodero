@@ -50,11 +50,11 @@
         &[data-highlighted]:not([aria-disabled="true"]),
         &:focus-visible {
           color: var(--foreground);
-          background-color: var(--hover-item);
+          background-color: var(--hover);
         }
 
         &:active:not([aria-disabled="true"]) {
-          background-color: var(--active-item);
+          background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
         }
 
         &:focus-visible {

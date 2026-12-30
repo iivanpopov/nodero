@@ -240,12 +240,12 @@
 
     &:hover {
       color: var(--foreground);
-      background-color: var(--hover-item);
+      background-color: var(--hover);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--foreground);
-      outline-offset: -2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
   }
 
@@ -265,13 +265,13 @@
     gap: var(--spacing-sm);
     align-items: center;
     padding: var(--spacing-lg) 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--muted-foreground);
   }
 
   .error {
     padding: var(--spacing-lg) 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--danger);
   }
 </style>

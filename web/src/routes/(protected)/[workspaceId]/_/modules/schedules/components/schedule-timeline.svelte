@@ -91,7 +91,7 @@
   .track {
     position: relative;
     block-size: 8px;
-    background-color: var(--hover-item);
+    background-color: var(--hover);
     border-radius: var(--radius-full);
   }
 
@@ -134,7 +134,7 @@
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     line-height: 1.4;
-    color: var(--subtle-foreground);
+    color: var(--muted-foreground);
     text-transform: none;
     letter-spacing: 0;
 

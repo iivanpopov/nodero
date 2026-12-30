@@ -134,7 +134,7 @@
       opacity var(--transition-fast) ease;
 
     &:hover {
-      background-color: var(--hover-subtle);
+      background-color: var(--hover);
     }
 
     &[data-highlighted] {
@@ -190,15 +190,15 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
 
     &:hover {
       color: var(--foreground);
     }
 
     &:focus-visible {
-      outline: var(--focus-outline);
-      outline-offset: 1px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
 
     :global(.chevron) {
@@ -233,15 +233,15 @@
     user-select: none;
     background: transparent;
     border: 0;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
 
     &:is(button) {
       cursor: pointer;
     }
 
     &:is(button):focus-visible {
-      outline: var(--focus-outline);
-      outline-offset: 2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
   }
 
@@ -263,9 +263,9 @@
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     font-weight: 500;
-    color: var(--label-foreground);
+    color: var(--foreground);
     white-space: nowrap;
 
     &[data-disabled] {

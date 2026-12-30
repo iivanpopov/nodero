@@ -64,7 +64,7 @@
 {:else if schedulesQuery.isError}
   <p class="error" role="alert">Failed to load schedules.</p>
 {:else if !schedulesQuery.data?.length}
-  <Empty.Root variant="dashed">
+  <Empty.Root>
     <Empty.Description>Create a schedule to limit when rules are active.</Empty.Description>
   </Empty.Root>
 {:else}
@@ -221,7 +221,7 @@
   }
 
   .day {
-    color: var(--label-foreground);
+    color: var(--foreground);
   }
 
   .summary {
@@ -262,13 +262,13 @@
     gap: var(--spacing-sm);
     align-items: center;
     padding: var(--spacing-lg) 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--muted-foreground);
   }
 
   .error {
     padding: var(--spacing-lg) 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--danger);
   }
 

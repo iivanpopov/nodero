@@ -29,13 +29,13 @@
 
         &:hover:not(:disabled, [aria-disabled="true"]) {
           color: var(--foreground);
-          background-color: var(--hover-subtle);
+          background-color: var(--hover);
         }
 
         &:focus-visible {
           color: var(--foreground);
           outline: 2px solid transparent;
-          background-color: var(--hover-subtle);
+          background-color: var(--hover);
           border-color: var(--foreground);
         }
 

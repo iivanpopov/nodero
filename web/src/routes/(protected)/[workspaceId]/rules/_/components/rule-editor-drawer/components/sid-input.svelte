@@ -149,8 +149,8 @@
     list-style: none;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-overlay);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
   }
 
   .option {
@@ -160,7 +160,7 @@
     justify-content: space-between;
     inline-size: 100%;
     padding: var(--spacing-xs) var(--spacing-sm);
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     text-align: start;
     cursor: pointer;
     background: transparent;
@@ -169,13 +169,13 @@
 
     &:hover,
     &[data-active] {
-      background-color: var(--hover-item);
+      background-color: var(--hover);
     }
   }
 
   .label {
     font-family: var(--font-mono);
-    color: color-mix(in oklab, var(--brand) 72%, var(--muted-foreground));
+    color: var(--syntax-user);
     white-space: nowrap;
   }
 

@@ -121,13 +121,13 @@
     gap: var(--spacing-sm);
     align-items: center;
     padding: var(--spacing-lg) 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--muted-foreground);
   }
 
   .error {
     padding: var(--spacing-lg) 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--danger);
   }
 </style>

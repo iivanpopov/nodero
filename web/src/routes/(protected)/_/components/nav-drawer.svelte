@@ -100,7 +100,7 @@
     :global(.item) {
       justify-content: flex-start;
       max-width: none;
-      min-block-size: var(--control-lg);
+      min-block-size: var(--control-md);
       padding-inline: var(--spacing-sm);
 
       :global(.icon) {

@@ -456,12 +456,14 @@
     }
 
     &[aria-pressed="true"] {
-      box-shadow: var(--ring-swatch);
+      box-shadow:
+        0 0 0 2px var(--surface),
+        0 0 0 4px var(--foreground);
     }
 
     &:focus-visible {
-      outline: var(--focus-outline);
-      outline-offset: 2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
   }
 
@@ -491,12 +493,14 @@
     }
 
     &[aria-pressed="true"] {
-      box-shadow: var(--ring-swatch);
+      box-shadow:
+        0 0 0 2px var(--surface),
+        0 0 0 4px var(--foreground);
     }
 
     &:focus-visible {
-      outline: var(--focus-outline);
-      outline-offset: 2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
   }
 
@@ -556,7 +560,7 @@
     inline-size: 100%;
     aspect-ratio: 1;
     padding: 0;
-    color: var(--label-foreground);
+    color: var(--foreground);
     cursor: pointer;
     background: transparent;
     border: 1px solid transparent;
@@ -566,22 +570,22 @@
       border-color var(--transition-fast);
 
     &:hover {
-      background-color: var(--hover-item);
+      background-color: var(--hover);
     }
 
     &[aria-selected="true"] {
       background-color: var(--brand-tint);
-      border-color: var(--brand-tint-border);
+      border-color: var(--brand-border);
     }
 
     &:focus-visible {
-      outline: var(--focus-outline);
-      outline-offset: 2px;
+      outline: 2px solid transparent;
+      box-shadow: var(--focus-ring);
     }
   }
 
   .grid[data-collection="logos"] .option:not(:hover, [aria-selected="true"]) {
-    background-color: var(--hover-subtle);
+    background-color: var(--hover);
   }
 
   .footer {

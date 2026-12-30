@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "author": "You",
+      "message": "почему мд является не столбиком а тексватом внтури?",
+      "createdAt": "2026-12-30T12:58:42.659Z",
+      "id": "a76cea32-5b90-469f-858a-21538dc44909",
+      "target": {
+        "type": "NODE",
+        "pageId": "Page:UIKit",
+        "nodeId": "grp:1409",
+        "position": {
+          "x": 0.680090668792852,
+          "y": 0.7699898926634102
+        }
+      },
+      "status": "open",
+      "replies": []
+    }
+  ]
+}

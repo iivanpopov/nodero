@@ -116,7 +116,7 @@
   {/if}
 
   {#if tree.roots.length === 0 && tree.unassigned.length === 0}
-    <Empty.Root variant="dashed">
+    <Empty.Root>
       <Empty.Description>
         No rule groups or rules yet. Create a group or rule to get started.
       </Empty.Description>
@@ -188,7 +188,7 @@
 
   .notice {
     margin: 0;
-    font-size: var(--control-font);
+    font-size: var(--typography-sm);
     color: var(--danger);
   }
 

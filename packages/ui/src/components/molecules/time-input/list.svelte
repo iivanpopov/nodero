@@ -36,7 +36,7 @@
         padding-block: 6px;
         font-size: var(--typography-xs);
         font-weight: 500;
-        color: var(--subtle-foreground);
+        color: var(--muted-foreground);
         text-align: center;
         letter-spacing: 0.05em;
         border-block-end: 1px solid var(--border);
@@ -75,7 +75,7 @@
         }
 
         &:hover::-webkit-scrollbar-thumb {
-          background-color: var(--scrollbar-thumb-hover);
+          background-color: var(--border-strong);
         }
       }
     }

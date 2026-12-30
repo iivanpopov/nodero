@@ -16,7 +16,7 @@
       }
 
       .nds-table-body .nds-table-row:hover {
-        background-color: var(--hover-subtle);
+        background-color: var(--hover);
       }
     }
   }
