@@ -135,3 +135,304 @@ func TestSubgroupOverrideLeavesSiblingOff(t *testing.T) {
 		}
 	}
 }
+
+func TestDeviceGroupRuleOverrides(t *testing.T) {
+	parent, schedGroup, schedDevice := int64(1), int64(20), int64(30)
+	on := domain.Binding{Override: domain.OverrideOn}
+	off := domain.Binding{Override: domain.OverrideOff}
+	onGroupSched := domain.Binding{Override: domain.OverrideOn, ScheduleID: &schedGroup}
+	onDeviceSched := domain.Binding{Override: domain.OverrideOn, ScheduleID: &schedDevice}
+
+	groups := []domain.RuleGroup{{ID: parent, IsActive: true}}
+	rules := []domain.Rule{
+		{ID: 10, GroupIDs: []int64{parent}, IsActive: true},
+		{ID: 11, GroupIDs: []int64{parent}, IsActive: true},
+	}
+
+	for _, tt := range []struct {
+		name           string
+		forDevice      bool
+		bindings       domain.Bindings
+		wantRule10     domain.PolicyReason
+		wantRule11     domain.PolicyReason
+		wantSchedule10 *int64
+		wantBinding10  domain.Override
+	}{
+		{
+			name: "should allow a device group to disable a single rule inside an enabled rule group",
+			bindings: domain.Bindings{
+				Groups:     map[int64]domain.Binding{parent: on},
+				GroupRules: map[int64]domain.Binding{10: off},
+			},
+			wantRule10:    domain.PolicyOffDeviceGroup,
+			wantRule11:    domain.PolicyActive,
+			wantBinding10: domain.OverrideOff,
+		},
+		{
+			name: "should allow a device group to enable a single rule inside a disabled device-group binding",
+			bindings: domain.Bindings{
+				Groups:     map[int64]domain.Binding{parent: off},
+				GroupRules: map[int64]domain.Binding{10: on},
+			},
+			wantRule10:    domain.PolicyActive,
+			wantRule11:    domain.PolicyOffDeviceGroup,
+			wantBinding10: domain.OverrideOn,
+		},
+		{
+			name:      "should let a device rule override beat a device-group rule override (off over on)",
+			forDevice: true,
+			bindings: domain.Bindings{
+				Groups:     map[int64]domain.Binding{parent: on},
+				GroupRules: map[int64]domain.Binding{10: on},
+				Rules:      map[int64]domain.Binding{10: off},
+			},
+			wantRule10:    domain.PolicyOffDevice,
+			wantRule11:    domain.PolicyActive,
+			wantBinding10: domain.OverrideOff,
+		},
+		{
+			name:      "should let a device rule override beat a device-group rule override (on over off)",
+			forDevice: true,
+			bindings: domain.Bindings{
+				Groups:     map[int64]domain.Binding{parent: on},
+				GroupRules: map[int64]domain.Binding{10: off},
+				Rules:      map[int64]domain.Binding{10: on},
+			},
+			wantRule10:    domain.PolicyActive,
+			wantRule11:    domain.PolicyActive,
+			wantBinding10: domain.OverrideOn,
+		},
+		{
+			name:      "should let a device rule-group off override beat a device-group rule on override",
+			forDevice: true,
+			bindings: domain.Bindings{
+				Groups:     map[int64]domain.Binding{parent: on},
+				Devices:    map[int64]domain.Binding{parent: off},
+				GroupRules: map[int64]domain.Binding{10: on},
+			},
+			wantRule10:    domain.PolicyOffDevice,
+			wantRule11:    domain.PolicyOffDevice,
+			wantBinding10: domain.OverrideInherit,
+		},
+		{
+			name:      "should let a device rule-group on override and schedule beat a device-group rule off override and schedule",
+			forDevice: true,
+			bindings: domain.Bindings{
+				Groups:     map[int64]domain.Binding{parent: off},
+				Devices:    map[int64]domain.Binding{parent: onDeviceSched},
+				GroupRules: map[int64]domain.Binding{10: onGroupSched, 11: off},
+			},
+			wantRule10:     domain.PolicyActive,
+			wantRule11:     domain.PolicyActive,
+			wantSchedule10: &schedDevice,
+			wantBinding10:  domain.OverrideInherit,
+		},
+		{
+			name: "should ignore device group and rule bindings when resolving device-group scope",
+			bindings: domain.Bindings{
+				Groups:     map[int64]domain.Binding{parent: on},
+				GroupRules: map[int64]domain.Binding{10: on},
+				Devices:    map[int64]domain.Binding{parent: off},
+				Rules:      map[int64]domain.Binding{10: off, 11: off},
+			},
+			wantRule10:    domain.PolicyActive,
+			wantRule11:    domain.PolicyActive,
+			wantBinding10: domain.OverrideOn,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			resolver := policyResolver{
+				bindings:        tt.bindings,
+				forDevice:       tt.forDevice,
+				activeSchedules: map[int64]bool{schedGroup: true, schedDevice: true},
+			}
+			policy, _ := resolver.resolve(groups, rules)
+			if len(policy.Rules) != 2 {
+				t.Fatalf("expected 2 rule states, got %d", len(policy.Rules))
+			}
+
+			r10, r11 := policy.Rules[0].State, policy.Rules[1].State
+			if r10.Reason != tt.wantRule10 || r10.Active != (tt.wantRule10 == domain.PolicyActive) {
+				t.Fatalf("rule 10: expected %s, got %+v", tt.wantRule10, r10)
+			}
+			if r11.Reason != tt.wantRule11 || r11.Active != (tt.wantRule11 == domain.PolicyActive) {
+				t.Fatalf("rule 11: expected %s, got %+v", tt.wantRule11, r11)
+			}
+			if r10.Binding.Override != tt.wantBinding10 {
+				t.Fatalf("rule 10 binding override: expected %s, got %s", tt.wantBinding10, r10.Binding.Override)
+			}
+			if !sameSchedule(r10.ScheduleID, tt.wantSchedule10) {
+				t.Fatalf("rule 10 schedule: expected %v, got %v", scheduleValue(tt.wantSchedule10), scheduleValue(r10.ScheduleID))
+			}
+		})
+	}
+}
+
+func TestScheduleClearAndIsolation(t *testing.T) {
+	parent, child, schedActive, schedInactive := int64(1), int64(2), int64(20), int64(30)
+	on := domain.Binding{Override: domain.OverrideOn}
+	onClear := domain.Binding{Override: domain.OverrideOn, ClearSchedule: true}
+	onInactive := domain.Binding{Override: domain.OverrideOn, ScheduleID: &schedInactive}
+	onActive := domain.Binding{Override: domain.OverrideOn, ScheduleID: &schedActive}
+
+	for _, tt := range []struct {
+		name         string
+		forDevice    bool
+		groups       []domain.RuleGroup
+		rules        []domain.Rule
+		bindings     domain.Bindings
+		wantReason   domain.PolicyReason
+		wantSchedule *int64
+	}{
+		{
+			name: "should inherit parent schedule when a child sets on with schedule_id nil and clear_schedule false",
+			groups: []domain.RuleGroup{
+				{ID: parent, IsActive: true},
+				{ID: child, ParentID: &parent, IsActive: true},
+			},
+			rules: []domain.Rule{{ID: 10, GroupIDs: []int64{child}, IsActive: true}},
+			bindings: domain.Bindings{
+				Groups: map[int64]domain.Binding{
+					parent: onInactive,
+					child:  on,
+				},
+			},
+			wantReason:   domain.PolicyOffSchedule,
+			wantSchedule: &schedInactive,
+		},
+		{
+			name: "should clear an inherited same-layer schedule and run always-on when a child sets on with clear_schedule true",
+			groups: []domain.RuleGroup{
+				{ID: parent, IsActive: true},
+				{ID: child, ParentID: &parent, IsActive: true},
+			},
+			rules: []domain.Rule{{ID: 10, GroupIDs: []int64{child}, IsActive: true}},
+			bindings: domain.Bindings{
+				Groups: map[int64]domain.Binding{
+					parent: onInactive,
+					child:  onClear,
+				},
+			},
+			wantReason:   domain.PolicyActive,
+			wantSchedule: nil,
+		},
+		{
+			name: "should clear a lower-layer rule-group schedule when device-group sets on with clear_schedule true",
+			groups: []domain.RuleGroup{
+				{ID: parent, IsActive: true, ScheduleID: &schedInactive},
+			},
+			rules: []domain.Rule{{ID: 10, GroupIDs: []int64{parent}, IsActive: true}},
+			bindings: domain.Bindings{
+				Groups: map[int64]domain.Binding{parent: onClear},
+			},
+			wantReason:   domain.PolicyActive,
+			wantSchedule: nil,
+		},
+		{
+			name:      "should clear a lower-layer rule-group schedule when device sets on with clear_schedule true",
+			forDevice: true,
+			groups: []domain.RuleGroup{
+				{ID: parent, IsActive: true, ScheduleID: &schedInactive},
+			},
+			rules: []domain.Rule{{ID: 10, GroupIDs: []int64{parent}, IsActive: true}},
+			bindings: domain.Bindings{
+				Groups:  map[int64]domain.Binding{parent: onInactive},
+				Devices: map[int64]domain.Binding{parent: onClear},
+			},
+			wantReason:   domain.PolicyActive,
+			wantSchedule: nil,
+		},
+		{
+			name: "should allow a child rule group to clear its parent rule group global schedule via clear_schedule true",
+			groups: []domain.RuleGroup{
+				{ID: parent, IsActive: true, ScheduleID: &schedInactive},
+				{ID: child, ParentID: &parent, IsActive: true, ClearSchedule: true},
+			},
+			rules: []domain.Rule{{ID: 10, GroupIDs: []int64{child}, IsActive: true}},
+			bindings: domain.Bindings{
+				Groups: map[int64]domain.Binding{parent: on},
+			},
+			wantReason:   domain.PolicyActive,
+			wantSchedule: nil,
+		},
+		{
+			name: "should not leak any schedule to descendants from an off binding",
+			groups: []domain.RuleGroup{
+				{ID: parent, IsActive: true},
+				{ID: child, ParentID: &parent, IsActive: true},
+			},
+			rules: []domain.Rule{{ID: 10, GroupIDs: []int64{child}, IsActive: true}},
+			bindings: domain.Bindings{
+				Groups: map[int64]domain.Binding{
+					parent: {Override: domain.OverrideOff, ScheduleID: &schedInactive},
+					child:  on,
+				},
+			},
+			wantReason:   domain.PolicyActive,
+			wantSchedule: nil,
+		},
+		{
+			name:      "should not leak any schedule from a device off binding to a child on binding",
+			forDevice: true,
+			groups: []domain.RuleGroup{
+				{ID: parent, IsActive: true},
+				{ID: child, ParentID: &parent, IsActive: true},
+			},
+			rules: []domain.Rule{{ID: 10, GroupIDs: []int64{child}, IsActive: true}},
+			bindings: domain.Bindings{
+				Groups:  map[int64]domain.Binding{parent: onActive},
+				Devices: map[int64]domain.Binding{parent: {Override: domain.OverrideOff, ScheduleID: &schedInactive}, child: on},
+			},
+			wantReason:   domain.PolicyActive,
+			wantSchedule: &schedActive,
+		},
+		{
+			name: "should restore a rule-group schedule on a grandchild after a child cleared it",
+			groups: []domain.RuleGroup{
+				{ID: parent, IsActive: true, ScheduleID: &schedInactive},
+				{ID: child, ParentID: &parent, IsActive: true, ClearSchedule: true},
+				{ID: 3, ParentID: &child, IsActive: true, ScheduleID: &schedActive},
+			},
+			rules: []domain.Rule{{ID: 10, GroupIDs: []int64{3}, IsActive: true}},
+			bindings: domain.Bindings{
+				Groups: map[int64]domain.Binding{parent: on},
+			},
+			wantReason:   domain.PolicyActive,
+			wantSchedule: &schedActive,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			resolver := policyResolver{
+				bindings:        tt.bindings,
+				forDevice:       tt.forDevice,
+				activeSchedules: map[int64]bool{schedActive: true},
+			}
+			policy, _ := resolver.resolve(tt.groups, tt.rules)
+			if len(policy.Rules) != 1 {
+				t.Fatalf("expected 1 rule state, got %d", len(policy.Rules))
+			}
+
+			state := policy.Rules[0].State
+			if state.Reason != tt.wantReason || state.Active != (tt.wantReason == domain.PolicyActive) {
+				t.Fatalf("expected %s, got %+v", tt.wantReason, state)
+			}
+			if !sameSchedule(state.ScheduleID, tt.wantSchedule) {
+				t.Fatalf("expected schedule %v, got %v", scheduleValue(tt.wantSchedule), scheduleValue(state.ScheduleID))
+			}
+		})
+	}
+}
+
+func sameSchedule(a, b *int64) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
+}
+
+func scheduleValue(id *int64) any {
+	if id == nil {
+		return nil
+	}
+	return *id
+}

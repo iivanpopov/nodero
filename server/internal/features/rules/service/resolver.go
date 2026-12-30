@@ -6,33 +6,95 @@ import (
 	"server/internal/core/domain"
 )
 
-// Keep the nearest schedule at each level separately: a child group default
-// must not replace a device schedule inherited from a parent.
+// scheduleLayer represents one layer's 3-state schedule choice:
+// unset (zero value), assigned (id != nil), or explicitly cleared (cleared == true).
+type scheduleLayer struct {
+	cleared bool
+	id      *int64
+}
+
+func (l *scheduleLayer) apply(scheduleID *int64, clear bool) {
+	if clear {
+		l.cleared = true
+		l.id = nil
+		return
+	}
+
+	if scheduleID != nil {
+		l.cleared = false
+		l.id = scheduleID
+	}
+}
+
+// Keep enabled state and schedule layers separate across rule-group depth so
+// each axis inherits independently and a higher layer's clear stops lower layers.
 type policyPath struct {
-	groupOverride         domain.Override
-	deviceOverride        domain.Override
-	globalOff             domain.PolicyReason
-	ruleGroupScheduleID   *int64
-	deviceGroupScheduleID *int64
-	deviceScheduleID      *int64
+	globalOff         domain.PolicyReason
+	groupOverride     domain.Override
+	deviceOverride    domain.Override
+	ruleGroupSchedule scheduleLayer
+	groupSchedule     scheduleLayer
+	deviceSchedule    scheduleLayer
 }
 
-// Each scope inherits its nearest explicit choice. A device choice overrides the group default.
-func (p policyPath) selected() bool {
-	return cmp.Or(p.deviceOverride, p.groupOverride) == domain.OverrideOn
-}
-
-func (p *policyPath) apply(binding domain.Binding, device bool) {
+func (p *policyPath) applyOverride(binding domain.Binding, device bool) {
 	if binding.Override == "" || binding.Override == domain.OverrideInherit {
 		return
 	}
 
 	if device {
 		p.deviceOverride = binding.Override
-		p.deviceScheduleID = cmp.Or(binding.ScheduleID, p.deviceScheduleID)
 	} else {
 		p.groupOverride = binding.Override
-		p.deviceGroupScheduleID = cmp.Or(binding.ScheduleID, p.deviceGroupScheduleID)
+	}
+}
+
+func (p *policyPath) applySchedule(binding domain.Binding, device bool) {
+	if binding.Override != domain.OverrideOn {
+		return
+	}
+
+	if device {
+		p.deviceSchedule.apply(binding.ScheduleID, binding.ClearSchedule)
+	} else {
+		p.groupSchedule.apply(binding.ScheduleID, binding.ClearSchedule)
+	}
+}
+
+func (p *policyPath) applyBinding(binding domain.Binding, device bool) {
+	p.applyOverride(binding, device)
+	p.applySchedule(binding, device)
+}
+
+func (p policyPath) selected() bool {
+	return cmp.Or(p.deviceOverride, p.groupOverride) == domain.OverrideOn
+}
+
+func (p policyPath) effectiveScheduleID() *int64 {
+	for _, layer := range []scheduleLayer{p.deviceSchedule, p.groupSchedule, p.ruleGroupSchedule} {
+		if layer.cleared {
+			return nil
+		}
+		if layer.id != nil {
+			return layer.id
+		}
+	}
+
+	return nil
+}
+
+func (p policyPath) resolveEnabledReason() domain.PolicyReason {
+	switch {
+	case p.globalOff != "":
+		return p.globalOff
+	case p.deviceOverride == domain.OverrideOff:
+		return domain.PolicyOffDevice
+	case p.deviceOverride == "" && p.groupOverride == domain.OverrideOff:
+		return domain.PolicyOffDeviceGroup
+	case !p.selected():
+		return domain.PolicyNotAttached
+	default:
+		return ""
 	}
 }
 
@@ -42,24 +104,21 @@ func (p *policyPath) resolve(binding domain.Binding, device bool, activeSchedule
 	}
 
 	inheritedOn := p.selected()
-	p.apply(binding, device)
+	p.applyBinding(binding, device)
+
+	scheduleID := p.effectiveScheduleID()
+	enabledReason := p.resolveEnabledReason()
 
 	state := domain.PolicyState{
 		InheritedOn: inheritedOn,
-		ScheduleID:  cmp.Or(p.deviceScheduleID, p.deviceGroupScheduleID, p.ruleGroupScheduleID),
+		ScheduleID:  scheduleID,
 		Binding:     binding,
 	}
 
 	switch {
-	case p.globalOff != "":
-		state.Reason = p.globalOff
-	case p.deviceOverride == domain.OverrideOff:
-		state.Reason = domain.PolicyOffDevice
-	case p.deviceOverride == "" && p.groupOverride == domain.OverrideOff:
-		state.Reason = domain.PolicyOffDeviceGroup
-	case !p.selected():
-		state.Reason = domain.PolicyNotAttached
-	case state.ScheduleID != nil && !activeSchedules[*state.ScheduleID]:
+	case enabledReason != "":
+		state.Reason = enabledReason
+	case scheduleID != nil && !activeSchedules[*scheduleID]:
 		state.Reason = domain.PolicyOffSchedule
 	default:
 		state.Active = true
@@ -98,14 +157,16 @@ func (r policyResolver) resolveGroups(groups []domain.RuleGroup) ([]domain.Group
 	walk = func(parentID int64) {
 		for _, group := range children[parentID] {
 			path := paths[parentID]
-			path.ruleGroupScheduleID = cmp.Or(group.ScheduleID, path.ruleGroupScheduleID)
-			if !group.IsActive && path.globalOff == "" {
+
+			if group.IsActive {
+				path.ruleGroupSchedule.apply(group.ScheduleID, group.ClearSchedule)
+			} else if path.globalOff == "" {
 				path.globalOff = domain.PolicyOffRuleGroup
 			}
 
 			binding := r.bindings.Groups[group.ID]
 			if r.forDevice {
-				path.apply(binding, false)
+				path.applyBinding(binding, false)
 				binding = r.bindings.Devices[group.ID]
 			}
 
@@ -132,9 +193,10 @@ func (r policyResolver) resolveRules(rules []domain.Rule, paths map[int64]policy
 			groupIDs = []int64{0}
 		}
 
-		var binding domain.Binding
+		groupBinding := r.bindings.GroupRules[rule.ID]
+		var deviceBinding domain.Binding
 		if r.forDevice {
-			binding = r.bindings.Rules[rule.ID]
+			deviceBinding = r.bindings.Rules[rule.ID]
 		}
 
 		active := false
@@ -146,6 +208,12 @@ func (r policyResolver) resolveRules(rules []domain.Rule, paths map[int64]policy
 
 			if !rule.IsActive {
 				path.globalOff = domain.PolicyOffRule
+			}
+
+			binding := groupBinding
+			if r.forDevice {
+				path.applyBinding(groupBinding, false)
+				binding = deviceBinding
 			}
 
 			state := path.resolve(binding, r.forDevice, r.activeSchedules)
