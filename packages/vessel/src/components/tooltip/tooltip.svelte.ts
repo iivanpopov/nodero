@@ -30,7 +30,7 @@ export class TooltipRootState {
     placement: TooltipPlacement = "top",
     previousFocus?: EventTarget | null,
   ): void {
-    if (isPopoverActive(target, previousFocus)) return
+    if (isPopoverActive(target, previousFocus) || isDialogActive(target, previousFocus)) return
     this.clearHideTimer()
     this.text = content
     this.placement = placement
@@ -43,10 +43,25 @@ export class TooltipRootState {
     this.hideTimer = setTimeout(this.popover.hide, this.options.hideDelay())
   }
 
+  hideImmediately(target: HTMLElement): void {
+    if (this.popover.source !== target) return
+    this.clearHideTimer()
+    this.popover.hide()
+  }
+
   clearHideTimer(): void {
     clearTimeout(this.hideTimer)
     this.hideTimer = undefined
   }
+}
+
+const isDialogActive = (trigger: HTMLElement, previousFocus?: EventTarget | null): boolean => {
+  const commandFor = trigger.getAttribute("commandfor")
+  if (!commandFor) return false
+  const target = trigger.ownerDocument.querySelector(`#${commandFor}`)
+  if (!(target instanceof HTMLDialogElement)) return false
+  // WHY: Focus can return to the trigger after its dialog has already closed.
+  return target.open || (previousFocus instanceof Node && target.contains(previousFocus))
 }
 
 export const [getTooltipContext, setTooltipContext] = createContext<TooltipRootState>()

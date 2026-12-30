@@ -1,5 +1,7 @@
 <script lang="ts">
+  import type { Attachment } from "svelte/attachments"
   import type { HTMLButtonAttributes } from "svelte/elements"
+  import { createAttachmentKey } from "svelte/attachments"
 
   import type { TooltipTriggerProps } from "./types"
   import { mergeProps } from "../../internal/merge-props"
@@ -19,7 +21,11 @@
 
   const ctx = getTooltipContext()
 
-  const internal: HTMLButtonAttributes = $derived({
+  const triggerAttachmentKey = createAttachmentKey()
+  const attachTrigger: Attachment<HTMLElement> = (node) => () => ctx.hideImmediately(node)
+
+  const internal: HTMLButtonAttributes & Record<symbol, Attachment<HTMLElement>> = $derived({
+    [triggerAttachmentKey]: attachTrigger,
     ...(render ? {} : { type: "button" }),
     "aria-describedby": ctx.popover.id,
     onpointerenter: (event: PointerEvent & { currentTarget: HTMLButtonElement }) => {
