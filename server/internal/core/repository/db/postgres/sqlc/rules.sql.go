@@ -146,7 +146,17 @@ INNER JOIN workspace_members AS m ON m.workspace_id = w.id
 WHERE
     w.id = $1
     AND m.user_id = $6
-RETURNING id, workspace_id, parent_id, name, icon, is_active, schedule_id, created_at, updated_at
+RETURNING
+    id,
+    workspace_id,
+    parent_id,
+    name,
+    icon,
+    is_active,
+    schedule_id,
+    clear_schedule,
+    created_at,
+    updated_at
 `
 
 type CreateRuleGroupParams struct {
@@ -159,15 +169,16 @@ type CreateRuleGroupParams struct {
 }
 
 type CreateRuleGroupRow struct {
-	ID          int64     `json:"id"`
-	WorkspaceID int64     `json:"workspace_id"`
-	ParentID    *int64    `json:"parent_id"`
-	Name        string    `json:"name"`
-	Icon        []byte    `json:"icon"`
-	IsActive    bool      `json:"is_active"`
-	ScheduleID  *int64    `json:"schedule_id"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID            int64     `json:"id"`
+	WorkspaceID   int64     `json:"workspace_id"`
+	ParentID      *int64    `json:"parent_id"`
+	Name          string    `json:"name"`
+	Icon          []byte    `json:"icon"`
+	IsActive      bool      `json:"is_active"`
+	ScheduleID    *int64    `json:"schedule_id"`
+	ClearSchedule bool      `json:"clear_schedule"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
 func (q *Queries) CreateRuleGroup(ctx context.Context, arg CreateRuleGroupParams) (CreateRuleGroupRow, error) {
@@ -188,6 +199,7 @@ func (q *Queries) CreateRuleGroup(ctx context.Context, arg CreateRuleGroupParams
 		&i.Icon,
 		&i.IsActive,
 		&i.ScheduleID,
+		&i.ClearSchedule,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -490,6 +502,7 @@ SELECT
     rg.icon,
     rg.is_active,
     rg.schedule_id,
+    rg.clear_schedule,
     rg.created_at,
     rg.updated_at
 FROM rule_groups AS rg
@@ -508,15 +521,16 @@ type GetRuleGroupByIDParams struct {
 }
 
 type GetRuleGroupByIDRow struct {
-	ID          int64     `json:"id"`
-	WorkspaceID int64     `json:"workspace_id"`
-	ParentID    *int64    `json:"parent_id"`
-	Name        string    `json:"name"`
-	Icon        []byte    `json:"icon"`
-	IsActive    bool      `json:"is_active"`
-	ScheduleID  *int64    `json:"schedule_id"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID            int64     `json:"id"`
+	WorkspaceID   int64     `json:"workspace_id"`
+	ParentID      *int64    `json:"parent_id"`
+	Name          string    `json:"name"`
+	Icon          []byte    `json:"icon"`
+	IsActive      bool      `json:"is_active"`
+	ScheduleID    *int64    `json:"schedule_id"`
+	ClearSchedule bool      `json:"clear_schedule"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
 func (q *Queries) GetRuleGroupByID(ctx context.Context, arg GetRuleGroupByIDParams) (GetRuleGroupByIDRow, error) {
@@ -530,6 +544,7 @@ func (q *Queries) GetRuleGroupByID(ctx context.Context, arg GetRuleGroupByIDPara
 		&i.Icon,
 		&i.IsActive,
 		&i.ScheduleID,
+		&i.ClearSchedule,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -781,6 +796,7 @@ SELECT
     rg.icon,
     rg.is_active,
     rg.schedule_id,
+    rg.clear_schedule,
     rg.created_at,
     rg.updated_at
 FROM rule_groups AS rg
@@ -798,15 +814,16 @@ type ListRuleGroupsByWorkspaceIDParams struct {
 }
 
 type ListRuleGroupsByWorkspaceIDRow struct {
-	ID          int64     `json:"id"`
-	WorkspaceID int64     `json:"workspace_id"`
-	ParentID    *int64    `json:"parent_id"`
-	Name        string    `json:"name"`
-	Icon        []byte    `json:"icon"`
-	IsActive    bool      `json:"is_active"`
-	ScheduleID  *int64    `json:"schedule_id"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID            int64     `json:"id"`
+	WorkspaceID   int64     `json:"workspace_id"`
+	ParentID      *int64    `json:"parent_id"`
+	Name          string    `json:"name"`
+	Icon          []byte    `json:"icon"`
+	IsActive      bool      `json:"is_active"`
+	ScheduleID    *int64    `json:"schedule_id"`
+	ClearSchedule bool      `json:"clear_schedule"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
 func (q *Queries) ListRuleGroupsByWorkspaceID(ctx context.Context, arg ListRuleGroupsByWorkspaceIDParams) ([]ListRuleGroupsByWorkspaceIDRow, error) {
@@ -826,6 +843,7 @@ func (q *Queries) ListRuleGroupsByWorkspaceID(ctx context.Context, arg ListRuleG
 			&i.Icon,
 			&i.IsActive,
 			&i.ScheduleID,
+			&i.ClearSchedule,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {
@@ -1163,6 +1181,8 @@ SET
     name = $2,
     icon = $3,
     is_active = $4,
+    schedule_id = CASE WHEN $4 THEN rg.schedule_id ELSE NULL END,
+    clear_schedule = CASE WHEN $4 THEN rg.clear_schedule ELSE FALSE END,
     updated_at = CURRENT_TIMESTAMP
 FROM workspace_members AS m
 WHERE
@@ -1179,6 +1199,7 @@ RETURNING
     rg.icon,
     rg.is_active,
     rg.schedule_id,
+    rg.clear_schedule,
     rg.created_at,
     rg.updated_at
 `
@@ -1194,15 +1215,16 @@ type UpdateRuleGroupParams struct {
 }
 
 type UpdateRuleGroupRow struct {
-	ID          int64     `json:"id"`
-	WorkspaceID int64     `json:"workspace_id"`
-	ParentID    *int64    `json:"parent_id"`
-	Name        string    `json:"name"`
-	Icon        []byte    `json:"icon"`
-	IsActive    bool      `json:"is_active"`
-	ScheduleID  *int64    `json:"schedule_id"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID            int64     `json:"id"`
+	WorkspaceID   int64     `json:"workspace_id"`
+	ParentID      *int64    `json:"parent_id"`
+	Name          string    `json:"name"`
+	Icon          []byte    `json:"icon"`
+	IsActive      bool      `json:"is_active"`
+	ScheduleID    *int64    `json:"schedule_id"`
+	ClearSchedule bool      `json:"clear_schedule"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
 func (q *Queries) UpdateRuleGroup(ctx context.Context, arg UpdateRuleGroupParams) (UpdateRuleGroupRow, error) {
@@ -1224,6 +1246,7 @@ func (q *Queries) UpdateRuleGroup(ctx context.Context, arg UpdateRuleGroupParams
 		&i.Icon,
 		&i.IsActive,
 		&i.ScheduleID,
+		&i.ClearSchedule,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)

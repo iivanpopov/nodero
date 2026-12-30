@@ -97,15 +97,16 @@ func ruleGroupFromListRow(row sqlc.ListRuleGroupsByWorkspaceIDRow) (domain.RuleG
 		return domain.RuleGroup{}, err
 	}
 	return domain.RuleGroup{
-		ID:          row.ID,
-		WorkspaceID: row.WorkspaceID,
-		ParentID:    row.ParentID,
-		ScheduleID:  row.ScheduleID,
-		Name:        row.Name,
-		Icon:        icon,
-		IsActive:    row.IsActive,
-		CreatedAt:   row.CreatedAt,
-		UpdatedAt:   row.UpdatedAt,
+		ID:            row.ID,
+		WorkspaceID:   row.WorkspaceID,
+		ParentID:      row.ParentID,
+		ScheduleID:    row.ScheduleID,
+		ClearSchedule: row.ClearSchedule,
+		Name:          row.Name,
+		Icon:          icon,
+		IsActive:      row.IsActive,
+		CreatedAt:     row.CreatedAt,
+		UpdatedAt:     row.UpdatedAt,
 	}, nil
 }
 
@@ -115,15 +116,16 @@ func ruleGroupFromCreateRow(row sqlc.CreateRuleGroupRow) (domain.RuleGroup, erro
 		return domain.RuleGroup{}, err
 	}
 	return domain.RuleGroup{
-		ID:          row.ID,
-		WorkspaceID: row.WorkspaceID,
-		ParentID:    row.ParentID,
-		ScheduleID:  row.ScheduleID,
-		Name:        row.Name,
-		Icon:        icon,
-		IsActive:    row.IsActive,
-		CreatedAt:   row.CreatedAt,
-		UpdatedAt:   row.UpdatedAt,
+		ID:            row.ID,
+		WorkspaceID:   row.WorkspaceID,
+		ParentID:      row.ParentID,
+		ScheduleID:    row.ScheduleID,
+		ClearSchedule: row.ClearSchedule,
+		Name:          row.Name,
+		Icon:          icon,
+		IsActive:      row.IsActive,
+		CreatedAt:     row.CreatedAt,
+		UpdatedAt:     row.UpdatedAt,
 	}, nil
 }
 
@@ -133,15 +135,16 @@ func ruleGroupFromUpdateRow(row sqlc.UpdateRuleGroupRow) (domain.RuleGroup, erro
 		return domain.RuleGroup{}, err
 	}
 	return domain.RuleGroup{
-		ID:          row.ID,
-		WorkspaceID: row.WorkspaceID,
-		ParentID:    row.ParentID,
-		ScheduleID:  row.ScheduleID,
-		Name:        row.Name,
-		Icon:        icon,
-		IsActive:    row.IsActive,
-		CreatedAt:   row.CreatedAt,
-		UpdatedAt:   row.UpdatedAt,
+		ID:            row.ID,
+		WorkspaceID:   row.WorkspaceID,
+		ParentID:      row.ParentID,
+		ScheduleID:    row.ScheduleID,
+		ClearSchedule: row.ClearSchedule,
+		Name:          row.Name,
+		Icon:          icon,
+		IsActive:      row.IsActive,
+		CreatedAt:     row.CreatedAt,
+		UpdatedAt:     row.UpdatedAt,
 	}, nil
 }
 

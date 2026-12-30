@@ -15,14 +15,16 @@ const (
 )
 
 type Binding struct {
-	Override   Override
-	ScheduleID *int64
+	Override      Override
+	ScheduleID    *int64
+	ClearSchedule bool
 }
 
 type Bindings struct {
-	Groups  map[int64]Binding
-	Devices map[int64]Binding
-	Rules   map[int64]Binding
+	Groups     map[int64]Binding
+	GroupRules map[int64]Binding
+	Devices    map[int64]Binding
+	Rules      map[int64]Binding
 }
 
 type PolicyReason string

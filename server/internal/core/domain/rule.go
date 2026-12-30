@@ -115,15 +115,16 @@ type RuleGroupNode struct {
 }
 
 type RuleGroup struct {
-	ScheduleID  *int64
-	ID          int64
-	WorkspaceID int64
-	ParentID    *int64
-	Name        string
-	Icon        *Icon
-	IsActive    bool
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	ScheduleID    *int64
+	ClearSchedule bool
+	ID            int64
+	WorkspaceID   int64
+	ParentID      *int64
+	Name          string
+	Icon          *Icon
+	IsActive      bool
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }
 
 type Rule struct {

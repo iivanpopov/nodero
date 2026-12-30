@@ -145,6 +145,7 @@ SELECT
     rg.icon,
     rg.is_active,
     rg.schedule_id,
+    rg.clear_schedule,
     rg.created_at,
     rg.updated_at
 FROM rule_groups AS rg
@@ -173,6 +174,7 @@ SELECT
     rg.icon,
     rg.is_active,
     rg.schedule_id,
+    rg.clear_schedule,
     rg.created_at,
     rg.updated_at
 FROM rule_groups AS rg
@@ -196,7 +198,17 @@ INNER JOIN workspace_members AS m ON m.workspace_id = w.id
 WHERE
     w.id = $1
     AND m.user_id = $6
-RETURNING id, workspace_id, parent_id, name, icon, is_active, schedule_id, created_at, updated_at;
+RETURNING
+    id,
+    workspace_id,
+    parent_id,
+    name,
+    icon,
+    is_active,
+    schedule_id,
+    clear_schedule,
+    created_at,
+    updated_at;
 
 -- name: UpdateRuleGroup :one
 UPDATE rule_groups rg
@@ -205,6 +217,8 @@ SET
     name = $2,
     icon = $3,
     is_active = $4,
+    schedule_id = CASE WHEN $4 THEN rg.schedule_id ELSE NULL END,
+    clear_schedule = CASE WHEN $4 THEN rg.clear_schedule ELSE FALSE END,
     updated_at = CURRENT_TIMESTAMP
 FROM workspace_members AS m
 WHERE
@@ -221,6 +235,7 @@ RETURNING
     rg.icon,
     rg.is_active,
     rg.schedule_id,
+    rg.clear_schedule,
     rg.created_at,
     rg.updated_at;
 

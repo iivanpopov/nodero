@@ -45,13 +45,19 @@ WITH groups AS (
     WHERE rule_groups.schedule_id = $1
 ),
 
-bindings AS (
+group_bindings AS (
     UPDATE device_group_rule_groups
     SET schedule_id = NULL
     WHERE device_group_rule_groups.schedule_id = $1
 ),
 
-overrides AS (
+group_rules AS (
+    UPDATE device_group_rules
+    SET schedule_id = NULL
+    WHERE device_group_rules.schedule_id = $1
+),
+
+device_bindings AS (
     UPDATE device_rule_groups
     SET schedule_id = NULL
     WHERE device_rule_groups.schedule_id = $1
@@ -63,7 +69,14 @@ WHERE device_rules.schedule_id = $1;
 
 -- name: SetGroupPolicy :one
 UPDATE rule_groups
-SET is_active = $3, schedule_id = sqlc.narg(schedule_id), updated_at = CURRENT_TIMESTAMP
+SET
+    is_active = sqlc.arg(is_active)::BOOLEAN,
+    schedule_id = CASE WHEN sqlc.arg(is_active)::BOOLEAN THEN sqlc.narg(schedule_id)::BIGINT ELSE NULL END,
+    clear_schedule = CASE
+        WHEN sqlc.arg(is_active)::BOOLEAN THEN sqlc.arg(clear_schedule)::BOOLEAN
+        ELSE FALSE
+    END,
+    updated_at = CURRENT_TIMESTAMP
 WHERE
     workspace_id = $1
     AND id = $2
@@ -131,10 +144,16 @@ WHERE
     AND deleted_at IS NULL;
 
 -- name: SetGroupBinding :exec
-INSERT INTO device_group_rule_groups (device_group_id, rule_group_id, override, schedule_id)
-VALUES ($1, $2, $3, sqlc.narg(schedule_id))
+INSERT INTO
+    device_group_rule_groups (
+        device_group_id, rule_group_id, override, schedule_id, clear_schedule
+    )
+VALUES ($1, $2, $3, sqlc.narg(schedule_id), $4)
 ON CONFLICT (device_group_id, rule_group_id) WHERE deleted_at IS NULL
-DO UPDATE SET override = excluded.override, schedule_id = excluded.schedule_id;
+DO UPDATE SET
+    override = excluded.override,
+    schedule_id = excluded.schedule_id,
+    clear_schedule = excluded.clear_schedule;
 
 -- name: RemoveGroupBinding :exec
 UPDATE device_group_rule_groups
@@ -142,6 +161,33 @@ SET deleted_at = CURRENT_TIMESTAMP
 WHERE
     device_group_id = $1
     AND rule_group_id = $2
+    AND deleted_at IS NULL;
+
+-- name: ListGroupRuleBindings :many
+SELECT *
+FROM device_group_rules
+WHERE
+    device_group_id = $1
+    AND deleted_at IS NULL;
+
+-- name: SetGroupRuleBinding :exec
+INSERT INTO
+    device_group_rules (
+        device_group_id, rule_id, override, schedule_id, clear_schedule
+    )
+VALUES ($1, $2, $3, sqlc.narg(schedule_id), $4)
+ON CONFLICT (device_group_id, rule_id) WHERE deleted_at IS NULL
+DO UPDATE SET
+    override = excluded.override,
+    schedule_id = excluded.schedule_id,
+    clear_schedule = excluded.clear_schedule;
+
+-- name: RemoveGroupRuleBinding :exec
+UPDATE device_group_rules
+SET deleted_at = CURRENT_TIMESTAMP
+WHERE
+    device_group_id = $1
+    AND rule_id = $2
     AND deleted_at IS NULL;
 
 -- name: ListDeviceBindings :many
@@ -152,10 +198,16 @@ WHERE
     AND deleted_at IS NULL;
 
 -- name: SetDeviceBinding :exec
-INSERT INTO device_rule_groups (device_id, rule_group_id, override, schedule_id)
-VALUES ($1, $2, $3, sqlc.narg(schedule_id))
+INSERT INTO
+    device_rule_groups (
+        device_id, rule_group_id, override, schedule_id, clear_schedule
+    )
+VALUES ($1, $2, $3, sqlc.narg(schedule_id), $4)
 ON CONFLICT (device_id, rule_group_id) WHERE deleted_at IS NULL
-DO UPDATE SET override = excluded.override, schedule_id = excluded.schedule_id;
+DO UPDATE SET
+    override = excluded.override,
+    schedule_id = excluded.schedule_id,
+    clear_schedule = excluded.clear_schedule;
 
 -- name: RemoveDeviceBinding :exec
 UPDATE device_rule_groups
@@ -173,10 +225,16 @@ WHERE
     AND deleted_at IS NULL;
 
 -- name: SetRuleBinding :exec
-INSERT INTO device_rules (device_id, rule_id, override, schedule_id)
-VALUES ($1, $2, $3, sqlc.narg(schedule_id))
+INSERT INTO
+    device_rules (
+        device_id, rule_id, override, schedule_id, clear_schedule
+    )
+VALUES ($1, $2, $3, sqlc.narg(schedule_id), $4)
 ON CONFLICT (device_id, rule_id) WHERE deleted_at IS NULL
-DO UPDATE SET override = excluded.override, schedule_id = excluded.schedule_id;
+DO UPDATE SET
+    override = excluded.override,
+    schedule_id = excluded.schedule_id,
+    clear_schedule = excluded.clear_schedule;
 
 -- name: RemoveRuleBinding :exec
 UPDATE device_rules
@@ -202,8 +260,16 @@ WHERE
     AND device_rule_groups.deleted_at IS NULL;
 
 -- name: DeleteBindingsForRule :exec
+WITH removed AS (
+    UPDATE device_group_rules
+    SET deleted_at = CURRENT_TIMESTAMP
+    WHERE
+        rule_id = $1
+        AND deleted_at IS NULL
+)
+
 UPDATE device_rules
 SET deleted_at = CURRENT_TIMESTAMP
 WHERE
-    rule_id = $1
-    AND deleted_at IS NULL;
+    device_rules.rule_id = $1
+    AND device_rules.deleted_at IS NULL;

@@ -127,6 +127,7 @@ CREATE TABLE rule_groups (
     name VARCHAR(128) NOT NULL,
     icon JSONB NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    clear_schedule BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMPTZ NULL,
@@ -252,7 +253,12 @@ CREATE TABLE schedules (
 );
 CREATE UNIQUE INDEX uq_schedules_name ON schedules (workspace_id, LOWER(name)) WHERE deleted_at IS NULL;
 
-ALTER TABLE rule_groups ADD COLUMN schedule_id BIGINT REFERENCES schedules (id) ON DELETE SET NULL;
+ALTER TABLE rule_groups
+ADD COLUMN schedule_id BIGINT REFERENCES schedules (id) ON DELETE SET NULL,
+ADD CONSTRAINT chk_rule_groups_schedule_clear
+CHECK (NOT (clear_schedule AND schedule_id IS NOT NULL)),
+ADD CONSTRAINT chk_rule_groups_inactive_no_schedule
+CHECK (is_active OR (schedule_id IS NULL AND NOT clear_schedule));
 CREATE INDEX idx_rule_groups_schedule ON rule_groups (schedule_id) WHERE schedule_id IS NOT NULL;
 
 CREATE TABLE device_group_rule_groups (
@@ -260,7 +266,13 @@ CREATE TABLE device_group_rule_groups (
     rule_group_id BIGINT NOT NULL REFERENCES rule_groups (id) ON DELETE CASCADE,
     override TEXT NOT NULL CHECK (override IN ('on', 'off')),
     schedule_id BIGINT REFERENCES schedules (id) ON DELETE SET NULL,
-    deleted_at TIMESTAMPTZ
+    clear_schedule BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMPTZ,
+
+    CONSTRAINT chk_device_group_rule_groups_schedule_clear
+    CHECK (NOT (clear_schedule AND schedule_id IS NOT NULL)),
+    CONSTRAINT chk_device_group_rule_groups_off_no_schedule
+    CHECK (override <> 'off' OR (schedule_id IS NULL AND NOT clear_schedule))
 );
 CREATE UNIQUE INDEX uq_device_group_rule_groups_active ON device_group_rule_groups (
     device_group_id, rule_group_id
@@ -269,12 +281,38 @@ CREATE INDEX idx_device_group_rule_groups_schedule ON device_group_rule_groups (
     schedule_id
 ) WHERE schedule_id IS NOT NULL;
 
+CREATE TABLE device_group_rules (
+    device_group_id BIGINT NOT NULL REFERENCES device_groups (id) ON DELETE CASCADE,
+    rule_id BIGINT NOT NULL REFERENCES rules (id) ON DELETE CASCADE,
+    override TEXT NOT NULL CHECK (override IN ('on', 'off')),
+    schedule_id BIGINT REFERENCES schedules (id) ON DELETE SET NULL,
+    clear_schedule BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMPTZ,
+
+    CONSTRAINT chk_device_group_rules_schedule_clear
+    CHECK (NOT (clear_schedule AND schedule_id IS NOT NULL)),
+    CONSTRAINT chk_device_group_rules_off_no_schedule
+    CHECK (override <> 'off' OR (schedule_id IS NULL AND NOT clear_schedule))
+);
+CREATE UNIQUE INDEX uq_device_group_rules_active ON device_group_rules (
+    device_group_id, rule_id
+) WHERE deleted_at IS NULL;
+CREATE INDEX idx_device_group_rules_schedule ON device_group_rules (
+    schedule_id
+) WHERE schedule_id IS NOT NULL;
+
 CREATE TABLE device_rule_groups (
     device_id BIGINT NOT NULL REFERENCES devices (id) ON DELETE CASCADE,
     rule_group_id BIGINT NOT NULL REFERENCES rule_groups (id) ON DELETE CASCADE,
     override TEXT NOT NULL CHECK (override IN ('on', 'off')),
     schedule_id BIGINT REFERENCES schedules (id) ON DELETE SET NULL,
-    deleted_at TIMESTAMPTZ
+    clear_schedule BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMPTZ,
+
+    CONSTRAINT chk_device_rule_groups_schedule_clear
+    CHECK (NOT (clear_schedule AND schedule_id IS NOT NULL)),
+    CONSTRAINT chk_device_rule_groups_off_no_schedule
+    CHECK (override <> 'off' OR (schedule_id IS NULL AND NOT clear_schedule))
 );
 CREATE UNIQUE INDEX uq_device_rule_groups_active ON device_rule_groups (
     device_id, rule_group_id
@@ -288,7 +326,13 @@ CREATE TABLE device_rules (
     rule_id BIGINT NOT NULL REFERENCES rules (id) ON DELETE CASCADE,
     override TEXT NOT NULL CHECK (override IN ('on', 'off')),
     schedule_id BIGINT REFERENCES schedules (id) ON DELETE SET NULL,
-    deleted_at TIMESTAMPTZ
+    clear_schedule BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMPTZ,
+
+    CONSTRAINT chk_device_rules_schedule_clear
+    CHECK (NOT (clear_schedule AND schedule_id IS NOT NULL)),
+    CONSTRAINT chk_device_rules_off_no_schedule
+    CHECK (override <> 'off' OR (schedule_id IS NULL AND NOT clear_schedule))
 );
 CREATE UNIQUE INDEX uq_device_rules_active ON device_rules (device_id, rule_id) WHERE deleted_at IS NULL;
 CREATE INDEX idx_device_rules_schedule ON device_rules (schedule_id) WHERE schedule_id IS NOT NULL;
@@ -296,6 +340,7 @@ CREATE INDEX idx_device_rules_schedule ON device_rules (schedule_id) WHERE sched
 -- +goose Down
 DROP TABLE IF EXISTS device_rules;
 DROP TABLE IF EXISTS device_rule_groups;
+DROP TABLE IF EXISTS device_group_rules;
 DROP TABLE IF EXISTS device_group_rule_groups;
 DROP TABLE IF EXISTS rule_variable_refs;
 DROP TABLE IF EXISTS rule_group_rules;
