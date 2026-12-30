@@ -24,6 +24,12 @@ it("Should preserve internal event handlers when external handler is undefined",
   expect(merged.onclick).toBe(internalClick)
 })
 
+it("Should preserve internal attributes when external value is undefined", () => {
+  const merged = mergeProps({ type: "button" }, { type: undefined })
+
+  expect(merged.type).toBe("button")
+})
+
 it("Should preserve symbol keys such as Svelte attachments", () => {
   const attachKey = Symbol("attach")
   const attachFn = vi.fn()

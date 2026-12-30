@@ -4,6 +4,7 @@
   import { createAttachmentKey } from "svelte/attachments"
 
   import type { PopoverPopupProps } from "./types"
+  import { stopPropagation } from "../../internal/events"
   import { mergeProps } from "../../internal/merge-props"
   import { getPopoverContext } from "./popover.svelte"
 
@@ -12,7 +13,7 @@
     children,
     side = "bottom",
     align = "center",
-    sideOffset,
+    ontoggle: externalToggle,
     ...external
   }: PopoverPopupProps = $props()
 
@@ -32,11 +33,15 @@
       id: ctx.id,
       class: "vsl-popover-popup",
       popover: ctx.mode,
+      "data-open": ctx.open ? "" : undefined,
       "data-side": side,
       "data-align": align,
-      style: sideOffset === undefined ? undefined : `--vessel-popover-offset: ${sideOffset}px;`,
-      ontoggle: (event: ToggleEvent) => {
-        ctx.open = event.newState === "open"
+      onpointerdown: stopPropagation,
+      onmousedown: stopPropagation,
+      onclick: stopPropagation,
+      ontoggle: (event) => {
+        ctx.handleToggle(event)
+        externalToggle?.(event)
       },
       [popupAttachmentKey]: attachPopup,
     })
@@ -80,7 +85,12 @@
           &[data-align="center"] {
             justify-self: anchor-center;
             position-area: block-end;
-            position-try-fallbacks: flip-block;
+            position-try-fallbacks:
+              flip-block,
+              block-end span-inline-start,
+              block-end span-inline-end,
+              block-start span-inline-start,
+              block-start span-inline-end;
           }
 
           &[data-align="end"] {
@@ -101,7 +111,12 @@
           &[data-align="center"] {
             justify-self: anchor-center;
             position-area: block-start;
-            position-try-fallbacks: flip-block;
+            position-try-fallbacks:
+              flip-block,
+              block-start span-inline-start,
+              block-start span-inline-end,
+              block-end span-inline-start,
+              block-end span-inline-end;
           }
 
           &[data-align="end"] {

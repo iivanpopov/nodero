@@ -69,3 +69,11 @@ describeContract({ default: InputDefault, polymorphic: InputPolymorphic }, ({ co
     expectAttachmentsCleared(["input"], attachments)
   })
 })
+
+it("Should hide native spin buttons on number inputs", () => {
+  render(InputDefault, {})
+  const input = page.getByTestId(INPUT_TEST_ID).element() as HTMLInputElement
+  input.type = "number"
+
+  expect(getComputedStyle(input).appearance).toBe("textfield")
+})

@@ -8,7 +8,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     label?: string
     attachments?: AttachmentLog
   }

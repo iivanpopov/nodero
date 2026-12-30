@@ -9,14 +9,14 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     variant?: ButtonProps["variant"]
     ariaDisabled?: boolean
     onClick?: () => void
     attachments?: AttachmentLog
   }
 
-  let { variant = "outline", ariaDisabled = false, onClick, attachments }: Props = $props()
+  let { variant = "secondary", ariaDisabled = false, onClick, attachments }: Props = $props()
 
   const attach = $derived(createAttachmentTracker(attachments))
 </script>

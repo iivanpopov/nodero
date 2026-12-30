@@ -1,6 +1,5 @@
 import type { IconDTO, IconDTOBlendEnum, IconDTOCollectionEnum } from "#api"
-
-import { DEFAULT_RULE_ICON_BLEND_MODE } from "../constants/rule-icon"
+import { DEFAULT_RULE_ICON_BLEND_MODE } from "#routes/(protected)/[workspaceId]/_/constants/rule-icon.ts"
 
 const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/
 

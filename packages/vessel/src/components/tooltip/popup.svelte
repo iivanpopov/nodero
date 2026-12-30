@@ -1,68 +1,50 @@
 <script lang="ts">
-  import type { Attachment } from "svelte/attachments"
-  import type { HTMLAttributes } from "svelte/elements"
-  import { createAttachmentKey } from "svelte/attachments"
-
   import type { TooltipPopupProps } from "./types"
   import { mergeProps } from "../../internal/merge-props"
+  import { Popup as PopoverPopup } from "../popover"
+  import { setPopoverContext } from "../popover/popover.svelte"
   import { getTooltipContext } from "./tooltip.svelte"
 
   let { render, children, ...external }: TooltipPopupProps = $props()
 
   const ctx = getTooltipContext()
+  // WHY: Only the popup should inherit this context. A trigger can also belong to a menu.
+  setPopoverContext(ctx.popover)
 
-  const popupAttachmentKey = createAttachmentKey()
-
-  const attachPopup: Attachment<HTMLElement> = (node) => {
-    ctx.popup = node
-    return () => {
-      if (ctx.popup === node) ctx.popup = undefined
-    }
-  }
-
-  const internal: HTMLAttributes<HTMLDivElement> & Record<symbol, Attachment<HTMLElement>> =
-    $derived({
-      id: ctx.id,
-      class: "vsl-tooltip",
-      popover: "hint",
-      role: "tooltip",
-      "data-open": ctx.open ? "" : undefined,
-      "data-gliding": ctx.gliding ? "" : undefined,
-      "data-placement": ctx.placement,
-      ontoggle: (event: ToggleEvent) => {
-        ctx.handleToggle(event.newState === "open")
+  const merged = $derived(
+    mergeProps(
+      {
+        class: "vsl-tooltip",
+        role: "tooltip",
+        "data-placement": ctx.placement,
+        ontoggle: (event: ToggleEvent) => {
+          if (event.newState === "closed") ctx.clearHideTimer()
+        },
       },
-      [popupAttachmentKey]: attachPopup,
-    })
-
-  let merged = $derived(mergeProps(internal, external))
+      external,
+    ),
+  )
 </script>
 
 {#if render}
-  {@render render(merged)}
+  <PopoverPopup side={ctx.placement} {render} {...merged} />
 {:else}
-  <div {...merged}>
+  <PopoverPopup side={ctx.placement} {...merged}>
     {#if children}
       {@render children()}
     {:else}
       {ctx.text}
     {/if}
-  </div>
+  </PopoverPopup>
 {/if}
 
 <style>
   @layer vessel {
-    :global(.vsl-tooltip) {
-      position: fixed;
-      inset: 0 auto auto 0;
-      margin: 0;
-      pointer-events: none;
-      transform: translate(-50%, -100%);
-      translate: var(--tooltip-x, 0) var(--tooltip-y, 0);
+    :global(.vsl-popover-popup.vsl-tooltip) {
+      --vessel-popover-offset: var(--vessel-tooltip-offset, 6px);
 
-      &[data-placement="bottom"] {
-        transform: translate(-50%, 0);
-      }
+      max-inline-size: calc(100dvw - 16px);
+      pointer-events: none;
     }
   }
 </style>

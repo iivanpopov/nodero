@@ -60,6 +60,10 @@ func (s *HTTPServer) APIVersionGroup(prefix string) huma.API {
 	return huma.NewGroup(s.api, prefix)
 }
 
+func (s *HTTPServer) Handler() http.Handler {
+	return s.httpServer.Handler
+}
+
 func (s *HTTPServer) Run(ctx context.Context) error {
 	errCh := make(chan error, 1)
 

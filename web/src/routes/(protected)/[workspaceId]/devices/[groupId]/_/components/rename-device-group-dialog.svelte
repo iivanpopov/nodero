@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as a from "@iivanpopov/arcana"
+  import { createField } from "@iivanpopov/arcana"
   import { Button, Dialog, Field, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
 
@@ -16,17 +16,13 @@
 
   let { group, onRenamed }: Props = $props()
 
+  const titleId = $props.id()
+
   let dialog = $state<HTMLDialogElement>()
-  const nameField = new a.Field({ schema: deviceGroupNameSchema })
+  const nameField = createField({ schema: deviceGroupNameSchema })
   const updateGroupMutation = createMutation(() =>
     patchApiV1WorkspacesWorkspaceIdDeviceGroupsIdMutationOptions(),
   )
-
-  export const open = () => {
-    nameField.reset(group.name)
-    dialog?.showModal()
-    nameField.focus()
-  }
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
@@ -52,7 +48,11 @@
     await onRenamed(targetWorkspaceId)
   }
 
-  const titleId = $props.id()
+  export const open = () => {
+    nameField.reset(group.name)
+    dialog?.showModal()
+    nameField.focus()
+  }
 </script>
 
 <Dialog.Root>
@@ -87,7 +87,7 @@
             </Dialog.Close>
             <Button
               type="submit"
-              variant="brand"
+              variant="primary"
               class="action"
               aria-disabled={
                 !nameField.isDirty || updateGroupMutation.isPending ? "true" : undefined

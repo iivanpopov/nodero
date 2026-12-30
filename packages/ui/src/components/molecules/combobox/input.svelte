@@ -19,9 +19,9 @@
         font-size: var(--typography-sm);
         line-height: 1.5;
         color: var(--foreground);
-        background-color: var(--background);
-        border: 1px solid var(--border);
-        border-radius: var(--rounded-md);
+        background-color: var(--control);
+        border: 1px solid var(--border-control);
+        border-radius: var(--radius-md);
         transition:
           border-color var(--transition-fast),
           background-color var(--transition-fast);
@@ -34,10 +34,11 @@
           border-color: var(--border-highlight);
         }
 
+        &:focus,
         &:focus-visible {
-          outline: 2px solid transparent;
-          background-color: var(--hover-subtle);
-          border-color: var(--foreground);
+          outline: none;
+          border-color: var(--focus-border);
+          box-shadow: var(--focus-ring);
         }
 
         &:user-invalid,

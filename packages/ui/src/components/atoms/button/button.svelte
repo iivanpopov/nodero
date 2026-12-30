@@ -3,7 +3,7 @@
 
   import type { ButtonProps } from "./types"
 
-  let { variant = "outline", size = "md", class: className, ...external }: ButtonProps = $props()
+  let { variant = "secondary", size = "md", class: className, ...external }: ButtonProps = $props()
 </script>
 
 <VesselButton
@@ -26,6 +26,7 @@
         min-block-size: var(--control-md);
         padding-inline: var(--spacing-md);
         font-size: var(--control-font);
+        font-weight: 500;
         line-height: 1;
         color: var(--foreground);
         white-space: nowrap;
@@ -33,7 +34,7 @@
         cursor: pointer;
         background: transparent;
         border: 1px solid transparent;
-        border-radius: var(--rounded-md);
+        border-radius: var(--radius-md);
         transition:
           color var(--transition-fast),
           background-color var(--transition-fast),
@@ -41,7 +42,7 @@
           scale var(--transition-fast);
 
         & [data-icon] {
-          font-size: 1rem;
+          font-size: var(--icon-md);
         }
 
         & [data-variant] {
@@ -62,7 +63,7 @@
         &[data-size="lg"] {
           min-block-size: var(--control-lg);
           padding-inline: var(--spacing-lg);
-          font-size: var(--typography-md);
+          font-size: var(--control-font);
 
           & [data-icon] {
             font-size: var(--icon-md);
@@ -70,17 +71,18 @@
         }
 
         &:focus-visible {
-          outline: 2px solid transparent;
+          outline: var(--focus-outline);
+          outline-offset: 2px;
         }
 
         &:disabled {
           pointer-events: none;
-          opacity: 0.5;
+          opacity: 0.45;
         }
 
         &[aria-disabled="true"] {
           cursor: auto;
-          opacity: 0.5;
+          opacity: 0.45;
         }
 
         &:active:not(
@@ -95,43 +97,44 @@
           }
         }
 
-        &[data-variant="brand"] {
-          font-weight: 500;
-          color: var(--background);
-          background-color: var(--brand);
-          border-color: var(--brand);
+        &[data-variant="primary"] {
+          color: var(--foreground);
+          background-color: var(--brand-surface);
+          border-color: var(--brand-border);
 
           &:focus-visible {
-            background-color: color-mix(in oklab, var(--brand) 88%, var(--foreground));
-            border-color: var(--foreground);
+            background-color: var(--brand-surface-hover);
+            border-color: var(--brand-border);
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]) {
-            background-color: color-mix(in oklab, var(--brand) 88%, var(--foreground));
-            border-color: color-mix(in oklab, var(--brand) 88%, var(--foreground));
+            background-color: var(--brand-surface-hover);
+            border-color: color-mix(in oklab, var(--brand) 65%, transparent);
           }
 
           &:active:not(:disabled, [aria-disabled="true"]) {
-            background-color: color-mix(in oklab, var(--brand) 90%, var(--background));
-            border-color: color-mix(in oklab, var(--brand) 90%, var(--background));
+            background-color: color-mix(in oklab, var(--brand-surface) 90%, var(--background));
           }
         }
 
-        &[data-variant="outline"] {
+        &[data-variant="secondary"] {
           color: var(--foreground);
-          border-color: var(--border);
+          background-color: var(--control);
+          border-color: var(--border-control);
 
           &:focus-visible {
-            border-color: var(--foreground);
+            border-color: var(--focus-border);
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]) {
+            background-color: color-mix(in oklab, var(--foreground) 6%, var(--control));
             border-color: var(--border-highlight);
           }
         }
 
         &[data-variant="danger"] {
           color: var(--danger);
+          background-color: var(--danger-surface);
           border-color: var(--danger-border);
 
           &:focus-visible,
@@ -152,7 +155,6 @@
           &:focus-visible {
             color: var(--foreground);
             background-color: var(--hover-subtle);
-            border-color: var(--foreground);
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]),
@@ -162,12 +164,12 @@
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]) {
-            background-color: var(--hover-subtle);
+            background-color: var(--hover-item);
           }
 
           &[aria-current="page"],
           &[data-active] {
-            background-color: var(--surface);
+            background-color: var(--hover-item);
           }
         }
       }

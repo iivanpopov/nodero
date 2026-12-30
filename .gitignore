@@ -9,7 +9,6 @@ node_modules/
 .vitest/
 .local/
 web/static/icons/
-desktop/src-tauri/gen/schemas/
 .env
 .env.*
 !.env.example

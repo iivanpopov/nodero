@@ -8,7 +8,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     attachments?: AttachmentLog
   }
 
@@ -59,6 +59,6 @@
     data-testid="actions"
     {@attach attach("actions")}
   >
-    <Button variant="brand">Create device group</Button>
+    <Button variant="primary">Create device group</Button>
   </Empty.Actions>
 </Empty.Root>

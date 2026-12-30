@@ -17,6 +17,10 @@
 
   let { workspaceId, device, onDeleted }: Props = $props()
 
+  const uid = $props.id()
+  const titleId = `${uid}-title`
+  const descriptionId = `${uid}-description`
+
   let deleteError = $state("")
   const deleteDeviceMutation = createMutation(() =>
     deleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdMutationOptions(),
@@ -49,10 +53,6 @@
     dialog?.close()
     await onDeleted(targetWorkspaceId, targetGroupId, targetId)
   }
-
-  const uid = $props.id()
-  const titleId = `${uid}-title`
-  const descriptionId = `${uid}-description`
 </script>
 
 <div class="root">

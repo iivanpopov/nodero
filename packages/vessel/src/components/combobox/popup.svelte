@@ -5,7 +5,6 @@
   import { getNextListIndex } from "../../internal/list-navigation"
   import { mergeProps } from "../../internal/merge-props"
   import { Popup as PopoverPopup } from "../popover"
-  import { getPopoverContext } from "../popover/popover.svelte"
   import { getComboboxContext, getVisibleEnabledOptions } from "./combobox.svelte"
 
   let {
@@ -13,19 +12,16 @@
     children,
     side = "bottom",
     align = "start",
-    sideOffset,
     ontoggle: externalToggle,
     onkeydown: externalKeyDown,
     ...external
   }: ComboboxPopupProps = $props()
 
   const ctx = getComboboxContext()
-  const popoverCtx = getPopoverContext()
 
   const handleToggle: NonNullable<ComboboxPopupProps["ontoggle"]> = (event) => {
     const popup = event.currentTarget
     const isOpen = event.newState === "open"
-    popoverCtx.open = isOpen
     if (isOpen) {
       const input = popup.querySelector<HTMLInputElement>(`#${CSS.escape(ctx.inputId)}`)
       const options = getVisibleEnabledOptions(popup)
@@ -69,9 +65,9 @@
 </script>
 
 {#if render}
-  <PopoverPopup {side} {align} {sideOffset} {render} {...merged} />
+  <PopoverPopup {side} {align} {render} {...merged} />
 {:else}
-  <PopoverPopup {side} {align} {sideOffset} {...merged}>
+  <PopoverPopup {side} {align} {...merged}>
     {@render children?.()}
   </PopoverPopup>
 {/if}

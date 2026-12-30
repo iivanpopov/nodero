@@ -149,7 +149,7 @@
     list-style: none;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--rounded-lg);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-overlay);
   }
 
@@ -165,7 +165,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: var(--rounded-md);
+    border-radius: var(--radius-md);
 
     &:hover,
     &[data-active] {
@@ -175,7 +175,7 @@
 
   .label {
     font-family: var(--font-mono);
-    color: var(--brand);
+    color: color-mix(in oklab, var(--brand) 72%, var(--muted-foreground));
     white-space: nowrap;
   }
 

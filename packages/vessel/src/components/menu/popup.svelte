@@ -1,3 +1,11 @@
+<script module lang="ts">
+  const getEnabledItems = (popup: HTMLElement) => [
+    ...popup.querySelectorAll<HTMLElement>(
+      '[role="menuitem"]:not(:disabled):not([aria-disabled="true"])',
+    ),
+  ]
+</script>
+
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements"
 
@@ -7,26 +15,12 @@
   import { Popup as PopoverPopup } from "../popover"
   import { getPopoverContext } from "../popover/popover.svelte"
 
-  let {
-    render,
-    children,
-    side = "bottom",
-    align = "start",
-    sideOffset,
-    ...external
-  }: MenuPopupProps = $props()
+  let { render, children, side = "bottom", align = "start", ...external }: MenuPopupProps = $props()
 
   const ctx = getPopoverContext()
 
-  const getEnabledItems = (popup: HTMLElement) => [
-    ...popup.querySelectorAll<HTMLElement>(
-      '[role="menuitem"]:not(:disabled):not([aria-disabled="true"])',
-    ),
-  ]
-
   const handleToggle = (event: ToggleEvent & { currentTarget: HTMLDivElement }) => {
-    if (event.newState !== "open" || !ctx.openByKeyboard) return
-    ctx.openByKeyboard = false
+    if (event.newState !== "open" || !event.source?.matches(":focus-visible")) return
     getEnabledItems(event.currentTarget)[0]?.focus()
   }
 
@@ -39,7 +33,7 @@
     if (event.defaultPrevented || !(event.target instanceof Element)) return
     const item = event.target.closest<HTMLElement>('[role="menuitem"]')
     if (!item || item.matches(':disabled, [aria-disabled="true"]')) return
-    event.currentTarget.hidePopover()
+    ctx.hide()
   }
 
   const internal: HTMLAttributes<HTMLDivElement> = $derived({
@@ -55,9 +49,9 @@
 </script>
 
 {#if render}
-  <PopoverPopup {side} {align} {sideOffset} {render} {...merged} />
+  <PopoverPopup {side} {align} {render} {...merged} />
 {:else}
-  <PopoverPopup {side} {align} {sideOffset} {...merged}>
+  <PopoverPopup {side} {align} {...merged}>
     {@render children?.()}
   </PopoverPopup>
 {/if}

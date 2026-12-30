@@ -8,7 +8,7 @@
     white-space: nowrap;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--rounded-md);
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-overlay);
     opacity: 0;
     transition: opacity var(--transition-fast) ease;
@@ -17,14 +17,12 @@
       opacity: 1;
     }
 
-    &[data-gliding] {
-      transition:
-        opacity var(--transition-fast) ease,
-        translate var(--transition-fast) ease;
-    }
-
     @media (prefers-reduced-motion: reduce) {
       transition: none;
+    }
+
+    @media (hover: none) {
+      display: none;
     }
   }
 }

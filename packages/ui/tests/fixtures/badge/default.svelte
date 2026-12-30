@@ -9,20 +9,18 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     variant?: BadgeProps["variant"]
-    mono?: boolean
     attachments?: AttachmentLog
   }
 
-  let { variant = "neutral", mono = false, attachments }: Props = $props()
+  let { variant = "default", attachments }: Props = $props()
 
   const attach = $derived(createAttachmentTracker(attachments))
 </script>
 
 <Badge
   {variant}
-  {mono}
   class={[SVELTE_API_CLASS, SVELTE_API_CONDITIONAL_CLASS]}
   style={SVELTE_API_STYLE}
   --test-api-token="badge"

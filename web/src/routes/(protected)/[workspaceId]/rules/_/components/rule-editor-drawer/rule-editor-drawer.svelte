@@ -9,6 +9,7 @@
     IconButton,
     Spinner,
     Switch,
+    Tooltip,
   } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
 
@@ -31,9 +32,13 @@
   } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
+  import RuleIcon from "#routes/(protected)/[workspaceId]/_/components/rule-icon.svelte"
+  import {
+    ScheduleAssignment,
+    SchedulePicker,
+  } from "#routes/(protected)/[workspaceId]/_/modules/schedules/index.ts"
 
   import RuleIconPicker from "../rule-icon-picker.svelte"
-  import RuleIcon from "../rule-icon.svelte"
   import ConditionFields from "./components/condition-fields.svelte"
   import RulePreview from "./components/rule-preview.svelte"
   import SidInput from "./components/sid-input.svelte"
@@ -89,6 +94,7 @@
   let conditionDraft = $state(createConditionDraft())
   let sid = $state(DEFAULT_RULE_SID)
   let selectedGroupIds = $state<number[]>([])
+  let assignment = $state.raw(new ScheduleAssignment())
   let formError = $state("")
   let deleteError = $state("")
   let deleteDialog = $state<HTMLDialogElement | null>(null)
@@ -128,13 +134,33 @@
     user_or_group_sid: sid.trim() || DEFAULT_RULE_SID,
   })
 
+  const flatGroups = $derived.by(() => {
+    const byParent = new Map<number | null, RuleGroupDTO[]>()
+    for (const group of groups) {
+      const parentKey = group.parent_id ?? null
+      const siblings = byParent.get(parentKey)
+      if (siblings) siblings.push(group)
+      else byParent.set(parentKey, [group])
+    }
+    const result: Array<{ group: RuleGroupDTO; depth: number }> = []
+    const walk = (parentId: number | null, depth: number) => {
+      for (const group of byParent.get(parentId) ?? []) {
+        result.push({ group, depth })
+        walk(group.id, depth + 1)
+      }
+    }
+    walk(null, 0)
+    return result
+  })
+
   const resetFromProps = () => {
     formError = ""
+    assignment = new ScheduleAssignment(rule)
     conditionDraft = createConditionDraft(rule?.condition)
     if (rule) {
       name = rule.name
       icon = rule.icon ?? null
-      enabled = rule.enabled
+      enabled = rule.is_active
       collection = rule.collection
       action = rule.action
       conditionType = rule.condition_type
@@ -151,11 +177,6 @@
       selectedGroupIds = defaultGroupId ? [defaultGroupId] : []
     }
   }
-
-  $effect(() => {
-    if (!open) return
-    resetFromProps()
-  })
 
   const handleCollectionChange = (next: string) => {
     collection = next as RulePayloadDTO["collection"]
@@ -182,11 +203,15 @@
       return
     }
 
+    formError = assignment.validate()
+    if (formError) return
+
     const body: RulePayloadDTO = {
+      ...assignment.payload(),
       ...ruleFields,
       name: name.trim(),
       icon: icon ?? undefined,
-      enabled,
+      is_active: enabled,
       group_ids: selectedGroupIds,
     }
 
@@ -229,6 +254,11 @@
     onOpenChange(false)
     await onSaved()
   }
+
+  $effect(() => {
+    if (!open) return
+    resetFromProps()
+  })
 </script>
 
 <Drawer.Root id={`rule-editor-${workspaceId}`} side="right" {open} {onOpenChange}>
@@ -236,26 +266,35 @@
     <form class="root" onsubmit={handleSubmit}>
       <div class="header">
         <h2 class="title">{rule ? "Edit rule" : "Create rule"}</h2>
-        <IconButton
-          variant="ghost"
-          size="sm"
-          aria-label="Close rule editor"
-          onclick={() => onOpenChange(false)}
-        >
-          <IconCancel aria-hidden="true" />
-        </IconButton>
+        <Tooltip.Trigger content="Close">
+          {#snippet render(tooltipProps)}
+            <IconButton
+              {...tooltipProps}
+              variant="ghost"
+              size="sm"
+              aria-label="Close rule editor"
+              onclick={() => onOpenChange(false)}
+            >
+              <IconCancel aria-hidden="true" />
+            </IconButton>
+          {/snippet}
+        </Tooltip.Trigger>
       </div>
 
       <div class="body">
         <Field.Root>
           <Field.Label>Name</Field.Label>
-          <Field.Control bind:value={name} placeholder="Block Chrome" maxlength={128} required />
+          <div class="name">
+            <RuleIconPicker value={icon} compact onChange={(next) => (icon = next)} />
+            <Field.Control
+              bind:value={name}
+              placeholder="Block Chrome"
+              maxlength={128}
+              required
+              autofocus
+            />
+          </div>
         </Field.Root>
-
-        <div class="field">
-          <span class="label">Icon</span>
-          <RuleIconPicker value={icon} onChange={(next) => (icon = next)} />
-        </div>
 
         <div class="grid">
           <div class="field">
@@ -263,7 +302,7 @@
             <Combobox.Root value={collection} onValueChange={handleCollectionChange}>
               <Combobox.Trigger>
                 {#snippet render(triggerProps)}
-                  <Button {...triggerProps} variant="outline" class="picker">
+                  <Button {...triggerProps} variant="secondary" class="picker">
                     <span class="value">{collectionLabel}</span>
                     <IconUnfoldMore class="chevron" aria-hidden="true" />
                   </Button>
@@ -292,7 +331,7 @@
             >
               <Combobox.Trigger>
                 {#snippet render(triggerProps)}
-                  <Button {...triggerProps} variant="outline" class="picker">
+                  <Button {...triggerProps} variant="secondary" class="picker">
                     <span class="value">
                       <span class="status" data-action={action}>
                         {#if action === "deny"}
@@ -339,7 +378,7 @@
             >
               <Combobox.Trigger>
                 {#snippet render(triggerProps)}
-                  <Button {...triggerProps} variant="outline" class="picker">
+                  <Button {...triggerProps} variant="secondary" class="picker">
                     <span class="value">{conditionLabel}</span>
                     <IconUnfoldMore class="chevron" aria-hidden="true" />
                   </Button>
@@ -372,21 +411,23 @@
           <div class="field">
             <span class="label">Rule groups</span>
             <div class="groups">
-              {#each groups as group (group.id)}
-                <label class="option">
+              {#each flatGroups as entry (entry.group.id)}
+                <label class="option" style:padding-inline-start={`${entry.depth * 18 + 8}px`}>
                   <Checkbox
-                    checked={selectedGroupIds.includes(group.id)}
-                    onchange={() => toggleGroupId(group.id)}
+                    checked={selectedGroupIds.includes(entry.group.id)}
+                    onchange={() => toggleGroupId(entry.group.id)}
                   />
-                  {#if group.icon}
-                    <RuleIcon icon={group.icon} size="sm" />
+                  {#if entry.group.icon}
+                    <RuleIcon icon={entry.group.icon} size="sm" />
                   {/if}
-                  <span>{group.name}</span>
+                  <span>{entry.group.name}</span>
                 </label>
               {/each}
             </div>
           </div>
         {/if}
+
+        <SchedulePicker {workspaceId} {assignment} />
 
         <div class="field">
           <label class="label" for="rule-sid">User / Group SID</label>
@@ -420,7 +461,7 @@
         <div class="actions">
           <Button variant="ghost" onclick={() => onOpenChange(false)}>Cancel</Button>
           <Button
-            variant="brand"
+            variant="primary"
             type="submit"
             aria-disabled={isSubmitting ? "true" : undefined}
             aria-busy={isSubmitting ? "true" : undefined}
@@ -489,8 +530,15 @@
 
   .title {
     margin: 0;
-    font-size: var(--typography-md);
-    font-weight: 600;
+    font-size: var(--typography-dialog);
+    font-weight: 500;
+    color: var(--foreground);
+  }
+
+  .name {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
   }
 
   .body {
@@ -554,7 +602,7 @@
     font-size: var(--typography-sm);
     font-weight: 500;
     line-height: 1.4;
-    color: var(--foreground);
+    color: var(--label-foreground);
   }
 
   .caption {
@@ -575,19 +623,22 @@
 
   .groups {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-sm);
+    flex-direction: column;
+    gap: 2px;
   }
 
   .option {
-    display: inline-flex;
-    gap: var(--spacing-xs);
+    display: flex;
+    gap: var(--spacing-sm);
     align-items: center;
-    padding: var(--spacing-xs) var(--spacing-xs);
+    min-block-size: var(--control-sm);
+    padding-block: var(--spacing-xs);
+    padding-inline-end: var(--spacing-sm);
     font-size: var(--control-font);
+    color: var(--label-foreground);
     cursor: pointer;
     user-select: none;
-    border-radius: var(--rounded-md);
+    border-radius: var(--radius-md);
 
     &:hover {
       background-color: var(--hover-subtle);
@@ -631,7 +682,15 @@
     }
 
     .grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid > .field:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .footer {
+      padding-block-end: max(12px, env(safe-area-inset-bottom));
     }
   }
 </style>

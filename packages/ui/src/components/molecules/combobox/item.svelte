@@ -29,7 +29,7 @@
         user-select: none;
         background: transparent;
         border: 1px solid transparent;
-        border-radius: var(--rounded-md);
+        border-radius: var(--radius-md);
         transition:
           color var(--transition-fast),
           background-color var(--transition-fast);

@@ -1,133 +1,209 @@
 <script lang="ts">
-  import { Switch } from "@nodero/ui"
+  import {
+    AlertDialog,
+    Badge,
+    Button,
+    IconButton,
+    Menu,
+    Popover,
+    Spinner,
+    Switch,
+  } from "@nodero/ui"
+  import { createMutation } from "@tanstack/svelte-query"
 
-  import IconCancel from "~icons/hugeicons/cancel-01"
-  import IconCheck from "~icons/hugeicons/tick-02"
+  import IconDelete from "~icons/hugeicons/delete-02"
+  import IconEdit from "~icons/hugeicons/edit-02"
+  import IconMore from "~icons/hugeicons/more-horizontal"
 
-  import type { RuleDTO } from "#api"
-
-  import RuleIcon from "./rule-icon.svelte"
+  import type { RuleDTO, ScheduleDTO } from "#api"
+  import { deleteApiV1WorkspacesWorkspaceIdRulesIdMutationOptions } from "#api"
+  import { formatApiError } from "#common/lib/api-error.ts"
+  import { toResult } from "#common/lib/result.ts"
+  import TreeRow from "#routes/(protected)/[workspaceId]/_/components/tree-row.svelte"
+  import { PolicyTrigger } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
 
   interface Props {
+    workspaceId: number
     rule: RuleDTO
+    schedule?: ScheduleDTO
+    depth?: number
     isHighlighted: boolean
     isDimmed: boolean
     isParentDisabled?: boolean
     isPending: boolean
     onEditRule: (rule: RuleDTO) => void
     onToggleEnabled: (rule: RuleDTO, input: HTMLInputElement) => void
+    onChanged: () => Promise<void> | void
   }
 
   let {
+    workspaceId,
     rule,
+    schedule,
+    depth = 0,
     isHighlighted,
     isDimmed,
     isParentDisabled = false,
     isPending,
     onEditRule,
     onToggleEnabled,
+    onChanged,
   }: Props = $props()
+
+  let deleteDialog = $state<HTMLDialogElement | null>(null)
+  let deleteError = $state("")
+
+  const deleteMutation = createMutation(() =>
+    deleteApiV1WorkspacesWorkspaceIdRulesIdMutationOptions(),
+  )
+
+  const handleDelete = async () => {
+    if (deleteMutation.isPending) return
+    deleteError = ""
+    const deleted = await toResult(
+      deleteMutation.mutateAsync({
+        path: { workspace_id: workspaceId, id: rule.id },
+      }),
+    )
+    if (!deleted.ok) {
+      deleteError = formatApiError(deleted.error, "Failed to delete rule.")
+      return
+    }
+    deleteDialog?.close()
+    await onChanged()
+  }
 </script>
 
-<li
-  class="root"
-  data-highlighted={isHighlighted ? "" : undefined}
-  data-dimmed={isDimmed ? "" : undefined}
+<TreeRow
+  {depth}
+  name={rule.name}
+  icon={rule.icon}
+  disabled={isParentDisabled || !rule.is_active}
+  dimmed={isDimmed}
+  highlighted={isHighlighted}
+  onLabelClick={() => onEditRule(rule)}
 >
-  <button type="button" class="option" onclick={() => onEditRule(rule)}>
-    <span
-      class="action"
-      data-action={rule.action}
-      role="img"
-      aria-label={rule.action === "deny" ? "Deny rule" : "Allow rule"}
-    >
-      {#if rule.action === "deny"}
-        <IconCancel aria-hidden="true" />
-      {:else}
-        <IconCheck aria-hidden="true" />
-      {/if}
-    </span>
-    {#if rule.icon}
-      <RuleIcon icon={rule.icon} size="sm" />
+  {#snippet trailing()}
+    {#if schedule || rule.clear_schedule}
+      <PolicyTrigger
+        name={rule.name}
+        {schedule}
+        isCleared={rule.clear_schedule}
+        triggerProps={{ onclick: () => onEditRule(rule) }}
+      />
     {/if}
-    <span class="name" data-disabled={isParentDisabled || !rule.enabled ? "" : undefined}>
-      {rule.name}
-    </span>
-  </button>
+    <Badge variant={rule.action === "deny" ? "danger" : "primary"} class="ruleBadge">
+      {rule.action === "deny" ? "Deny" : "Allow"}
+    </Badge>
 
-  <Switch
-    size="sm"
-    checked={rule.enabled}
-    aria-disabled={isPending}
-    aria-busy={isPending}
-    aria-label={`Toggle ${rule.name}`}
-    onchange={(e) => onToggleEnabled(rule, e.currentTarget)}
-  />
-</li>
+    <div class="menu">
+      <Popover.Root id={`rule-row-menu-${rule.id}`}>
+        <Menu.Trigger aria-label={`Actions for ${rule.name}`}>
+          {#snippet render(triggerProps)}
+            <IconButton {...triggerProps} variant="ghost" size="sm">
+              <IconMore aria-hidden="true" />
+            </IconButton>
+          {/snippet}
+        </Menu.Trigger>
+        <Menu.Popup side="bottom" align="end">
+          <Menu.Item onclick={() => onEditRule(rule)}>
+            <IconEdit data-icon aria-hidden="true" />
+            Edit rule
+          </Menu.Item>
+          <Menu.Separator />
+          <Menu.Item
+            variant="danger"
+            onclick={() => {
+              deleteError = ""
+              deleteDialog?.showModal()
+            }}
+          >
+            <IconDelete data-icon aria-hidden="true" />
+            Delete rule
+          </Menu.Item>
+        </Menu.Popup>
+      </Popover.Root>
+    </div>
+
+    <Switch
+      size="sm"
+      class="treeToggle"
+      checked={rule.is_active}
+      aria-disabled={isPending}
+      aria-busy={isPending}
+      aria-label={`Toggle ${rule.name}`}
+      onchange={(e) => onToggleEnabled(rule, e.currentTarget)}
+    />
+  {/snippet}
+</TreeRow>
+
+<AlertDialog.Root>
+  <AlertDialog.Popup aria-label="Delete rule">
+    {#snippet render(dialogProps)}
+      <dialog {...dialogProps} bind:this={deleteDialog}>
+        <AlertDialog.Title>Delete rule?</AlertDialog.Title>
+        <AlertDialog.Description>
+          This rule will be soft-deleted and removed from all rule groups.
+        </AlertDialog.Description>
+        {#if deleteError}
+          <p class="error" role="alert">{deleteError}</p>
+        {/if}
+        <div class="confirm">
+          <Button variant="ghost" onclick={() => deleteDialog?.close()}>Cancel</Button>
+          <Button
+            variant="danger"
+            onclick={handleDelete}
+            aria-busy={deleteMutation.isPending ? "true" : undefined}
+          >
+            {#if deleteMutation.isPending}
+              <Spinner size="sm" />
+            {/if}
+            Delete
+          </Button>
+        </div>
+      </dialog>
+    {/snippet}
+  </AlertDialog.Popup>
+</AlertDialog.Root>
 
 <style>
-  .root {
+  :global(.ruleBadge) {
+    block-size: 22px;
+    padding: 0 6px;
+    font-size: 0.6875rem;
+    line-height: 1;
+    border-radius: var(--radius-sm);
+  }
+
+  .menu {
+    display: none;
+    align-items: center;
+  }
+
+  :global(.treeToggle) {
+    margin-inline-start: var(--spacing-xs);
+  }
+
+  .confirm {
     display: flex;
     gap: var(--spacing-sm);
-    align-items: center;
-    justify-content: space-between;
-    min-block-size: var(--control-md);
-    padding-inline: var(--spacing-sm);
-    border-radius: var(--rounded-md);
-    transition:
-      background-color var(--transition-fast) ease,
-      opacity var(--transition-fast) ease;
+    justify-content: flex-end;
 
-    &:hover {
-      background-color: var(--hover-subtle);
-    }
-
-    &[data-dimmed] {
-      opacity: 0.35;
-
-      &:hover {
-        opacity: 0.8;
-      }
+    :global(.nds-button) {
+      flex-shrink: 0;
+      width: auto;
     }
   }
 
-  .action {
-    display: inline-flex;
-    flex-shrink: 0;
-    font-size: var(--icon-sm);
-
-    &[data-action="deny"] {
-      color: var(--danger);
-    }
-
-    &[data-action="allow"] {
-      color: var(--brand);
-    }
-  }
-
-  .option {
-    display: flex;
-    flex: 1;
-    flex-wrap: wrap;
-    gap: var(--spacing-sm);
-    align-items: center;
-    min-inline-size: 0;
-    padding: var(--spacing-xs) var(--spacing-sm);
-    color: var(--foreground);
-    text-align: start;
-    cursor: pointer;
-    user-select: none;
-    background: transparent;
-    border: 0;
-    border-radius: var(--rounded-md);
-  }
-
-  .name {
+  .error {
+    margin: 0;
     font-size: var(--control-font);
+    color: var(--danger);
+  }
 
-    &[data-disabled] {
-      color: var(--muted-foreground);
-      text-decoration: line-through;
+  @media (hover: none), (width < 40rem) {
+    .menu {
+      display: inline-flex;
     }
   }
 </style>

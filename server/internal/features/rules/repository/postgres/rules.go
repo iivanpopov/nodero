@@ -32,19 +32,19 @@ func (r *RulesRepository) ListRules(ctx context.Context, workspaceID, userID int
 	return out, nil
 }
 
-func (r *RulesRepository) CountActiveRuleGroups(ctx context.Context, workspaceID int64, groupIDs []int64) (int64, error) {
+func (r *RulesRepository) CountRuleGroups(ctx context.Context, workspaceID int64, groupIDs []int64) (int64, error) {
 	if len(groupIDs) == 0 {
 		return 0, nil
 	}
 	opCtx, cancel := r.withOpTimeout(ctx)
 	defer cancel()
 
-	count, err := r.queries(opCtx).CountActiveRuleGroupsByIDs(opCtx, sqlc.CountActiveRuleGroupsByIDsParams{
+	count, err := r.queries(opCtx).CountRuleGroupsByIDs(opCtx, sqlc.CountRuleGroupsByIDsParams{
 		WorkspaceID: workspaceID,
 		Ids:         groupIDs,
 	})
 	if err != nil {
-		return 0, fmt.Errorf("count active rule groups: %w", r.mapError(err))
+		return 0, fmt.Errorf("count rule groups: %w", r.mapError(err))
 	}
 	return count, nil
 }
@@ -62,10 +62,12 @@ func (r *RulesRepository) CreateRule(ctx context.Context, workspaceID, userID in
 	defer cancel()
 
 	row, err := r.queries(opCtx).CreateRule(opCtx, sqlc.CreateRuleParams{
+		ScheduleID:     rule.Schedule.ScheduleID(),
+		ClearSchedule:  rule.Schedule.AlwaysOn(),
 		ID:             workspaceID,
 		Name:           rule.Name,
 		Icon:           rawIcon,
-		Enabled:        rule.Enabled,
+		IsActive:       rule.IsActive,
 		Collection:     string(rule.Collection),
 		Action:         string(rule.Action),
 		ConditionType:  string(rule.ConditionType),
@@ -83,7 +85,7 @@ func (r *RulesRepository) CreateRule(ctx context.Context, workspaceID, userID in
 	return &created, nil
 }
 
-func (r *RulesRepository) UpdateRule(ctx context.Context, id, workspaceID, userID int64, rule domain.Rule) (*domain.Rule, error) {
+func (r *RulesRepository) UpdateRule(ctx context.Context, id, workspaceID, userID int64, rule domain.Rule, setSchedule bool) (*domain.Rule, error) {
 	rawCond, err := marshalCondition(rule.Condition)
 	if err != nil {
 		return nil, err
@@ -96,9 +98,12 @@ func (r *RulesRepository) UpdateRule(ctx context.Context, id, workspaceID, userI
 	defer cancel()
 
 	row, err := r.queries(opCtx).UpdateRule(opCtx, sqlc.UpdateRuleParams{
+		ScheduleID:     rule.Schedule.ScheduleID(),
+		ClearSchedule:  rule.Schedule.AlwaysOn(),
+		SetSchedule:    setSchedule,
 		Name:           rule.Name,
 		Icon:           rawIcon,
-		Enabled:        rule.Enabled,
+		IsActive:       rule.IsActive,
 		Collection:     string(rule.Collection),
 		Action:         string(rule.Action),
 		ConditionType:  string(rule.ConditionType),
@@ -183,8 +188,23 @@ func (r *RulesRepository) DeleteRule(ctx context.Context, id, workspaceID, userI
 	if rows == 0 {
 		return fmt.Errorf("delete rule: %w", apperr.ErrNotFound)
 	}
+	if err := q.DeleteBindingsForRule(opCtx, id); err != nil {
+		return fmt.Errorf("delete rule bindings: %w", r.mapError(err))
+	}
 	if _, err := q.DeleteRuleGroupLinksByRuleID(opCtx, id); err != nil {
 		return fmt.Errorf("delete rule links: %w", r.mapError(err))
+	}
+	return nil
+}
+
+func (r *RulesRepository) SetRuleActive(ctx context.Context, workspaceID, userID, id int64, active bool) error {
+	ctx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+	_, err := r.queries(ctx).SetRuleActive(ctx, sqlc.SetRuleActiveParams{
+		WorkspaceID: workspaceID, UserID: userID, ID: id, IsActive: active,
+	})
+	if err != nil {
+		return r.mapError(err)
 	}
 	return nil
 }

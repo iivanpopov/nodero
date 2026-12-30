@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as a from "@iivanpopov/arcana"
+  import { createField } from "@iivanpopov/arcana"
   import { Button, Dialog, Field, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
 
@@ -15,15 +15,13 @@
 
   let { onCreated }: Props = $props()
 
-  let dialog = $state<HTMLDialogElement>()
-  const nameField = new a.Field({ schema: workspaceNameSchema })
-  const createWorkspaceMutation = createMutation(() => postApiV1WorkspacesMutationOptions())
+  const uid = $props.id()
+  const titleId = `${uid}-title`
+  const descriptionId = `${uid}-description`
 
-  export const open = () => {
-    nameField.reset("")
-    dialog?.showModal()
-    nameField.focus()
-  }
+  let dialog = $state<HTMLDialogElement>()
+  const nameField = createField({ schema: workspaceNameSchema })
+  const createWorkspaceMutation = createMutation(() => postApiV1WorkspacesMutationOptions())
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
@@ -45,9 +43,11 @@
     await onCreated(String(created.data.id))
   }
 
-  const uid = $props.id()
-  const titleId = `${uid}-title`
-  const descriptionId = `${uid}-description`
+  export const open = () => {
+    nameField.reset("")
+    dialog?.showModal()
+    nameField.focus()
+  }
 </script>
 
 <Dialog.Root>
@@ -89,7 +89,7 @@
             </Dialog.Close>
             <Button
               type="submit"
-              variant="brand"
+              variant="primary"
               class="action"
               aria-disabled={createWorkspaceMutation.isPending ? "true" : undefined}
               aria-busy={createWorkspaceMutation.isPending ? "true" : undefined}

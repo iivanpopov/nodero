@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { Field } from "@nodero/ui"
+  import { Code, Field } from "@nodero/ui"
 
   import type { BuiltinVariableDTO, RulePayloadDTO, VariableDTO } from "#api"
 
   import type { ConditionDraft } from "../lib/condition.ts"
-  import VarPatternInput from "../../var-pattern-input.svelte"
+  import VarPatternInput from "./var-pattern-input.svelte"
 
   interface Props {
     conditionType: RulePayloadDTO["condition_type"]
@@ -27,7 +27,7 @@
       onValueChange={(next) => (draft.pattern = next)}
     />
     <span class="caption">
-      Type <code>{`{{`}</code> for autocomplete. Wildcards <code>*</code> allowed.
+      Type <Code>{`{{`}</Code> for autocomplete. Wildcards <Code>*</Code> allowed.
     </span>
   </div>
 {:else if conditionType === "publisher"}

@@ -8,7 +8,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     invalid?: boolean
     disabled?: boolean
     attachments?: AttachmentLog
@@ -57,8 +57,6 @@
         {/snippet}
       </InputGroup.Control>
       <InputGroup.Text
-        mono
-        selectable
         class={apiClass}
         style={SVELTE_API_STYLE}
         --test-api-token="text"

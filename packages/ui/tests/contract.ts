@@ -24,7 +24,7 @@ export const createAttachmentTracker =
     }
   }
 
-export const resolveToken = (property: "color" | "fontSize", token: string) => {
+export const resolveToken = (property: "color" | "fontSize" | "fontFamily", token: string) => {
   const probe = document.createElement("span")
   probe.style[property] = `var(${token})`
   document.body.append(probe)

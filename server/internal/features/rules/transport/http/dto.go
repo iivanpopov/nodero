@@ -55,14 +55,16 @@ func iconFromDomain(icon *domain.Icon) *IconDTO {
 }
 
 type RuleGroupDTO struct {
-	ID          int64     `json:"id"`
-	WorkspaceID int64     `json:"workspace_id"`
-	ParentID    *int64    `json:"parent_id,omitempty"`
-	Name        string    `json:"name"`
-	Icon        *IconDTO  `json:"icon,omitempty"`
-	Enabled     bool      `json:"enabled"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ScheduleID    *int64    `json:"schedule_id,omitempty"`
+	ClearSchedule bool      `json:"clear_schedule,omitempty"`
+	ID            int64     `json:"id"`
+	WorkspaceID   int64     `json:"workspace_id"`
+	ParentID      *int64    `json:"parent_id,omitempty"`
+	Name          string    `json:"name"`
+	Icon          *IconDTO  `json:"icon,omitempty"`
+	IsActive      bool      `json:"is_active"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
 type RulePathConditionDTO struct {
@@ -91,11 +93,13 @@ type RuleConditionDTO struct {
 }
 
 type RuleDTO struct {
+	ScheduleID     *int64                   `json:"schedule_id,omitempty"`
+	ClearSchedule  bool                     `json:"clear_schedule,omitempty"`
 	ID             int64                    `json:"id"`
 	WorkspaceID    int64                    `json:"workspace_id"`
 	Name           string                   `json:"name"`
 	Icon           *IconDTO                 `json:"icon,omitempty"`
-	Enabled        bool                     `json:"enabled"`
+	IsActive       bool                     `json:"is_active"`
 	Collection     domain.RuleCollection    `json:"collection" enum:"exe,script,msi,appx"`
 	Action         domain.RuleAction        `json:"action" enum:"allow,deny"`
 	ConditionType  domain.RuleConditionType `json:"condition_type" enum:"path,publisher,hash"`
@@ -145,14 +149,16 @@ func variableDTOFromDomain(v domain.Variable) VariableDTO {
 
 func ruleGroupDTOFromDomain(g domain.RuleGroup) RuleGroupDTO {
 	return RuleGroupDTO{
-		ID:          g.ID,
-		WorkspaceID: g.WorkspaceID,
-		ParentID:    g.ParentID,
-		Name:        g.Name,
-		Icon:        iconFromDomain(g.Icon),
-		Enabled:     g.Enabled,
-		CreatedAt:   g.CreatedAt,
-		UpdatedAt:   g.UpdatedAt,
+		ID:            g.ID,
+		WorkspaceID:   g.WorkspaceID,
+		ParentID:      g.ParentID,
+		ScheduleID:    g.Schedule.ScheduleID(),
+		ClearSchedule: g.Schedule.AlwaysOn(),
+		Name:          g.Name,
+		Icon:          iconFromDomain(g.Icon),
+		IsActive:      g.IsActive,
+		CreatedAt:     g.CreatedAt,
+		UpdatedAt:     g.UpdatedAt,
 	}
 }
 
@@ -212,11 +218,13 @@ func ruleDTOFromDomain(r domain.Rule) RuleDTO {
 		gids = []int64{}
 	}
 	return RuleDTO{
+		ScheduleID:     r.Schedule.ScheduleID(),
+		ClearSchedule:  r.Schedule.AlwaysOn(),
 		ID:             r.ID,
 		WorkspaceID:    r.WorkspaceID,
 		Name:           r.Name,
 		Icon:           iconFromDomain(r.Icon),
-		Enabled:        r.Enabled,
+		IsActive:       r.IsActive,
 		Collection:     r.Collection,
 		Action:         r.Action,
 		ConditionType:  r.ConditionType,

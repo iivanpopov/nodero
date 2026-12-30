@@ -153,4 +153,104 @@ func (h *RulesHTTPHandler) Register(api huma.API, authMiddleware *middleware.Aut
 		Security:      sec,
 		Middlewares:   mw,
 	}, h.PreviewRule)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodGet,
+		Tags:          []string{"Schedule"},
+		Path:          "/workspaces/{workspace_id}/schedules",
+		Summary:       "List schedules",
+		DefaultStatus: http.StatusOK,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.ListSchedules)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPost,
+		Tags:          []string{"Schedule"},
+		Path:          "/workspaces/{workspace_id}/schedules",
+		Summary:       "Create schedule",
+		DefaultStatus: http.StatusCreated,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.CreateSchedule)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPut,
+		Tags:          []string{"Schedule"},
+		Path:          "/workspaces/{workspace_id}/schedules/{id}",
+		Summary:       "Update schedule",
+		DefaultStatus: http.StatusOK,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.UpdateSchedule)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodDelete,
+		Tags:          []string{"Schedule"},
+		Path:          "/workspaces/{workspace_id}/schedules/{id}",
+		Summary:       "Delete schedule",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.DeleteSchedule)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodGet,
+		Tags:          []string{"Policy"},
+		Path:          "/workspaces/{workspace_id}/policies/{scope}/{id}",
+		Summary:       "Get policy",
+		DefaultStatus: http.StatusOK,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.GetPolicy)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPut,
+		Tags:          []string{"Policy"},
+		Path:          "/workspaces/{workspace_id}/rule-groups/{id}/policy",
+		Summary:       "Set rule group global policy",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.SetRuleGroupPolicy)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPut,
+		Tags:          []string{"Policy"},
+		Path:          "/workspaces/{workspace_id}/policies/{scope}/{id}/{target}/{target_id}",
+		Summary:       "Set policy binding",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.SetPolicyBinding)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodDelete,
+		Tags:          []string{"Policy"},
+		Path:          "/workspaces/{workspace_id}/policies/{scope}/{id}/rule-groups/{rule_group_id}/descendants",
+		Summary:       "Reset nested bindings, preserving rules shared outside this group",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.ResetDescendantBindings)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPut,
+		Tags:          []string{"Rule"},
+		Path:          "/workspaces/{workspace_id}/rules/{id}/active",
+		Summary:       "Set rule activity",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.SetRuleActive)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPut,
+		Tags:          []string{"RuleGroup"},
+		Path:          "/workspaces/{workspace_id}/rule-groups/{id}/active",
+		Summary:       "Set rule group activity",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.SetRuleGroupActive)
 }

@@ -30,17 +30,17 @@
           <span class="icon">
             <IconUserCircle />
           </span>
-          <Typography muted variant="caption" class="email">
+          <Typography variant="caption" class="email">
             {maskEmail(email)}
           </Typography>
         </Button>
       {/snippet}
     </Menu.Trigger>
 
-    <Menu.Popup side="bottom" align="end" class="popup">
+    <Menu.Popup side="bottom" align="end">
       <Menu.Label>
-        <Typography muted variant="caption">Signed in as</Typography>
-        <Typography variant="caption" class="email">{email}</Typography>
+        <Typography variant="caption">Signed in as</Typography>
+        <span class="email">{email}</span>
       </Menu.Label>
       <Menu.Separator />
       <Menu.Item>
@@ -68,8 +68,9 @@
       color: var(--muted-foreground);
     }
 
-    :global(.popup .email) {
+    .email {
       font-weight: 500;
+      color: var(--foreground);
     }
 
     @media (width < 40rem) {

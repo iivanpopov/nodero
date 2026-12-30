@@ -31,7 +31,7 @@ export const mergeInto = (target: Props, props: Props): Props => {
             typeof target[propKey] === "function" ? (target[propKey] as EventHandler) : undefined,
             propValue,
           )
-        } else if (!(propValue === undefined && typeof target[propKey] === "function")) {
+        } else if (propValue !== undefined) {
           target[propKey] = propValue
         }
     }

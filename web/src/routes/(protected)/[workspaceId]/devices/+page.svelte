@@ -12,6 +12,14 @@
 
   let query = $state("")
 
+  let filteredGroups = $derived.by(() => {
+    const normalized = query.trim().toLowerCase()
+    if (!normalized) return deviceGroupsCtx.groups
+    return deviceGroupsCtx.groups.filter((deviceGroup) =>
+      deviceGroup.name.toLowerCase().includes(normalized),
+    )
+  })
+
   const groupHref = (groupId: number) =>
     resolve("/(protected)/[workspaceId]/devices/[groupId]", {
       workspaceId: String(deviceGroupsCtx.workspaceId),
@@ -33,14 +41,6 @@
     desktopQuery.addEventListener("change", redirectToFirst)
     return () => desktopQuery.removeEventListener("change", redirectToFirst)
   })
-
-  let filteredGroups = $derived.by(() => {
-    const normalized = query.trim().toLowerCase()
-    if (!normalized) return deviceGroupsCtx.groups
-    return deviceGroupsCtx.groups.filter((deviceGroup) =>
-      deviceGroup.name.toLowerCase().includes(normalized),
-    )
-  })
 </script>
 
 <svelte:head>
@@ -59,7 +59,7 @@
         bind:value={query}
       />
     </div>
-    <Button variant="brand" class="action" onclick={deviceGroupsCtx.openCreateDialog}>
+    <Button variant="primary" class="action" onclick={deviceGroupsCtx.openCreateDialog}>
       <IconAdd data-icon />
       New group
     </Button>
@@ -71,7 +71,7 @@
     <ul class="list">
       {#each filteredGroups as deviceGroup (deviceGroup.id)}
         <li>
-          <Button variant="outline" class="item">
+          <Button variant="secondary" class="item">
             {#snippet render(props)}
               <a {...props} href={groupHref(deviceGroup.id)}>
                 <span class="name">{deviceGroup.name}</span>

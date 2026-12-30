@@ -24,7 +24,7 @@
     externalClick?.(event)
     if (event.defaultPrevented) return
     ctx.query = ""
-    document.querySelector<HTMLInputElement>(`#${CSS.escape(ctx.inputId)}`)?.focus()
+    ctx.popover.popup?.querySelector<HTMLInputElement>(`#${CSS.escape(ctx.inputId)}`)?.focus()
   }
 
   const internal: HTMLButtonAttributes = $derived({

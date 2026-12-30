@@ -11,9 +11,9 @@
 <style>
   @layer nds {
     :global(.nds-dialog-title) {
-      font-size: var(--typography-md);
+      font-size: var(--typography-dialog);
       font-weight: 500;
-      line-height: 1.5;
+      line-height: 1.4;
       color: var(--foreground);
       letter-spacing: -0.01em;
       text-wrap: balance;

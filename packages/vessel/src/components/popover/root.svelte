@@ -4,14 +4,18 @@
 
   const generatedId = $props.id()
 
-  let { id, mode = "auto", children }: PopoverRootProps = $props()
+  let { id = generatedId, mode = "auto", children }: PopoverRootProps = $props()
 
   const state = new PopoverRootState({
-    id: () => id ?? generatedId,
+    id: () => id,
     mode: () => mode,
   })
 
   setPopoverContext(state)
+
+  export const show = state.show
+  export const hide = state.hide
+  export const toggle = state.toggle
 </script>
 
 {@render children?.()}

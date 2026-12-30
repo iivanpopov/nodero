@@ -69,21 +69,27 @@ func (r *DevicesRepository) DeleteDevice(ctx context.Context, workspaceID int64,
 	opCtx, cancel := r.withOpTimeout(ctx)
 	defer cancel()
 
-	rows, err := r.queries(opCtx).DeleteDevice(opCtx, sqlc.DeleteDeviceParams{
-		ID:            id,
-		DeviceGroupID: groupID,
-		WorkspaceID:   workspaceID,
-		UserID:        userID,
+	return r.pool.WithinTransaction(opCtx, func(txCtx context.Context) error {
+		q := r.queries(txCtx)
+		rows, err := q.DeleteDevice(txCtx, sqlc.DeleteDeviceParams{
+			ID:            id,
+			DeviceGroupID: groupID,
+			WorkspaceID:   workspaceID,
+			UserID:        userID,
+		})
+		if err != nil {
+			return fmt.Errorf("delete device: %w", r.mapError(err))
+		}
+
+		if rows == 0 {
+			return fmt.Errorf("delete device: %w", apperr.ErrNotFound)
+		}
+
+		if err := q.DeleteBindingsForDevice(txCtx, id); err != nil {
+			return fmt.Errorf("delete device bindings: %w", r.mapError(err))
+		}
+		return nil
 	})
-	if err != nil {
-		return fmt.Errorf("delete device: %w", r.mapError(err))
-	}
-
-	if rows == 0 {
-		return fmt.Errorf("delete device: %w", apperr.ErrNotFound)
-	}
-
-	return nil
 }
 
 func (r *DevicesRepository) UpsertDeviceStatuses(ctx context.Context, deviceGroupID int64, items []domain.DeviceStatusUpdate) error {

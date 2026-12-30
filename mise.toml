@@ -21,22 +21,21 @@ description = "Build slave"
 dir = "slave"
 run = 'cargo build --locked --profile "${ENV:-release}" -p slave'
 
-[tasks.desktop-build]
-description = "Build the Tauri desktop app"
-dir = "desktop"
-run = '''
-if [ "${ENV:-release}" = dev ]; then
-  pnpm tauri build --debug
-else
-  pnpm tauri build
-fi
-'''
-
 [tasks.server-run]
 description = "Run the Go API server"
 dir = "server"
 env = { _.file = ".env.development" }
 run = "go run ./cmd/api"
+
+[tasks.server-test]
+description = "Run Go unit tests"
+dir = "server"
+run = "go test ./internal/..."
+
+[tasks.server-test-integration]
+description = "Run Go API integration tests against postgres-test"
+dir = "server"
+run = "go test -race -v ./tests/..."
 
 [tasks.web-run]
 description = "Run the web development server"
@@ -61,3 +60,11 @@ description = "Build and deploy the web app to the dev Cloudflare Worker"
 dir = "web"
 env = { _.file = ".env" }
 run = "vp build && cf deploy ./build --mode dev"
+
+[tasks.sql-lint]
+description = "Lint PostgreSQL queries and migrations"
+run = "uvx sqlfluff@4.6.1 lint server"
+
+[tasks.sql-fmt]
+description = "Format PostgreSQL queries and migrations and regenerate sqlc bindings"
+run = "uvx sqlfluff@4.6.1 fix server && cd server && sqlc generate"

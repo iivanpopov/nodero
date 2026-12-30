@@ -45,12 +45,25 @@ type OauthAccount struct {
 	CreatedAt      time.Time `json:"created_at"`
 }
 
+type PolicyBinding struct {
+	DeviceGroupID *int64     `json:"device_group_id"`
+	DeviceID      *int64     `json:"device_id"`
+	RuleGroupID   *int64     `json:"rule_group_id"`
+	RuleID        *int64     `json:"rule_id"`
+	Override      string     `json:"override"`
+	ScheduleID    *int64     `json:"schedule_id"`
+	ClearSchedule bool       `json:"clear_schedule"`
+	DeletedAt     *time.Time `json:"deleted_at"`
+}
+
 type Rule struct {
 	ID             int64      `json:"id"`
 	WorkspaceID    int64      `json:"workspace_id"`
 	Name           string     `json:"name"`
 	Icon           []byte     `json:"icon"`
-	Enabled        bool       `json:"enabled"`
+	IsActive       bool       `json:"is_active"`
+	ScheduleID     *int64     `json:"schedule_id"`
+	ClearSchedule  bool       `json:"clear_schedule"`
 	Collection     string     `json:"collection"`
 	Action         string     `json:"action"`
 	ConditionType  string     `json:"condition_type"`
@@ -62,15 +75,17 @@ type Rule struct {
 }
 
 type RuleGroup struct {
-	ID          int64      `json:"id"`
-	WorkspaceID int64      `json:"workspace_id"`
-	ParentID    *int64     `json:"parent_id"`
-	Name        string     `json:"name"`
-	Icon        []byte     `json:"icon"`
-	Enabled     bool       `json:"enabled"`
-	CreatedAt   time.Time  `json:"created_at"`
-	UpdatedAt   time.Time  `json:"updated_at"`
-	DeletedAt   *time.Time `json:"deleted_at"`
+	ID            int64      `json:"id"`
+	WorkspaceID   int64      `json:"workspace_id"`
+	ParentID      *int64     `json:"parent_id"`
+	Name          string     `json:"name"`
+	Icon          []byte     `json:"icon"`
+	IsActive      bool       `json:"is_active"`
+	ScheduleID    *int64     `json:"schedule_id"`
+	ClearSchedule bool       `json:"clear_schedule"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+	DeletedAt     *time.Time `json:"deleted_at"`
 }
 
 type RuleGroupRule struct {
@@ -83,6 +98,15 @@ type RuleGroupRule struct {
 type RuleVariableRef struct {
 	RuleID     int64 `json:"rule_id"`
 	VariableID int64 `json:"variable_id"`
+}
+
+type Schedule struct {
+	ID          int64      `json:"id"`
+	WorkspaceID int64      `json:"workspace_id"`
+	Name        string     `json:"name"`
+	Timezone    string     `json:"timezone"`
+	Windows     []byte     `json:"windows"`
+	DeletedAt   *time.Time `json:"deleted_at"`
 }
 
 type Session struct {

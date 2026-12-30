@@ -18,7 +18,7 @@ func pathRule(id int64, name string, collection domain.RuleCollection, action do
 	return domain.Rule{
 		ID:             id,
 		Name:           name,
-		Enabled:        true,
+		IsActive:       true,
 		Collection:     collection,
 		Action:         action,
 		ConditionType:  domain.RuleConditionPath,
@@ -30,7 +30,7 @@ func pathRule(id int64, name string, collection domain.RuleCollection, action do
 }
 
 func TestValidateVariableName(t *testing.T) {
-	t.Run("Should accept valid snake_case names", func(t *testing.T) {
+	t.Run("valid snake_case names", func(t *testing.T) {
 		for _, name := range []string{"a", "chrome_paths", "game_dir_2"} {
 			if err := compiler.ValidateVariableName(name); err != nil {
 				t.Errorf("ValidateVariableName(%q) unexpected error: %v", name, err)
@@ -38,7 +38,7 @@ func TestValidateVariableName(t *testing.T) {
 		}
 	})
 
-	t.Run("Should reject invalid names", func(t *testing.T) {
+	t.Run("invalid names", func(t *testing.T) {
 		for _, name := range []string{"", "Upper", "1var", "bad-name", "_private", "has space"} {
 			if err := compiler.ValidateVariableName(name); err == nil {
 				t.Errorf("ValidateVariableName(%q) expected error, got nil", name)
@@ -46,23 +46,23 @@ func TestValidateVariableName(t *testing.T) {
 		}
 	})
 
-	t.Run("Should forbid shadowing built-in variables", func(t *testing.T) {
+	t.Run("forbids shadowing built-in variables", func(t *testing.T) {
 		for _, builtin := range domain.BuiltinVariableOrder {
 			if err := compiler.ValidateVariableName(builtin); err == nil {
-				t.Errorf("ValidateVariableName(%q) should forbid shadowing built-in", builtin)
+				t.Errorf("ValidateVariableName(%q): got nil error, want built-in shadow error", builtin)
 			}
 		}
 	})
 }
 
 func TestValidateVariableValues(t *testing.T) {
-	t.Run("Should accept plain non-empty values", func(t *testing.T) {
+	t.Run("plain non-empty values", func(t *testing.T) {
 		if err := compiler.ValidateVariableValues([]string{`Google\Chrome`, `BraveSoftware\Brave-Browser`}); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 	})
 
-	t.Run("Should accept values at both limits", func(t *testing.T) {
+	t.Run("values at both limits", func(t *testing.T) {
 		values := make([]string, domain.MaxTemplateFanOut)
 		for i := range values {
 			values[i] = strings.Repeat("П", 512)
@@ -91,7 +91,7 @@ func TestValidateVariableValues(t *testing.T) {
 		{"too many values", tooMany},
 	}
 	for _, tc := range invalid {
-		t.Run("Should reject "+tc.name, func(t *testing.T) {
+		t.Run("reject "+tc.name, func(t *testing.T) {
 			if err := compiler.ValidateVariableValues(tc.values); err == nil {
 				t.Fatalf("expected error for %v, got nil", tc.values)
 			}
@@ -99,12 +99,13 @@ func TestValidateVariableValues(t *testing.T) {
 	}
 }
 
-func TestValidateRuleInput(t *testing.T) {
-	t.Run("Should return only unique user variable names for valid rule", func(t *testing.T) {
+func TestParseRule(t *testing.T) {
+	t.Run("unique user variable names", func(t *testing.T) {
 		rule := pathRule(1, "Block browsers", domain.RuleCollectionExe, domain.RuleActionDeny, `{{local_appdata}}\{{browser}}\{{browser}}.exe`)
 		rule.Icon = &domain.Icon{Collection: domain.IconCollectionLogos, Name: "chrome"}
 
-		refs, err := compiler.ValidateRuleInput(rule)
+		parsed, err := compiler.ParseRule(rule)
+		refs := parsed.VariableNames
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -113,20 +114,20 @@ func TestValidateRuleInput(t *testing.T) {
 		}
 	})
 
-	t.Run("Should count rule name length in runes not bytes", func(t *testing.T) {
+	t.Run("rule name length in runes not bytes", func(t *testing.T) {
 		cyrillic100 := strings.Repeat("П", 100)
 		rule := pathRule(1, cyrillic100, domain.RuleCollectionExe, domain.RuleActionDeny, `{{windir}}\a.exe`)
-		if _, err := compiler.ValidateRuleInput(rule); err != nil {
-			t.Fatalf("100 Cyrillic runes should be valid, got error: %v", err)
+		if _, err := compiler.ParseRule(rule); err != nil {
+			t.Fatalf("ParseRule(100 Cyrillic runes): unexpected error: %v", err)
 		}
 		cyrillic129 := strings.Repeat("П", 129)
 		rule.Name = cyrillic129
-		if _, err := compiler.ValidateRuleInput(rule); err == nil {
-			t.Fatal("129 Cyrillic runes should be rejected")
+		if _, err := compiler.ParseRule(rule); err == nil {
+			t.Fatal("ParseRule(129 Cyrillic runes): got nil error, want rejection")
 		}
 	})
 
-	t.Run("Should allow all valid collection and condition combinations except appx non-publisher", func(t *testing.T) {
+	t.Run("collection and condition matrix", func(t *testing.T) {
 		pub := domain.RuleCondition{Publisher: &domain.RulePublisherCondition{
 			Publisher: "O=EXAMPLE CORP, C=US",
 			Product:   "*",
@@ -157,8 +158,8 @@ func TestValidateRuleInput(t *testing.T) {
 					Condition:      tc.cond,
 					UserOrGroupSID: domain.DefaultRuleSID,
 				}
-				if _, err := compiler.ValidateRuleInput(r); err != nil {
-					t.Errorf("%s/%s should be valid, got error: %v", col, tc.condType, err)
+				if _, err := compiler.ParseRule(r); err != nil {
+					t.Errorf("ParseRule(%s/%s): unexpected error: %v", col, tc.condType, err)
 				}
 			}
 		}
@@ -180,12 +181,12 @@ func TestValidateRuleInput(t *testing.T) {
 				Condition:      tc.cond,
 				UserOrGroupSID: domain.DefaultRuleSID,
 			}
-			_, err := compiler.ValidateRuleInput(r)
+			_, err := compiler.ParseRule(r)
 			if tc.wantOK && err != nil {
 				t.Errorf("appx/%s unexpected error: %v", tc.condType, err)
 			}
 			if !tc.wantOK && err == nil {
-				t.Errorf("appx/%s should be rejected", tc.condType)
+				t.Errorf("ParseRule(appx/%s): got nil error, want rejection", tc.condType)
 			}
 		}
 	})
@@ -206,13 +207,13 @@ func TestValidateRuleInput(t *testing.T) {
 		{`%CUSTOM_ENV%\app.exe`, "{{"},
 	}
 	for _, tc := range rawEnvCases {
-		t.Run("Should reject raw env "+tc.pattern+" with suggestion", func(t *testing.T) {
-			_, err := compiler.ValidateRuleInput(pathRule(1, "Raw", domain.RuleCollectionExe, domain.RuleActionDeny, tc.pattern))
+		t.Run("raw env "+tc.pattern, func(t *testing.T) {
+			_, err := compiler.ParseRule(pathRule(1, "Raw", domain.RuleCollectionExe, domain.RuleActionDeny, tc.pattern))
 			if err == nil {
 				t.Fatalf("expected error for %q, got nil", tc.pattern)
 			}
 			if !strings.Contains(err.Error(), tc.hint) {
-				t.Errorf("error %q should suggest %q", err.Error(), tc.hint)
+				t.Errorf("error = %q, want suggestion %q", err.Error(), tc.hint)
 			}
 		})
 	}
@@ -229,15 +230,15 @@ func TestValidateRuleInput(t *testing.T) {
 		`{{_leading_underscore}}`,
 	}
 	for _, pattern := range malformedPatterns {
-		t.Run("Should reject malformed pattern "+pattern, func(t *testing.T) {
-			_, err := compiler.ValidateRuleInput(pathRule(1, "Bad", domain.RuleCollectionExe, domain.RuleActionDeny, pattern))
+		t.Run("malformed pattern "+pattern, func(t *testing.T) {
+			_, err := compiler.ParseRule(pathRule(1, "Bad", domain.RuleCollectionExe, domain.RuleActionDeny, pattern))
 			if err == nil {
 				t.Fatalf("expected error for %q, got nil", pattern)
 			}
 		})
 	}
 
-	t.Run("Should reject short hash, bad publisher version, mismatched payload, and invalid SID", func(t *testing.T) {
+	t.Run("invalid hash, publisher version, payload mismatch, and SID", func(t *testing.T) {
 		mismatch := domain.Rule{
 			Name:           "Bad",
 			Collection:     domain.RuleCollectionExe,
@@ -248,7 +249,7 @@ func TestValidateRuleInput(t *testing.T) {
 				Hash: &domain.RuleHashCondition{Algorithm: "SHA256", Hash: validSHA256Upper, FileName: "a.exe", FileLength: 1},
 			},
 		}
-		if _, err := compiler.ValidateRuleInput(mismatch); err == nil {
+		if _, err := compiler.ParseRule(mismatch); err == nil {
 			t.Error("expected error for mismatched condition payload")
 		}
 
@@ -262,7 +263,7 @@ func TestValidateRuleInput(t *testing.T) {
 				Hash: &domain.RuleHashCondition{Algorithm: "SHA256", Hash: "0xAA", FileName: "a.exe", FileLength: 10},
 			},
 		}
-		if _, err := compiler.ValidateRuleInput(shortHash); err == nil {
+		if _, err := compiler.ParseRule(shortHash); err == nil {
 			t.Error("expected error for short SHA256 hash")
 		}
 
@@ -276,26 +277,26 @@ func TestValidateRuleInput(t *testing.T) {
 				Publisher: &domain.RulePublisherCondition{Publisher: "O=ACME", Product: "*", Binary: "*", MinVersion: "abc"},
 			},
 		}
-		if _, err := compiler.ValidateRuleInput(badVer); err == nil {
+		if _, err := compiler.ParseRule(badVer); err == nil {
 			t.Error("expected error for invalid publisher min_version")
 		}
 
 		badSID := pathRule(1, "Bad SID", domain.RuleCollectionExe, domain.RuleActionDeny, `{{windir}}\a.exe`)
 		badSID.UserOrGroupSID = "not-a-sid"
-		if _, err := compiler.ValidateRuleInput(badSID); err == nil {
+		if _, err := compiler.ParseRule(badSID); err == nil {
 			t.Error("expected error for invalid SID")
 		}
 
 		longSID := pathRule(1, "Long SID", domain.RuleCollectionExe, domain.RuleActionDeny, `{{windir}}\a.exe`)
 		longSID.UserOrGroupSID = "S-1-5-21-" + strings.Repeat("1234567890-", 6) + "1"
-		if _, err := compiler.ValidateRuleInput(longSID); err == nil {
+		if _, err := compiler.ParseRule(longSID); err == nil {
 			t.Error("expected error for SID exceeding 64 characters")
 		}
 	})
 }
 
 func TestCompileRule(t *testing.T) {
-	t.Run("Should expand built-in and cartesian user variables without duplicates", func(t *testing.T) {
+	t.Run("expands built-in and cartesian user variables without duplicates", func(t *testing.T) {
 		rule := pathRule(1, "Apps", domain.RuleCollectionExe, domain.RuleActionDeny, `{{drive}}\Apps\{{app}}`)
 		compiled, err := compiler.CompileRule(rule, map[string][]string{
 			"drive": {`C:\`, "D:"},
@@ -320,7 +321,7 @@ func TestCompileRule(t *testing.T) {
 		}
 	})
 
-	t.Run("Should ignore user overrides attempting to shadow built-in variables", func(t *testing.T) {
+	t.Run("ignores user overrides shadowing built-in variables", func(t *testing.T) {
 		rule := pathRule(1, "Chrome", domain.RuleCollectionExe, domain.RuleActionDeny, `{{local_appdata}}\Google\Chrome.exe`)
 		compiled, err := compiler.CompileRule(rule, map[string][]string{
 			"local_appdata": {`C:\Hacked`},
@@ -333,7 +334,7 @@ func TestCompileRule(t *testing.T) {
 		}
 	})
 
-	t.Run("Should fail with variable name when a referenced variable is missing", func(t *testing.T) {
+	t.Run("missing referenced variable", func(t *testing.T) {
 		rule := pathRule(1, "Missing", domain.RuleCollectionExe, domain.RuleActionDeny, `{{missing_var}}\a.exe`)
 		_, err := compiler.CompileRule(rule, nil)
 		if err == nil || !strings.Contains(err.Error(), "missing_var") {
@@ -341,7 +342,7 @@ func TestCompileRule(t *testing.T) {
 		}
 	})
 
-	t.Run("Should enforce template fan-out cap at exactly MaxTemplateFanOut", func(t *testing.T) {
+	t.Run("enforces MaxTemplateFanOut cap", func(t *testing.T) {
 		v8 := make([]string, 8)
 		v9 := make([]string, 9)
 		v10 := make([]string, 10)
@@ -360,7 +361,7 @@ func TestCompileRule(t *testing.T) {
 			map[string][]string{"x": v8, "y": v8},
 		)
 		if err != nil {
-			t.Fatalf("64 fan-out should succeed: %v", err)
+			t.Fatalf("CompileRule(64 fan-out): unexpected error: %v", err)
 		}
 		if len(got) != domain.MaxTemplateFanOut {
 			t.Fatalf("got %d, want %d", len(got), domain.MaxTemplateFanOut)
@@ -370,24 +371,24 @@ func TestCompileRule(t *testing.T) {
 			pathRule(2, "Over", domain.RuleCollectionExe, domain.RuleActionDeny, `{{x}}\{{y}}.exe`),
 			map[string][]string{"x": v8, "y": v9},
 		); err == nil {
-			t.Fatal("72 fan-out should fail")
+			t.Fatal("CompileRule(72 fan-out): got nil error, want cap error")
 		}
 
 		if _, err := compiler.CompileRule(
 			pathRule(3, "Explosion", domain.RuleCollectionExe, domain.RuleActionDeny, `{{x}}\{{y}}\{{z}}.exe`),
 			map[string][]string{"x": v10, "y": v10, "z": v10},
 		); err == nil {
-			t.Fatal("1000 fan-out should fail")
+			t.Fatal("CompileRule(1000 fan-out): got nil error, want cap error")
 		}
 	})
 }
 
 func TestCompilePolicy(t *testing.T) {
-	t.Run("Should omit disabled rules, preserve distinct SID/action/collection, and stay deterministic", func(t *testing.T) {
+	t.Run("omits disabled rules, preserves SID/action/collection, deterministic", func(t *testing.T) {
 		rChrome1 := pathRule(1, "Chrome A", domain.RuleCollectionExe, domain.RuleActionDeny, `{{program_files}}\{{target}}\chrome.exe`)
 		rChrome2 := pathRule(2, "Chrome B", domain.RuleCollectionExe, domain.RuleActionDeny, `{{program_files}}//Google/CHROME.EXE`)
 		rDisabled := pathRule(3, "Disabled", domain.RuleCollectionExe, domain.RuleActionDeny, `{{missing}}\x.exe`)
-		rDisabled.Enabled = false
+		rDisabled.IsActive = false
 		rAllowChrome := pathRule(4, "Allow Chrome", domain.RuleCollectionExe, domain.RuleActionAllow, `{{program_files}}\Google\chrome.exe`)
 		rScriptChrome := pathRule(5, "Script Chrome", domain.RuleCollectionScript, domain.RuleActionDeny, `{{program_files}}\Google\chrome.exe`)
 		rOtherSID := pathRule(6, "Users SID", domain.RuleCollectionExe, domain.RuleActionDeny, `{{program_files}}\Google\chrome.exe`)
@@ -443,7 +444,7 @@ func TestCompilePolicy(t *testing.T) {
 		}
 	})
 
-	t.Run("Should preserve leading UNC prefix while collapsing inner double slashes", func(t *testing.T) {
+	t.Run("preserves leading UNC prefix while collapsing inner slashes", func(t *testing.T) {
 		r1 := pathRule(1, "UNC", domain.RuleCollectionExe, domain.RuleActionDeny, `\\server\\share//app.exe`)
 		out, err := compiler.CompilePolicy([]domain.Rule{r1}, nil)
 		if err != nil {
@@ -454,11 +455,11 @@ func TestCompilePolicy(t *testing.T) {
 		}
 	})
 
-	t.Run("Should normalize and deduplicate equivalent hash and publisher rules without delimiter collision", func(t *testing.T) {
+	t.Run("normalizes and deduplicates hash and publisher rules", func(t *testing.T) {
 		hashA := domain.Rule{
 			ID:             1,
 			Name:           "Hash A",
-			Enabled:        true,
+			IsActive:       true,
 			Collection:     domain.RuleCollectionExe,
 			Action:         domain.RuleActionDeny,
 			ConditionType:  domain.RuleConditionHash,
@@ -470,7 +471,7 @@ func TestCompilePolicy(t *testing.T) {
 		hashB := domain.Rule{
 			ID:             2,
 			Name:           "Hash B",
-			Enabled:        true,
+			IsActive:       true,
 			Collection:     domain.RuleCollectionExe,
 			Action:         domain.RuleActionDeny,
 			ConditionType:  domain.RuleConditionHash,
@@ -482,7 +483,7 @@ func TestCompilePolicy(t *testing.T) {
 		pubA := domain.Rule{
 			ID:             3,
 			Name:           "Pub A",
-			Enabled:        true,
+			IsActive:       true,
 			Collection:     domain.RuleCollectionAppx,
 			Action:         domain.RuleActionDeny,
 			ConditionType:  domain.RuleConditionPublisher,
@@ -494,7 +495,7 @@ func TestCompilePolicy(t *testing.T) {
 		pubB := domain.Rule{
 			ID:             4,
 			Name:           "Pub B",
-			Enabled:        true,
+			IsActive:       true,
 			Collection:     domain.RuleCollectionAppx,
 			Action:         domain.RuleActionDeny,
 			ConditionType:  domain.RuleConditionPublisher,
@@ -524,7 +525,7 @@ func TestCompilePolicy(t *testing.T) {
 		}
 	})
 
-	t.Run("Should enforce MaxDeviceRules cap after deduplication", func(t *testing.T) {
+	t.Run("enforces MaxDeviceRules cap after deduplication", func(t *testing.T) {
 		rules := make([]domain.Rule, 0, domain.MaxDeviceRules+5)
 		for i := range domain.MaxDeviceRules {
 			rules = append(rules, pathRule(int64(i+1), fmt.Sprintf("R%d", i), domain.RuleCollectionExe, domain.RuleActionDeny, fmt.Sprintf(`C:\Apps\app%d.exe`, i)))
@@ -535,7 +536,7 @@ func TestCompilePolicy(t *testing.T) {
 
 		got, err := compiler.CompilePolicy(rules, nil)
 		if err != nil {
-			t.Fatalf("2000 deduplicated rules should succeed: %v", err)
+			t.Fatalf("CompilePolicy(2000 deduplicated): unexpected error: %v", err)
 		}
 		if len(got) != domain.MaxDeviceRules {
 			t.Fatalf("got %d, want %d", len(got), domain.MaxDeviceRules)
@@ -543,7 +544,29 @@ func TestCompilePolicy(t *testing.T) {
 
 		rules = append(rules, pathRule(99999, "Overflow", domain.RuleCollectionExe, domain.RuleActionDeny, `C:\Apps\overflow.exe`))
 		if _, err := compiler.CompilePolicy(rules, nil); err == nil {
-			t.Fatal("2001 deduplicated rules should fail")
+			t.Fatal("CompilePolicy(2001 deduplicated): got nil error, want cap error")
 		}
 	})
+}
+
+func TestRepeatedVariableChoice(t *testing.T) {
+	rule := pathRule(1, "Apps", domain.RuleCollectionExe, domain.RuleActionDeny, ` C:/{{app}}/{{app}}.exe `)
+	apps := []string{"A", "B", "C", "D", "E", "F", "G", "H", "I"}
+	got, err := compiler.CompileRule(rule, map[string][]string{"app": apps})
+	if err != nil || len(got) != len(apps) {
+		t.Fatalf("expected one path per app, got %v, %v", got, err)
+	}
+	for i, app := range apps {
+		if path := got[i].Condition.Path.Pattern; path != `C:\`+app+`\`+app+".exe" {
+			t.Fatalf("unexpected path %q", path)
+		}
+	}
+	if rule.Condition.Path.Pattern != ` C:/{{app}}/{{app}}.exe ` {
+		t.Fatal("input path was mutated")
+	}
+	rule.Condition.Path.Pattern = `{{app}}/{{os}}/{{app}}.exe`
+	got, err = compiler.CompileRule(rule, map[string][]string{"app": {"A", "B"}, "os": {"x", "y"}})
+	if err != nil || len(got) != 4 || got[1].Condition.Path.Pattern != `A\y\A.exe` || got[2].Condition.Path.Pattern != `B\x\B.exe` {
+		t.Fatalf("unexpected Cartesian product: %v, %v", got, err)
+	}
 }

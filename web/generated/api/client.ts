@@ -3,7 +3,7 @@
 * Do not edit manually.
 */
 
-import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses, DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions, DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdResponses, DeleteApiV1WorkspacesWorkspaceIdRulesIdOptions, DeleteApiV1WorkspacesWorkspaceIdRulesIdResponses, DeleteApiV1WorkspacesWorkspaceIdVariablesIdOptions, DeleteApiV1WorkspacesWorkspaceIdVariablesIdResponses, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackResponses, GetApiV1AuthGoogleOptions, GetApiV1AuthGoogleResponses, GetApiV1AuthMeOptions, GetApiV1AuthMeResponses, GetApiV1WorkspacesOptions, GetApiV1WorkspacesResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsResponses, GetApiV1WorkspacesWorkspaceIdRuleGroupsOptions, GetApiV1WorkspacesWorkspaceIdRuleGroupsResponses, GetApiV1WorkspacesWorkspaceIdRulesOptions, GetApiV1WorkspacesWorkspaceIdRulesResponses, GetApiV1WorkspacesWorkspaceIdVariablesOptions, GetApiV1WorkspacesWorkspaceIdVariablesResponses, PatchApiV1DevicesStatusesOptions, PatchApiV1DevicesStatusesResponses, PatchApiV1WorkspacesIdOptions, PatchApiV1WorkspacesIdResponses, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses, PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions, PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdResponses, PatchApiV1WorkspacesWorkspaceIdRulesIdOptions, PatchApiV1WorkspacesWorkspaceIdRulesIdResponses, PatchApiV1WorkspacesWorkspaceIdVariablesIdOptions, PatchApiV1WorkspacesWorkspaceIdVariablesIdResponses, PostApiV1AuthLogoutOptions, PostApiV1AuthLogoutResponses, PostApiV1WorkspacesOptions, PostApiV1WorkspacesResponses, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses, PostApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsResponses, PostApiV1WorkspacesWorkspaceIdRuleGroupsOptions, PostApiV1WorkspacesWorkspaceIdRuleGroupsResponses, PostApiV1WorkspacesWorkspaceIdRulesOptions, PostApiV1WorkspacesWorkspaceIdRulesPreviewOptions, PostApiV1WorkspacesWorkspaceIdRulesPreviewResponses, PostApiV1WorkspacesWorkspaceIdRulesResponses, PostApiV1WorkspacesWorkspaceIdVariablesOptions, PostApiV1WorkspacesWorkspaceIdVariablesResponses } from './types'
+import type { DeleteApiV1WorkspacesIdOptions, DeleteApiV1WorkspacesIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysKeyIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, DeleteApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses, DeleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsOptions, DeleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsResponses, DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions, DeleteApiV1WorkspacesWorkspaceIdRuleGroupsIdResponses, DeleteApiV1WorkspacesWorkspaceIdRulesIdOptions, DeleteApiV1WorkspacesWorkspaceIdRulesIdResponses, DeleteApiV1WorkspacesWorkspaceIdSchedulesIdOptions, DeleteApiV1WorkspacesWorkspaceIdSchedulesIdResponses, DeleteApiV1WorkspacesWorkspaceIdVariablesIdOptions, DeleteApiV1WorkspacesWorkspaceIdVariablesIdResponses, GetApiV1AuthGoogleCallbackOptions, GetApiV1AuthGoogleCallbackResponses, GetApiV1AuthGoogleOptions, GetApiV1AuthGoogleResponses, GetApiV1AuthMeOptions, GetApiV1AuthMeResponses, GetApiV1WorkspacesOptions, GetApiV1WorkspacesResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesResponses, GetApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, GetApiV1WorkspacesWorkspaceIdDeviceGroupsResponses, GetApiV1WorkspacesWorkspaceIdPoliciesScopeIdOptions, GetApiV1WorkspacesWorkspaceIdPoliciesScopeIdResponses, GetApiV1WorkspacesWorkspaceIdRuleGroupsOptions, GetApiV1WorkspacesWorkspaceIdRuleGroupsResponses, GetApiV1WorkspacesWorkspaceIdRulesOptions, GetApiV1WorkspacesWorkspaceIdRulesResponses, GetApiV1WorkspacesWorkspaceIdSchedulesOptions, GetApiV1WorkspacesWorkspaceIdSchedulesResponses, GetApiV1WorkspacesWorkspaceIdVariablesOptions, GetApiV1WorkspacesWorkspaceIdVariablesResponses, PatchApiV1DevicesStatusesOptions, PatchApiV1DevicesStatusesResponses, PatchApiV1WorkspacesIdOptions, PatchApiV1WorkspacesIdResponses, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdResponses, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdOptions, PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses, PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdOptions, PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdResponses, PatchApiV1WorkspacesWorkspaceIdRulesIdOptions, PatchApiV1WorkspacesWorkspaceIdRulesIdResponses, PatchApiV1WorkspacesWorkspaceIdVariablesIdOptions, PatchApiV1WorkspacesWorkspaceIdVariablesIdResponses, PostApiV1AuthLogoutOptions, PostApiV1AuthLogoutResponses, PostApiV1WorkspacesOptions, PostApiV1WorkspacesResponses, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdApiKeysResponses, PostApiV1WorkspacesWorkspaceIdDeviceGroupsOptions, PostApiV1WorkspacesWorkspaceIdDeviceGroupsResponses, PostApiV1WorkspacesWorkspaceIdRuleGroupsOptions, PostApiV1WorkspacesWorkspaceIdRuleGroupsResponses, PostApiV1WorkspacesWorkspaceIdRulesOptions, PostApiV1WorkspacesWorkspaceIdRulesPreviewOptions, PostApiV1WorkspacesWorkspaceIdRulesPreviewResponses, PostApiV1WorkspacesWorkspaceIdRulesResponses, PostApiV1WorkspacesWorkspaceIdSchedulesOptions, PostApiV1WorkspacesWorkspaceIdSchedulesResponses, PostApiV1WorkspacesWorkspaceIdVariablesOptions, PostApiV1WorkspacesWorkspaceIdVariablesResponses, PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdOptions, PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdResponses, PutApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveOptions, PutApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveResponses, PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyOptions, PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyResponses, PutApiV1WorkspacesWorkspaceIdRulesIdActiveOptions, PutApiV1WorkspacesWorkspaceIdRulesIdActiveResponses, PutApiV1WorkspacesWorkspaceIdSchedulesIdOptions, PutApiV1WorkspacesWorkspaceIdSchedulesIdResponses } from './types'
 import type { Options, UnwrappedResult } from '@iivanpopov/kubb/client'
 import { client, unwrapResult, resolveThrowOnError } from '@iivanpopov/kubb/client'
 
@@ -202,6 +202,36 @@ export function patchApiV1WorkspacesWorkspaceIdDeviceGroupsId<ThrowOnError exten
 }
 
 /**
+ * `GET /api/v1/workspaces/{workspace_id}/policies/{scope}/{id}`
+ * @summary Get policy
+ */
+export function getApiV1WorkspacesWorkspaceIdPoliciesScopeId<ThrowOnError extends boolean = true>(options: Options<GetApiV1WorkspacesWorkspaceIdPoliciesScopeIdOptions, ThrowOnError>): Promise<UnwrappedResult<GetApiV1WorkspacesWorkspaceIdPoliciesScopeIdResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<GetApiV1WorkspacesWorkspaceIdPoliciesScopeIdResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/workspaces/{workspace_id}/policies/{scope}/{id}', security: [{ type: 'http', scheme: 'bearer' }], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `DELETE /api/v1/workspaces/{workspace_id}/policies/{scope}/{id}/rule-groups/{rule_group_id}/descendants`
+ * @summary Reset nested bindings, preserving rules shared outside this group
+ */
+export function deleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendants<ThrowOnError extends boolean = true>(options: Options<DeleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsOptions, ThrowOnError>): Promise<UnwrappedResult<DeleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<DeleteApiV1WorkspacesWorkspaceIdPoliciesScopeIdRuleGroupsRuleGroupIdDescendantsResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/workspaces/{workspace_id}/policies/{scope}/{id}/rule-groups/{rule_group_id}/descendants', security: [{ type: 'http', scheme: 'bearer' }], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `PUT /api/v1/workspaces/{workspace_id}/policies/{scope}/{id}/{target}/{target_id}`
+ * @summary Set policy binding
+ */
+export function putApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetId<ThrowOnError extends boolean = true>(options: Options<PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdOptions, ThrowOnError>): Promise<UnwrappedResult<PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdTargetTargetIdResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/workspaces/{workspace_id}/policies/{scope}/{id}/{target}/{target_id}', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
  * `GET /api/v1/workspaces/{workspace_id}/rule-groups`
  * @summary List rule groups
  */
@@ -239,6 +269,26 @@ export function patchApiV1WorkspacesWorkspaceIdRuleGroupsId<ThrowOnError extends
   const { client: apiClient = client, ...config } = options
 
   return unwrapResult(apiClient<PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/workspaces/{workspace_id}/rule-groups/{id}', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `PUT /api/v1/workspaces/{workspace_id}/rule-groups/{id}/active`
+ * @summary Set rule group activity
+ */
+export function putApiV1WorkspacesWorkspaceIdRuleGroupsIdActive<ThrowOnError extends boolean = true>(options: Options<PutApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveOptions, ThrowOnError>): Promise<UnwrappedResult<PutApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<PutApiV1WorkspacesWorkspaceIdRuleGroupsIdActiveResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/workspaces/{workspace_id}/rule-groups/{id}/active', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `PUT /api/v1/workspaces/{workspace_id}/rule-groups/{id}/policy`
+ * @summary Set rule group global policy
+ */
+export function putApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicy<ThrowOnError extends boolean = true>(options: Options<PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyOptions, ThrowOnError>): Promise<UnwrappedResult<PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/workspaces/{workspace_id}/rule-groups/{id}/policy', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }
 
 /**
@@ -289,6 +339,56 @@ export function patchApiV1WorkspacesWorkspaceIdRulesId<ThrowOnError extends bool
   const { client: apiClient = client, ...config } = options
 
   return unwrapResult(apiClient<PatchApiV1WorkspacesWorkspaceIdRulesIdResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/workspaces/{workspace_id}/rules/{id}', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `PUT /api/v1/workspaces/{workspace_id}/rules/{id}/active`
+ * @summary Set rule activity
+ */
+export function putApiV1WorkspacesWorkspaceIdRulesIdActive<ThrowOnError extends boolean = true>(options: Options<PutApiV1WorkspacesWorkspaceIdRulesIdActiveOptions, ThrowOnError>): Promise<UnwrappedResult<PutApiV1WorkspacesWorkspaceIdRulesIdActiveResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<PutApiV1WorkspacesWorkspaceIdRulesIdActiveResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/workspaces/{workspace_id}/rules/{id}/active', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `GET /api/v1/workspaces/{workspace_id}/schedules`
+ * @summary List schedules
+ */
+export function getApiV1WorkspacesWorkspaceIdSchedules<ThrowOnError extends boolean = true>(options: Options<GetApiV1WorkspacesWorkspaceIdSchedulesOptions, ThrowOnError>): Promise<UnwrappedResult<GetApiV1WorkspacesWorkspaceIdSchedulesResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<GetApiV1WorkspacesWorkspaceIdSchedulesResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/workspaces/{workspace_id}/schedules', security: [{ type: 'http', scheme: 'bearer' }], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `POST /api/v1/workspaces/{workspace_id}/schedules`
+ * @summary Create schedule
+ */
+export function postApiV1WorkspacesWorkspaceIdSchedules<ThrowOnError extends boolean = true>(options: Options<PostApiV1WorkspacesWorkspaceIdSchedulesOptions, ThrowOnError>): Promise<UnwrappedResult<PostApiV1WorkspacesWorkspaceIdSchedulesResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<PostApiV1WorkspacesWorkspaceIdSchedulesResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/workspaces/{workspace_id}/schedules', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `DELETE /api/v1/workspaces/{workspace_id}/schedules/{id}`
+ * @summary Delete schedule
+ */
+export function deleteApiV1WorkspacesWorkspaceIdSchedulesId<ThrowOnError extends boolean = true>(options: Options<DeleteApiV1WorkspacesWorkspaceIdSchedulesIdOptions, ThrowOnError>): Promise<UnwrappedResult<DeleteApiV1WorkspacesWorkspaceIdSchedulesIdResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<DeleteApiV1WorkspacesWorkspaceIdSchedulesIdResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/workspaces/{workspace_id}/schedules/{id}', security: [{ type: 'http', scheme: 'bearer' }], ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+}
+
+/**
+ * `PUT /api/v1/workspaces/{workspace_id}/schedules/{id}`
+ * @summary Update schedule
+ */
+export function putApiV1WorkspacesWorkspaceIdSchedulesId<ThrowOnError extends boolean = true>(options: Options<PutApiV1WorkspacesWorkspaceIdSchedulesIdOptions, ThrowOnError>): Promise<UnwrappedResult<PutApiV1WorkspacesWorkspaceIdSchedulesIdResponses, ThrowOnError>> {
+  const { client: apiClient = client, ...config } = options
+
+  return unwrapResult(apiClient<PutApiV1WorkspacesWorkspaceIdSchedulesIdResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/workspaces/{workspace_id}/schedules/{id}', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }
 
 /**

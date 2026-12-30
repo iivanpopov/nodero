@@ -14,159 +14,79 @@ import (
 // Fixed UUID v5 namespace so semantically identical compiled rules always get the same AppLocker ID.
 var NoderoNamespaceUUID = uuid.MustParse("a3f4c820-9b1e-4d7c-8e62-5c1b0a9d3f41")
 
-func ExpandPattern(pattern string, vars map[string][]string) ([]string, error) {
-	trimmed := strings.TrimSpace(pattern)
-	tokens, err := ExtractVarTokens(trimmed)
-	if err != nil {
-		return nil, err
-	}
-	return expandTokens(trimmed, tokens, vars)
-}
-
-// CanonicalizeCondition normalizes conditions to AppLocker formats and returns a collision-free
-// key (NUL-separated so values cannot bleed across fields).
-func CanonicalizeCondition(condType domain.RuleConditionType, cond domain.RuleCondition) (domain.RuleCondition, string) {
+// conditionKey builds a collision-free key from an already-normalized condition
+// (NUL-separated so values cannot bleed across fields).
+func conditionKey(condType domain.RuleConditionType, cond domain.RuleCondition) string {
 	switch condType {
-	case domain.RuleConditionPath:
-		pattern := NormalizeWindowsPath(cond.Path.Pattern)
-		normalized := domain.RuleCondition{
-			Path: &domain.RulePathCondition{Pattern: pattern},
-		}
-		// Lowercase in key only: Windows/AppLocker path matching is case-insensitive.
-		return normalized, "path:" + strings.ToLower(pattern)
-
 	case domain.RuleConditionPublisher:
 		p := cond.Publisher
-		minV := strings.TrimSpace(p.MinVersion)
-		if minV == "" {
-			minV = "0.0.0.0"
-		}
-		maxV := strings.TrimSpace(p.MaxVersion)
-		if maxV == "" {
-			maxV = "*"
-		}
-		// Uppercase fields match Windows AppLocker XML exports; empty bounds become 0.0.0.0..*.
-		normalized := domain.RuleCondition{
-			Publisher: &domain.RulePublisherCondition{
-				Publisher:  strings.ToUpper(strings.TrimSpace(p.Publisher)),
-				Product:    strings.ToUpper(strings.TrimSpace(p.Product)),
-				Binary:     strings.ToUpper(strings.TrimSpace(p.Binary)),
-				MinVersion: minV,
-				MaxVersion: maxV,
-			},
-		}
-		np := normalized.Publisher
-		key := strings.Join([]string{
+		return strings.Join([]string{
 			"publisher",
-			np.Publisher,
-			np.Product,
-			np.Binary,
-			np.MinVersion,
-			np.MaxVersion,
+			p.Publisher,
+			p.Product,
+			p.Binary,
+			p.MinVersion,
+			p.MaxVersion,
 		}, "\x00")
-		return normalized, key
-
 	case domain.RuleConditionHash:
 		h := cond.Hash
-		hexHash := strings.ToUpper(strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(h.Hash), "0x"), "0X"))
-		fileName := strings.TrimSpace(h.FileName)
-		// AppLocker XML expects Data as "0x" + uppercase SHA256 hex.
-		normalized := domain.RuleCondition{
-			Hash: &domain.RuleHashCondition{
-				Algorithm:  "SHA256",
-				Hash:       "0x" + hexHash,
-				FileName:   fileName,
-				FileLength: h.FileLength,
-			},
-		}
-		key := strings.Join([]string{
+		return strings.Join([]string{
 			"hash",
-			"SHA256",
-			"0x" + hexHash,
-			strings.ToLower(fileName),
+			h.Algorithm,
+			h.Hash,
+			strings.ToLower(h.FileName),
 			strconv.FormatInt(h.FileLength, 10),
 		}, "\x00")
-		return normalized, key
 	}
-
-	return cond, ""
-}
-
-func DeterministicRuleUUID(
-	collection domain.RuleCollection,
-	action domain.RuleAction,
-	sid string,
-	condType domain.RuleConditionType,
-	canonicalKey string,
-) uuid.UUID {
-	payload := strings.Join([]string{string(collection), string(action), sid, string(condType), canonicalKey}, "\x00")
-	return uuid.NewSHA1(NoderoNamespaceUUID, []byte(payload))
+	return ""
 }
 
 func CompileRule(rule domain.Rule, vars map[string][]string) ([]domain.CompiledRule, error) {
-	tokens, _, err := validateRuleAndTokens(rule)
+	parsed, err := ParseRule(rule)
 	if err != nil {
 		return nil, err
 	}
+	return parsed.Compile(vars)
+}
 
-	sid := strings.TrimSpace(rule.UserOrGroupSID)
-	if sid == "" {
-		sid = domain.DefaultRuleSID
+func (p ParsedRule) Compile(vars map[string][]string) ([]domain.CompiledRule, error) {
+	rule := p.Rule
+	compile := func(condition domain.RuleCondition, key string) domain.CompiledRule {
+		fullKey := ruleKey(rule.Collection, rule.Action, rule.UserOrGroupSID, rule.ConditionType, key)
+		return domain.CompiledRule{
+			UUID:           uuid.NewSHA1(NoderoNamespaceUUID, []byte(fullKey)),
+			Collection:     rule.Collection,
+			Action:         rule.Action,
+			ConditionType:  rule.ConditionType,
+			Condition:      condition,
+			UserOrGroupSID: rule.UserOrGroupSID,
+			SourceRuleID:   rule.ID,
+			CanonicalKey:   fullKey,
+		}
 	}
 
 	if rule.ConditionType != domain.RuleConditionPath {
-		normCond, condKey := CanonicalizeCondition(rule.ConditionType, rule.Condition)
-		fullKey := ruleKey(rule.Collection, rule.Action, sid, rule.ConditionType, condKey)
-		return []domain.CompiledRule{{
-			UUID:           DeterministicRuleUUID(rule.Collection, rule.Action, sid, rule.ConditionType, condKey),
-			Collection:     rule.Collection,
-			Action:         rule.Action,
-			ConditionType:  rule.ConditionType,
-			Condition:      normCond,
-			UserOrGroupSID: sid,
-			SourceRuleID:   rule.ID,
-			CanonicalKey:   fullKey,
-		}}, nil
+		return []domain.CompiledRule{compile(rule.Condition, conditionKey(rule.ConditionType, rule.Condition))}, nil
 	}
-
-	expanded, err := expandTokens(strings.TrimSpace(rule.Condition.Path.Pattern), tokens, vars)
+	values, err := p.expansionValues(vars)
 	if err != nil {
 		return nil, err
 	}
-
-	out := make([]domain.CompiledRule, 0, len(expanded))
-	seen := make(map[string]struct{}, len(expanded))
-	for _, p := range expanded {
-		normCond, condKey := CanonicalizeCondition(domain.RuleConditionPath, domain.RuleCondition{
-			Path: &domain.RulePathCondition{Pattern: p},
-		})
-		fullKey := ruleKey(rule.Collection, rule.Action, sid, rule.ConditionType, condKey)
-		if _, dup := seen[fullKey]; dup {
-			continue
-		}
-		seen[fullKey] = struct{}{}
-		out = append(out, domain.CompiledRule{
-			UUID:           DeterministicRuleUUID(rule.Collection, rule.Action, sid, rule.ConditionType, condKey),
-			Collection:     rule.Collection,
-			Action:         rule.Action,
-			ConditionType:  rule.ConditionType,
-			Condition:      normCond,
-			UserOrGroupSID: sid,
-			SourceRuleID:   rule.ID,
-			CanonicalKey:   fullKey,
-		})
+	var out []domain.CompiledRule
+	for _, pattern := range p.expandPaths(values) {
+		condition := domain.RuleCondition{Path: &domain.RulePathCondition{Pattern: pattern}}
+		out = append(out, compile(condition, "path:"+strings.ToLower(pattern)))
 	}
-
 	return out, nil
 }
 
 // CompilePolicy builds a deterministic, deduplicated policy for a single device.
-// On CanonicalKey collisions the first enabled rule wins; output is sorted by CanonicalKey.
+// On CanonicalKey collisions the first is_active rule wins; output is sorted by CanonicalKey.
 func CompilePolicy(rules []domain.Rule, vars map[string][]string) ([]domain.CompiledRule, error) {
 	seen := make(map[string]domain.CompiledRule, len(rules))
 
 	for _, rule := range rules {
-		if !rule.Enabled {
+		if !rule.IsActive {
 			continue
 		}
 		compiled, err := CompileRule(rule, vars)
@@ -194,87 +114,95 @@ func CompilePolicy(rules []domain.Rule, vars map[string][]string) ([]domain.Comp
 	return result, nil
 }
 
-func resolveVarValues(name string, vars map[string][]string) ([]string, error) {
-	if builtin, ok := domain.BuiltinVariables[name]; ok {
-		return []string{builtin}, nil
+func NormalizeVariableValues(values []string) []string {
+	unique := make([]string, 0, len(values))
+	seen := make(map[string]struct{}, len(values))
+
+	for _, value := range values {
+		normalized := NormalizeWindowsPath(value)
+		key := strings.ToLower(normalized)
+		if _, ok := seen[key]; ok {
+			continue
+		}
+		seen[key] = struct{}{}
+		unique = append(unique, normalized)
 	}
-	values, ok := vars[name]
-	if !ok || len(values) == 0 {
-		return nil, &domain.UnknownVariableError{Name: name}
+
+	return unique
+}
+
+// CheckExpansion verifies references and the fan-out limit without building paths or UUIDs.
+func (p ParsedRule) CheckExpansion(vars map[string][]string) error {
+	_, err := p.expansionValues(vars)
+	return err
+}
+
+func (p ParsedRule) expansionValues(vars map[string][]string) (map[string][]string, error) {
+	values := make(map[string][]string)
+	total := 1
+	for _, token := range p.tokens {
+		name := token.Name
+		if _, seen := values[name]; seen {
+			continue
+		}
+		if builtin, ok := domain.BuiltinVariables[name]; ok {
+			values[name] = []string{builtin}
+			continue
+		}
+		if len(vars[name]) == 0 {
+			return nil, &domain.UnknownVariableError{Name: name}
+		}
+		values[name] = NormalizeVariableValues(vars[name])
+		if total > domain.MaxTemplateFanOut/len(values[name]) {
+			return nil, templateErrorf("rule expands to more than %d rules (limit %d); narrow the pattern or split variables", domain.MaxTemplateFanOut, domain.MaxTemplateFanOut)
+		}
+		total *= len(values[name])
 	}
 	return values, nil
 }
 
-func expandTokens(pattern string, tokens []VarToken, vars map[string][]string) ([]string, error) {
-	if len(tokens) == 0 {
-		return []string{NormalizeWindowsPath(pattern)}, nil
+// Choose once per name in first-appearance order. Repeated occurrences reuse
+// that choice, while distinct variables form a Cartesian product.
+func (p ParsedRule) expandPaths(values map[string][]string) []string {
+	pattern := p.Rule.Condition.Path.Pattern
+	if len(p.tokens) == 0 {
+		return []string{pattern}
 	}
-
-	segments := make([]string, 0, len(tokens)+1)
-	tokenValues := make([][]string, len(tokens))
-	pos := 0
-	for i, tok := range tokens {
-		segments = append(segments, pattern[pos:tok.Start])
-		vals, err := resolveVarValues(tok.Name, vars)
-		if err != nil {
-			return nil, err
-		}
-		dedup := make([]string, 0, len(vals))
-		seenVal := make(map[string]struct{}, len(vals))
-		for _, v := range vals {
-			trimmed := strings.TrimSpace(v)
-			norm := strings.ToLower(NormalizeWindowsPath(trimmed))
-			if _, exists := seenVal[norm]; exists {
+	var paths []string
+	seen := make(map[string]bool)
+	chosen := make(map[string]string)
+	var expand func(int)
+	expand = func(i int) {
+		for ; i < len(p.tokens); i++ {
+			name := p.tokens[i].Name
+			if _, ok := chosen[name]; ok {
 				continue
 			}
-			seenVal[norm] = struct{}{}
-			dedup = append(dedup, trimmed)
-		}
-		tokenValues[i] = dedup
-		pos = tok.End
-	}
-	segments = append(segments, pattern[pos:])
-
-	// Check before multiplying to avoid int overflow; intentionally conservative (before seenOut dedup).
-	total := 1
-	for _, vals := range tokenValues {
-		if total > domain.MaxTemplateFanOut/len(vals) {
-			return nil, templateErrorf("rule expands to more than %d rules (limit %d); narrow the pattern or split variables", domain.MaxTemplateFanOut, domain.MaxTemplateFanOut)
-		}
-		total *= len(vals)
-	}
-
-	// Second dedup handles distinct combinations collapsing to the same path (e.g. "a\"+"\b" vs "a"+"\b").
-	results := make([]string, 0, total)
-	seenOut := make(map[string]struct{}, total)
-	chosen := make([]string, len(tokens))
-
-	var build func(idx int)
-	build = func(idx int) {
-		if idx == len(tokens) {
-			var b strings.Builder
-			for i := range tokens {
-				b.WriteString(segments[i])
-				b.WriteString(chosen[i])
+			for _, value := range values[name] {
+				chosen[name] = value
+				expand(i + 1)
 			}
-			b.WriteString(segments[len(tokens)])
-			out := NormalizeWindowsPath(b.String())
-			norm := strings.ToLower(out)
-			if _, exists := seenOut[norm]; exists {
-				return
-			}
-			seenOut[norm] = struct{}{}
-			results = append(results, out)
+			delete(chosen, name)
 			return
 		}
-		for _, v := range tokenValues[idx] {
-			chosen[idx] = v
-			build(idx + 1)
+		var b strings.Builder
+		pos := 0
+		for _, token := range p.tokens {
+			b.WriteString(pattern[pos:token.Start])
+			b.WriteString(chosen[token.Name])
+			pos = token.End
+		}
+		b.WriteString(pattern[pos:])
+		// Substitution can introduce adjacent separators at token boundaries.
+		path := NormalizeWindowsPath(b.String())
+		key := strings.ToLower(path)
+		if !seen[key] {
+			seen[key] = true
+			paths = append(paths, path)
 		}
 	}
-	build(0)
-
-	return results, nil
+	expand(0)
+	return paths
 }
 
 // NormalizeWindowsPath trims spaces, normalizes '/' to '\', and collapses inner double backslashes

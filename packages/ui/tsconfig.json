@@ -14,5 +14,6 @@
     "checkJs": true,
     "noEmit": true
   },
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
   "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte", "tests/**/*.ts", "tests/**/*.svelte"]
 }

@@ -8,7 +8,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     errors?: ReadonlyArray<string | { message?: string }>
     attachments?: AttachmentLog
   }

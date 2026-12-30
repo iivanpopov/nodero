@@ -8,7 +8,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     value?: string
     errors?: ReadonlyArray<string | { message?: string }>
     disabled?: boolean

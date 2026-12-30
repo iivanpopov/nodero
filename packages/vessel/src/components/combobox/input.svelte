@@ -16,10 +16,7 @@
 
   const ctx = getComboboxContext()
 
-  const getOptions = () => {
-    const popup = document.querySelector(`#${CSS.escape(ctx.id)}`)
-    return getVisibleEnabledOptions(popup)
-  }
+  const getOptions = () => getVisibleEnabledOptions(ctx.popover.popup ?? null)
 
   const setActive = (option: HTMLElement | undefined) => {
     ctx.activeItemId = option?.id
@@ -67,7 +64,7 @@
     autocapitalize: "none",
     spellcheck: false,
     "aria-autocomplete": "list",
-    "aria-expanded": ctx.open ? "true" : "false",
+    "aria-expanded": ctx.popover.open ? "true" : "false",
     "aria-controls": ctx.listId,
     "aria-activedescendant": ctx.activeItemId,
     oninput: handleInput,

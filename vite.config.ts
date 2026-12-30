@@ -3,14 +3,7 @@ import { oxlint } from "@iivanpopov/oxlint"
 import { rofd } from "@rofd/lint"
 import { defineConfig } from "vite-plus"
 
-const IGNORE_PATTERNS = [
-  "web/generated/**",
-  "desktop/src-tauri/**",
-  "server/**",
-  "master/**",
-  "slave/**",
-  "**/build/**",
-]
+const IGNORE_PATTERNS = ["web/generated/**", "server/**", "master/**", "slave/**", "**/build/**"]
 
 export default defineConfig({
   fmt: oxfmt({
@@ -24,7 +17,7 @@ export default defineConfig({
       ignorePatterns: IGNORE_PATTERNS,
     },
     rofd({
-      files: ["{web,desktop}/src/**/*.{ts,js,svelte}"],
+      files: ["web/src/**/*.{ts,js,svelte}"],
       sveltekit: true,
       overrides: [
         {
@@ -49,7 +42,7 @@ export default defineConfig({
                     message: "Vessel must not depend on the UI package.",
                   },
                   {
-                    regex: "^\\.\\./(?:.*\\/)?(?:packages/ui|ui/src|web|desktop)(?:/|$)",
+                    regex: "^\\.\\./(?:.*\\/)?(?:packages/ui|ui/src|web)(?:/|$)",
                     message: "Vessel must not import from the UI package or applications.",
                   },
                 ],

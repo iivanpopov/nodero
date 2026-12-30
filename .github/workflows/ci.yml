@@ -1,0 +1,208 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      server: ${{ steps.filter.outputs.server }}
+      sql: ${{ steps.filter.outputs.sql }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            server:
+              - "server/**"
+              - ".github/workflows/ci.yml"
+            sql:
+              - "server/**/*.sql"
+              - ".sqlfluff"
+              - ".github/workflows/ci.yml"
+            frontend:
+              - "web/**"
+              - "packages/**"
+              - "package.json"
+              - "pnpm-lock.yaml"
+              - "pnpm-workspace.yaml"
+              - "vite.config.ts"
+              - "stylelint.config.js"
+              - ".github/workflows/ci.yml"
+            rust:
+              - "crates/**"
+              - "master/**"
+              - "slave/**"
+              - "Cargo.toml"
+              - "Cargo.lock"
+              - ".cargo/**"
+              - ".github/workflows/ci.yml"
+
+  server:
+    name: Server (Go)
+    needs: changes
+    if: needs.changes.outputs.server == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: nodero_test
+          POSTGRES_USER: nodero_test
+          POSTGRES_PASSWORD: nodero_test
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U nodero_test -d nodero_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      TEST_POSTGRES_DSN: postgres://nodero_test:nodero_test@127.0.0.1:5434/nodero_test?sslmode=disable&TimeZone=UTC
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: server/go.sum
+
+      - name: Format check
+        run: |
+          unformatted=$(find . -name '*.go' -not -path './internal/core/repository/db/postgres/sqlc/*' -exec gofmt -l {} +)
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Unit tests
+        run: go test -race ./internal/...
+
+      - name: Integration tests
+        run: go test -race -count=1 ./tests/...
+
+      - name: Build
+        run: go build -o /tmp/nodero-api ./cmd/api
+
+  sql:
+    name: SQL lint
+    needs: changes
+    if: needs.changes.outputs.sql == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Lint SQL
+        run: uvx sqlfluff@4.6.1 lint server
+
+  frontend:
+    name: Frontend and packages
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      WEB_PORT: "4173"
+      VITE_BACKEND_URL: http://127.0.0.1:5301
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format, lint, and CSS check
+        run: pnpm check
+
+      - name: Type check (vessel)
+        run: pnpm --filter @iivanpopov/vessel check
+
+      - name: Type check (ui)
+        run: pnpm --filter @nodero/ui check
+
+      - name: Type check (web)
+        run: pnpm --filter web check
+
+      - name: Build (web)
+        run: pnpm --filter web build
+
+      - name: Install Playwright browsers
+        run: pnpm --filter @nodero/ui exec playwright install --with-deps chromium webkit
+
+      - name: Unit tests (vessel)
+        run: pnpm --filter @iivanpopov/vessel test
+
+      - name: Unit tests (ui)
+        run: pnpm --filter @nodero/ui test
+
+      - name: Unit and browser tests (web)
+        run: pnpm --filter web test
+
+  rust:
+    name: Rust workspace
+    needs: changes
+    if: needs.changes.outputs.rust == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install protoc and mingw-w64
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends protobuf-compiler gcc-mingw-w64-x86-64
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: x86_64-pc-windows-gnu
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test compile
+        run: cargo test --no-run --workspace --locked
+
+      - name: Build
+        run: cargo build --workspace --locked

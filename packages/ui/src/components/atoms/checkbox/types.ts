@@ -1,1 +1,1 @@
-export type { CheckboxProps } from "@iivanpopov/vessel"
+export type { CheckboxProps, CheckboxState } from "@iivanpopov/vessel"

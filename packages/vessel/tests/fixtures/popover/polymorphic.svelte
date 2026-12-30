@@ -8,17 +8,17 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     mode?: Popover.Mode
     action?: "toggle" | "show" | "hide"
     side?: Popover.Side
     align?: Popover.Align
-    sideOffset?: number
+    popupStyle?: string
     triggerStyle?: string
     attachments?: AttachmentLog
   }
 
-  let { mode, action, side, align, sideOffset, triggerStyle, attachments }: Props = $props()
+  let { mode, action, side, align, popupStyle, triggerStyle, attachments }: Props = $props()
 
   const attach = $derived(createAttachmentTracker(attachments))
   const apiClass = [SVELTE_API_CLASS, SVELTE_API_CONDITIONAL_CLASS]
@@ -28,7 +28,10 @@
   const descriptionId = `${uid}-description`
 </script>
 
-<div style="display: grid; place-items: center; min-height: 100dvh; padding: 24px;">
+<div
+  data-testid="parent"
+  style="display: grid; place-items: center; min-height: 100dvh; padding: 24px;"
+>
   <Popover.Root {mode}>
     <Popover.Trigger
       {action}
@@ -48,9 +51,8 @@
       aria-describedby={descriptionId}
       {side}
       {align}
-      {sideOffset}
       class={apiClass}
-      style={SVELTE_API_STYLE}
+      style={popupStyle ? `${popupStyle}; ${SVELTE_API_STYLE}` : SVELTE_API_STYLE}
       --test-api-token="popup"
       data-testid="popup"
       {@attach attach("popup")}

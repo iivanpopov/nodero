@@ -1,11 +1,10 @@
 packages:
   - web
-  - desktop
   - packages/*
 
 catalog:
   svelte: ^5.63.0
-  typescript: ^6.0.3
+  typescript: ^7.1.2
   vite-plus: ^1.12.0
 
 overrides:
@@ -25,8 +24,9 @@ minimumReleaseAgeExclude:
   - "@iivanpopov/oxlint@0.3.0"
   - "@kubb/plugin-ts@6.0.15"
   - "@kubb/plugin-valibot@0.4.17"
-  - "@rofd/lint@0.4.0"
-  - "@iivanpopov/arcana@0.1.2"
+  - "@rofd/lint@0.4.0 || 0.5.0 || 0.6.0"
+  - "@rofd/stylelint@0.2.1"
+  - "@iivanpopov/arcana@0.1.2 || 0.3.1 || 0.4.0"
 
 permissions:
   "@iivanpopov/arcana":

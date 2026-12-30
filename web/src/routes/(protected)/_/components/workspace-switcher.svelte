@@ -107,7 +107,7 @@
     font-size: 0.875rem;
     color: var(--foreground);
     text-decoration: none;
-    border-radius: var(--rounded-md);
+    border-radius: var(--radius-md);
 
     :global(.icon) {
       --icon-stroke-width: 1.4;

@@ -28,6 +28,11 @@ describeContract({ default: PopoverDefault, polymorphic: PopoverPolymorphic }, (
 
     await trigger.click()
     await expect.element(popup).toBeVisible()
+    await trigger.click()
+    await expect.element(popup).not.toBeVisible()
+
+    await trigger.click()
+    await expect.element(popup).toBeVisible()
     await page.getByTestId("close").click()
     await expect.element(popup).not.toBeVisible()
   })

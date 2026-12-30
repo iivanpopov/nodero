@@ -8,7 +8,7 @@ import (
 )
 
 func TestIconValidateAndNormalize(t *testing.T) {
-	t.Run("Should accept valid logos and hugeicons icons", func(t *testing.T) {
+	t.Run("accepts valid logos and hugeicons icons", func(t *testing.T) {
 		color := "#34d59a"
 		blend := domain.IconBlendColor
 		mask := domain.IconBlendMask
@@ -27,7 +27,7 @@ func TestIconValidateAndNormalize(t *testing.T) {
 		}
 	})
 
-	t.Run("Should reject invalid icons", func(t *testing.T) {
+	t.Run("rejects invalid icons", func(t *testing.T) {
 		badColor := "#34D59A"
 		shortColor := "#fff"
 		goodColor := "#34d59a"
@@ -53,7 +53,7 @@ func TestIconValidateAndNormalize(t *testing.T) {
 		}
 	})
 
-	t.Run("Should normalize uppercase color, empty color, and default blend", func(t *testing.T) {
+	t.Run("normalizes uppercase color, empty color, and default blend", func(t *testing.T) {
 		upper := " #34D59A "
 		hardLight := domain.IconBlendHardLight
 		ic := domain.Icon{

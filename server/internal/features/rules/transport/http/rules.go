@@ -38,9 +38,10 @@ func (h *RulesHTTPHandler) ListRules(ctx context.Context, req *ListRulesRequest)
 }
 
 type RulePayloadDTO struct {
+	ScheduleInputDTO
 	Name           string                   `json:"name" minLength:"1" maxLength:"128"`
 	Icon           *IconDTO                 `json:"icon,omitempty"`
-	Enabled        *bool                    `json:"enabled,omitempty"`
+	IsActive       *bool                    `json:"is_active,omitempty"`
 	Collection     domain.RuleCollection    `json:"collection" enum:"exe,script,msi,appx"`
 	Action         domain.RuleAction        `json:"action" enum:"allow,deny"`
 	ConditionType  domain.RuleConditionType `json:"condition_type" enum:"path,publisher,hash"`
@@ -50,14 +51,14 @@ type RulePayloadDTO struct {
 }
 
 func payloadToDomain(p RulePayloadDTO) domain.Rule {
-	enabled := true
-	if p.Enabled != nil {
-		enabled = *p.Enabled
+	is_active := true
+	if p.IsActive != nil {
+		is_active = *p.IsActive
 	}
 	return domain.Rule{
 		Name:           p.Name,
 		Icon:           iconToDomain(p.Icon),
-		Enabled:        enabled,
+		IsActive:       is_active,
 		Collection:     p.Collection,
 		Action:         p.Action,
 		ConditionType:  p.ConditionType,
@@ -82,7 +83,7 @@ func (h *RulesHTTPHandler) CreateRule(ctx context.Context, req *CreateRuleReques
 		return nil, response.Error(ctx, err, "unauthorized")
 	}
 
-	created, err := h.service.CreateRule(ctx, req.WorkspaceID, session.UserID, payloadToDomain(req.Body))
+	created, err := h.service.CreateRule(ctx, req.WorkspaceID, session.UserID, payloadToDomain(req.Body), req.Body.input())
 	if err != nil {
 		return nil, ruleHTTPError(ctx, err, "workspace not found", "failed to create rule")
 	}
@@ -102,7 +103,7 @@ func (h *RulesHTTPHandler) UpdateRule(ctx context.Context, req *UpdateRuleReques
 		return nil, response.Error(ctx, err, "unauthorized")
 	}
 
-	updated, err := h.service.UpdateRule(ctx, req.ID, req.WorkspaceID, session.UserID, payloadToDomain(req.Body))
+	updated, err := h.service.UpdateRule(ctx, req.ID, req.WorkspaceID, session.UserID, payloadToDomain(req.Body), req.Body.input())
 	if err != nil {
 		return nil, ruleHTTPError(ctx, err, "rule not found", "failed to update rule")
 	}
@@ -136,7 +137,7 @@ func (h *RulesHTTPHandler) DeleteRule(ctx context.Context, req *DeleteRuleReques
 type PreviewRulePayloadDTO struct {
 	Name           string                   `json:"name,omitempty" maxLength:"128"`
 	Icon           *IconDTO                 `json:"icon,omitempty"`
-	Enabled        *bool                    `json:"enabled,omitempty"`
+	IsActive       *bool                    `json:"is_active,omitempty"`
 	Collection     domain.RuleCollection    `json:"collection" enum:"exe,script,msi,appx"`
 	Action         domain.RuleAction        `json:"action" enum:"allow,deny"`
 	ConditionType  domain.RuleConditionType `json:"condition_type" enum:"path,publisher,hash"`
@@ -146,14 +147,14 @@ type PreviewRulePayloadDTO struct {
 }
 
 func previewPayloadToDomain(p PreviewRulePayloadDTO) domain.Rule {
-	enabled := true
-	if p.Enabled != nil {
-		enabled = *p.Enabled
+	is_active := true
+	if p.IsActive != nil {
+		is_active = *p.IsActive
 	}
 	return domain.Rule{
 		Name:           p.Name,
 		Icon:           iconToDomain(p.Icon),
-		Enabled:        enabled,
+		IsActive:       is_active,
 		Collection:     p.Collection,
 		Action:         p.Action,
 		ConditionType:  p.ConditionType,
@@ -207,6 +208,8 @@ func ruleHTTPError(ctx context.Context, err error, notFoundMsg, fallbackMsg stri
 		return response.Error(ctx, err, unknownVar.Error())
 	}
 	switch {
+	case errors.Is(err, apperr.ErrConflict):
+		return policyError(ctx, err)
 	case errors.Is(err, domain.ErrInvalidIcon):
 		return response.Error(ctx, err, "invalid icon")
 	case errors.Is(err, domain.ErrRuleGroupMissing):

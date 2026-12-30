@@ -20,7 +20,7 @@
         cursor: pointer;
         background: transparent;
         border: 0;
-        border-radius: calc(var(--rounded-md) - 1px);
+        border-radius: var(--radius-sm);
         transition:
           color var(--transition-fast) ease,
           background-color var(--transition-fast) ease;
@@ -35,8 +35,8 @@
         }
 
         &:focus-visible {
-          outline: 2px solid var(--foreground);
-          outline-offset: -2px;
+          outline: var(--focus-outline);
+          outline-offset: 2px;
         }
 
         &[aria-disabled="true"] {

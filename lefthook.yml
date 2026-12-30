@@ -3,8 +3,12 @@ extends:
 
 pre-commit:
   jobs:
+    - name: sql-lint
+      glob: "server/**/*.sql"
+      run: mise run sql-lint
+
     - name: stylelint
-      glob: "{web,desktop,packages/*}/src/**/*.{css,svelte}"
+      glob: "{web,packages/*}/src/**/*.{css,svelte}"
       run: ./node_modules/.bin/stylelint --allow-empty-input --fix {staged_files}
       stage_fixed: true
 
@@ -23,9 +27,9 @@ pre-commit:
             glob: "server/**/*.go"
             run: cd server && go vet ./...
 
-          - name: go-feature-boundaries
+          - name: go-tests
             glob: "server/**/*.go"
-            run: cd server && go test ./internal
+            run: cd server && go test ./internal/...
 
     - name: rust
       group:

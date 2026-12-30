@@ -13,10 +13,10 @@
     :global {
       .nds-table-head {
         padding: var(--spacing-sm) var(--spacing-lg);
-        font-size: var(--typography-sm);
+        font-size: var(--typography-xs);
         font-weight: 500;
         line-height: 1.4;
-        color: var(--muted-foreground);
+        color: var(--subtle-foreground);
         text-align: start;
         text-transform: uppercase;
         letter-spacing: 0.05em;

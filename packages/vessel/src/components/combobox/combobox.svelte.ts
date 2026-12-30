@@ -1,6 +1,8 @@
 import { createContext } from "svelte"
 import { SvelteMap } from "svelte/reactivity"
 
+import type { PopoverRootState } from "../popover/popover.svelte"
+
 export interface ComboboxItemRecord {
   id: string
   value: string
@@ -10,10 +12,9 @@ export interface ComboboxItemRecord {
 }
 
 export interface ComboboxRootStateOptions {
-  readonly id: () => string
+  readonly popover: PopoverRootState
   readonly value: () => string
   readonly setValue: (next: string) => void
-  readonly open: () => boolean
   readonly onValueChange?: (value: string) => void
 }
 
@@ -23,18 +24,17 @@ export class ComboboxRootState {
 
   query = $state("")
   activeItemId = $state<string | undefined>()
-  customTriggerId = $state<string>()
 
   constructor(options: ComboboxRootStateOptions) {
     this.options = options
   }
 
-  get id(): string {
-    return this.options.id()
+  get popover(): PopoverRootState {
+    return this.options.popover
   }
 
-  get triggerId(): string {
-    return this.customTriggerId ?? `${this.id}-trigger`
+  get id(): string {
+    return this.popover.id
   }
 
   get inputId(): string {
@@ -51,10 +51,6 @@ export class ComboboxRootState {
 
   set value(next: string) {
     this.options.setValue(next)
-  }
-
-  get open(): boolean {
-    return this.options.open()
   }
 
   matchesItem = (item: Pick<ComboboxItemRecord, "value" | "label" | "keywords">): boolean => {
@@ -91,13 +87,8 @@ export class ComboboxRootState {
   }
 
   close = ({ restoreFocus = false }: { restoreFocus?: boolean } = {}) => {
-    const popup = document.querySelector<HTMLElement>(`#${CSS.escape(this.id)}`)
-    if (popup?.matches(":popover-open")) {
-      popup.hidePopover()
-    }
-    if (restoreFocus) {
-      document.querySelector<HTMLElement>(`#${CSS.escape(this.triggerId)}`)?.focus()
-    }
+    this.popover.hide()
+    if (restoreFocus) this.popover.trigger?.focus()
   }
 
   select = (nextValue: string) => {

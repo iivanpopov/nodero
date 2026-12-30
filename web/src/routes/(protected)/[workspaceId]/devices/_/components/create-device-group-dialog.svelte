@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as a from "@iivanpopov/arcana"
+  import { createField } from "@iivanpopov/arcana"
   import { Button, Dialog, Field, Spinner } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
 
@@ -16,17 +16,13 @@
 
   let { workspaceId, onCreated }: Props = $props()
 
+  const titleId = $props.id()
+
   let dialog = $state<HTMLDialogElement>()
-  const nameField = new a.Field({ schema: deviceGroupNameSchema })
+  const nameField = createField({ schema: deviceGroupNameSchema })
   const createGroupMutation = createMutation(() =>
     postApiV1WorkspacesWorkspaceIdDeviceGroupsMutationOptions(),
   )
-
-  export const open = () => {
-    nameField.reset("")
-    dialog?.showModal()
-    nameField.focus()
-  }
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
@@ -51,7 +47,11 @@
     await onCreated(String(created.data.id))
   }
 
-  const titleId = $props.id()
+  export const open = () => {
+    nameField.reset("")
+    dialog?.showModal()
+    nameField.focus()
+  }
 </script>
 
 <Dialog.Root>
@@ -86,7 +86,7 @@
             </Dialog.Close>
             <Button
               type="submit"
-              variant="brand"
+              variant="primary"
               class="action"
               aria-disabled={createGroupMutation.isPending ? "true" : undefined}
               aria-busy={createGroupMutation.isPending ? "true" : undefined}

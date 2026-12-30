@@ -13,12 +13,15 @@
     :global {
       .nds-table-root {
         container-type: inline-size;
+        overflow: hidden;
+        background-color: var(--surface);
         border: 1px solid var(--border);
-        border-radius: var(--rounded-lg);
+        border-radius: var(--radius-lg);
 
         &:focus-visible {
-          outline: 2px solid transparent;
-          border-color: var(--foreground);
+          outline: none;
+          border-color: var(--focus-border);
+          box-shadow: var(--focus-ring);
         }
       }
     }

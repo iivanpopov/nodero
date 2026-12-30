@@ -16,7 +16,7 @@
         padding: 3px;
         background-color: var(--background);
         border: 1px solid var(--border);
-        border-radius: var(--rounded-md);
+        border-radius: var(--radius-md);
       }
     }
   }

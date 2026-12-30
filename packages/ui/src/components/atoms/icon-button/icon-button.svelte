@@ -28,7 +28,7 @@
         cursor: pointer;
         background: transparent;
         border: 1px solid transparent;
-        border-radius: var(--rounded-md);
+        border-radius: var(--radius-md);
         transition:
           color var(--transition-fast),
           background-color var(--transition-fast),
@@ -39,6 +39,12 @@
           min-inline-size: var(--control-sm);
           min-block-size: var(--control-sm);
           font-size: var(--icon-sm);
+          border-radius: var(--radius-sm);
+
+          @media (width < 40rem) {
+            min-inline-size: 36px;
+            min-block-size: 36px;
+          }
         }
 
         &[data-size="lg"] {
@@ -48,7 +54,8 @@
         }
 
         &:focus-visible {
-          outline: 2px solid transparent;
+          outline: var(--focus-outline);
+          outline-offset: 2px;
         }
 
         &:disabled {
@@ -73,15 +80,20 @@
           }
         }
 
-        &[data-variant="outline"] {
-          color: var(--foreground);
-          border-color: var(--border);
+        &[data-variant="secondary"] {
+          color: var(--label-foreground);
+          background-color: var(--control);
+          border-color: var(--border-control);
 
           &:focus-visible {
-            border-color: var(--foreground);
+            color: var(--foreground);
+            border-color: var(--focus-border);
+            box-shadow: var(--focus-ring);
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]) {
+            color: var(--foreground);
+            background-color: color-mix(in oklab, var(--foreground) 6%, var(--control));
             border-color: var(--border-highlight);
           }
         }
@@ -92,7 +104,6 @@
           &:focus-visible {
             color: var(--foreground);
             background-color: var(--hover-subtle);
-            border-color: var(--foreground);
           }
 
           &:hover:not(:disabled, [aria-disabled="true"]),

@@ -22,6 +22,24 @@ func (r *RulesRepository) WithinTransaction(ctx context.Context, fn func(ctx con
 	return r.pool.WithinTransaction(ctx, fn)
 }
 
+func (r *RulesRepository) WithinReadSnapshot(ctx context.Context, fn func(context.Context) error) error {
+	return r.pool.WithinReadSnapshot(ctx, fn)
+}
+
+func (r *RulesRepository) IsWorkspaceMember(ctx context.Context, workspaceID, userID int64) (bool, error) {
+	opCtx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+
+	ok, err := r.queries(opCtx).IsWorkspaceMember(opCtx, sqlc.IsWorkspaceMemberParams{
+		WorkspaceID: workspaceID,
+		UserID:      userID,
+	})
+	if err != nil {
+		return false, fmt.Errorf("check workspace member: %w", r.mapError(err))
+	}
+	return ok, nil
+}
+
 func (r *RulesRepository) queries(ctx context.Context) *sqlc.Queries {
 	return sqlc.New(r.pool.Executor(ctx))
 }

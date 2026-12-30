@@ -8,7 +8,7 @@
     SVELTE_API_STYLE,
   } from "../../contract"
 
-  export interface Props {
+  interface Props {
     closedby?: "closerequest" | "none"
     onConfirm?: () => void
     attachments?: AttachmentLog

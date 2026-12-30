@@ -1,4 +1,5 @@
-import { expect, it } from "vite-plus/test"
+import { on } from "svelte/events"
+import { expect, it, vi } from "vite-plus/test"
 import { page, userEvent } from "vite-plus/test/browser"
 
 import type { AttachmentLog } from "../../../tests/contract"
@@ -7,6 +8,7 @@ import {
   expectAttachmentsCleared,
   expectSvelteApi,
 } from "../../../tests/contract"
+import PopoverApi from "../../../tests/fixtures/popover/api.svelte"
 import PopoverBare from "../../../tests/fixtures/popover/bare.svelte"
 import PopoverDefault from "../../../tests/fixtures/popover/default.svelte"
 import PopoverPair from "../../../tests/fixtures/popover/pair.svelte"
@@ -40,6 +42,24 @@ describeContract({ default: PopoverDefault, polymorphic: PopoverPolymorphic }, (
 
     await page.getByTestId("close").click()
     await expect.element(popup).not.toBeVisible()
+  })
+
+  it("Should isolate trigger and popup events from the parent", async () => {
+    render(component)
+    const trigger = page.getByTestId("trigger")
+    const popup = page.getByTestId("popup")
+    const onEvent = vi.fn()
+    const parent = page.getByTestId("parent").element()
+    // WHY: Svelte delegates these events to the root, so the parent must use the same dispatch order.
+    for (const type of ["pointerdown", "mousedown", "click"]) {
+      on(parent, type, onEvent)
+    }
+
+    await trigger.click()
+    await expect.element(popup).toBeVisible()
+    await page.getByTestId("close").click()
+    await expect.element(popup).not.toBeVisible()
+    expect(onEvent).not.toHaveBeenCalled()
   })
 
   it("Should stay open on repeated clicks when action is show", async () => {
@@ -76,7 +96,11 @@ describeContract({ default: PopoverDefault, polymorphic: PopoverPolymorphic }, (
   })
 
   it("Should position below the trigger aligned to the start with custom offset", async () => {
-    render(component, { side: "bottom", align: "start", sideOffset: 12 })
+    render(component, {
+      side: "bottom",
+      align: "start",
+      popupStyle: "--vessel-popover-offset: 12px",
+    })
     await page.getByTestId("trigger").click()
     await expect.element(page.getByTestId("popup")).toBeVisible()
 
@@ -159,7 +183,10 @@ describeContract({ default: PopoverDefault, polymorphic: PopoverPolymorphic }, (
 
   it("Should support class, style, --style-props, and @attach on every part", async () => {
     const attachments: AttachmentLog = {}
-    const mounted = render(component, { sideOffset: 10, attachments })
+    const mounted = render(component, {
+      popupStyle: "--vessel-popover-offset: 10px",
+      attachments,
+    })
 
     await page.getByTestId("trigger").click()
     await expect.element(page.getByTestId("popup")).toBeVisible()
@@ -177,6 +204,29 @@ describeContract({ default: PopoverDefault, polymorphic: PopoverPolymorphic }, (
     mounted.unmount()
     expectAttachmentsCleared(parts, attachments)
   })
+})
+
+it("Should control a popup without a declarative trigger and forward native toggles", async () => {
+  const ontoggle = vi.fn<(event: ToggleEvent) => void>()
+  render(PopoverApi, { ontoggle })
+  const popup = page.getByTestId("popup")
+
+  await page.getByTestId("show").click()
+  await page.getByTestId("show").click()
+  await expect.element(popup).toHaveAttribute("data-open")
+  await page.getByTestId("toggle").click()
+  await expect.element(popup).not.toHaveAttribute("data-open")
+  await page.getByTestId("toggle").click()
+  await expect.element(popup).toHaveAttribute("data-open")
+  await page.getByTestId("hide").click()
+  await expect.element(popup).not.toHaveAttribute("data-open")
+  await expect.element(popup).not.toBeVisible()
+  expect(ontoggle.mock.calls.map(([event]) => event.newState)).toEqual([
+    "open",
+    "closed",
+    "open",
+    "closed",
+  ])
 })
 
 it("Should close the first auto popover when another auto popover opens", async () => {

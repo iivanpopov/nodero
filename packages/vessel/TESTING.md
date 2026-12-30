@@ -19,7 +19,11 @@ Place paired fixtures under `tests/fixtures/<component>/`:
 - `polymorphic.svelte` — renders every polymorphic part through `{#snippet render(props)}` using alternate tags where valid (e.g. `<a>`, `<section>`, `<li>`, `<textarea>`, `<h2>`, `<div>`).
 - Additional single-purpose fixtures (`bare.svelte`, `form.svelte`, `pair.svelte`, `button-typography.svelte`) live beside them when a scenario tests a separate structure.
 
-Both `default.svelte` and `polymorphic.svelte` export the same `Props` interface (including `attachments?: AttachmentLog`) and expose the same `data-testid` attributes so `describeContract` type-checks parity at compile time. Pass the Svelte API props from `tests/contract.ts` on **every DOM-rendering component and sub-component** in both fixtures:
+Keep each fixture's `Props` interface local to its `<script lang="ts">` block and use it to type `$props()`. Do not export it.
+
+Give `default.svelte` and `polymorphic.svelte` matching props (including `attachments?: AttachmentLog`) and the same `data-testid` attributes. `describeContract` infers the shared props from the component types through `Component<Props>`.
+
+Pass the Svelte API props from `tests/contract.ts` on **every DOM-rendering component and sub-component** in both fixtures.
 
 - `class={[SVELTE_API_CLASS, SVELTE_API_CONDITIONAL_CLASS]}`
 - `style={SVELTE_API_STYLE}`

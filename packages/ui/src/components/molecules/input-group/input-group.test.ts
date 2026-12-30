@@ -6,6 +6,7 @@ import {
   describeContract,
   expectAttachmentsCleared,
   expectSvelteApi,
+  resolveToken,
 } from "../../../../tests/contract"
 import InputGroupDefault from "../../../../tests/fixtures/input-group/default.svelte"
 import InputGroupPolymorphic from "../../../../tests/fixtures/input-group/polymorphic.svelte"
@@ -15,7 +16,7 @@ const INPUT_GROUP_PARTS = ["group", "addon", "control", "text"] as const
 
 describeContract(
   { default: InputGroupDefault, polymorphic: InputGroupPolymorphic },
-  ({ component }) => {
+  ({ component, mode }) => {
     it("Should expose group semantics, nds classes, and allow typing", async () => {
       render(component)
 
@@ -29,12 +30,26 @@ describeContract(
       expect(addon.classList.contains("nds-input-group-addon")).toBe(true)
       expect(control.classList.contains("nds-input-group-control")).toBe(true)
       expect(text.classList.contains("nds-input-group-text")).toBe(true)
-      expect(Object.hasOwn(text.dataset, "mono")).toBe(true)
-      expect(Object.hasOwn(text.dataset, "selectable")).toBe(true)
 
       await page.getByTestId("control").click()
       await userEvent.keyboard("nodero")
       expect(control.value).toBe("nodero")
+    })
+
+    it("Should use monospace and select the entire value only for code", async () => {
+      render(component)
+
+      const text = page.getByTestId("text")
+      const style = getComputedStyle(text.element())
+      const mono = resolveToken("fontFamily", "--font-mono")
+      if (mode === "polymorphic") {
+        expect(style.fontFamily).toBe(mono)
+        await text.click()
+        expect(window.getSelection()?.toString()).toBe(".local")
+      } else {
+        expect(style.fontFamily).not.toBe(mono)
+        expect(style.userSelect).not.toBe("all")
+      }
     })
 
     it("Should reflect invalid and disabled states on the group root", () => {

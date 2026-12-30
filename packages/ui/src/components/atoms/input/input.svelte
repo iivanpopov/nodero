@@ -7,7 +7,7 @@
   let {
     value = $bindable(""),
     size = "md",
-    variant = "outline",
+    variant = "default",
     type = "text",
     render,
     ...external
@@ -39,9 +39,9 @@
       font-size: var(--control-font);
       line-height: 1.5;
       color: var(--foreground);
-      background-color: var(--background);
-      border: 1px solid var(--border);
-      border-radius: var(--rounded-md);
+      background-color: var(--control);
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius-md);
       transition:
         border-color var(--transition-fast),
         background-color var(--transition-fast);
@@ -59,17 +59,18 @@
       &[data-size="lg"] {
         min-block-size: var(--control-lg);
         padding-inline: var(--spacing-lg);
-        font-size: var(--typography-md);
+        font-size: var(--control-font);
       }
 
       &:hover:not(:disabled, [aria-disabled="true"], :focus-visible) {
         border-color: var(--border-highlight);
       }
 
+      &:focus,
       &:focus-visible {
-        outline: 2px solid transparent;
-        background-color: var(--hover-subtle);
-        border-color: var(--foreground);
+        outline: none;
+        border-color: var(--focus-border);
+        box-shadow: var(--focus-ring);
       }
 
       &:user-invalid,
@@ -81,9 +82,11 @@
         background-color: transparent;
         border-color: transparent;
 
+        &:focus,
         &:focus-visible {
           background-color: var(--hover-subtle);
-          border-color: var(--foreground);
+          border-color: var(--focus-border);
+          box-shadow: var(--focus-ring);
         }
 
         &:user-invalid,

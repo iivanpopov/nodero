@@ -8,7 +8,6 @@ export type TooltipPlacement = "top" | "bottom"
 export interface TooltipRootProps {
   id?: string
   hideDelay?: number
-  offset?: number
   children?: Snippet
 }
 

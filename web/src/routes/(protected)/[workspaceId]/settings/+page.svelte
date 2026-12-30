@@ -38,16 +38,33 @@
 </svelte:head>
 
 <div class="root">
+  <header class="header">
+    <Typography variant="heading">
+      {#snippet render(props)}
+        <h1 {...props}>Workspace</h1>
+      {/snippet}
+    </Typography>
+    <p class="subtitle">Manage workspace identity and lifecycle settings.</p>
+  </header>
+
   <section class="section">
     <Typography variant="body">
       {#snippet render(props)}
-        <h2 {...props}>Workspace</h2>
+        <h2 {...props}>Workspace details</h2>
       {/snippet}
     </Typography>
 
     {#key activeWorkspace.id}
       <RenameWorkspaceForm workspace={activeWorkspace} onRenamed={handleRenamed} />
     {/key}
+  </section>
+
+  <section class="section" data-divider>
+    <Typography variant="body">
+      {#snippet render(props)}
+        <h2 {...props}>Danger zone</h2>
+      {/snippet}
+    </Typography>
 
     <div class="item">
       <div class="heading">
@@ -69,10 +86,26 @@
     gap: var(--spacing-2xl);
   }
 
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  .subtitle {
+    font-size: var(--typography-sm);
+    color: var(--muted-foreground);
+  }
+
   .section {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-lg);
+    gap: var(--spacing-md);
+
+    &[data-divider] {
+      padding-block-start: var(--spacing-xl);
+      border-block-start: 1px solid var(--border);
+    }
   }
 
   .item {
@@ -90,18 +123,18 @@
   }
 
   .label {
-    font-size: 0.875rem;
+    font-size: var(--typography-sm);
     font-weight: 500;
     line-height: 1.4;
-    color: var(--foreground);
+    color: var(--label-foreground);
   }
 
   .description {
     max-width: 60ch;
     font-size: var(--typography-sm);
+    font-weight: 400;
     line-height: 1.5;
     color: var(--muted-foreground);
-    letter-spacing: 0.01em;
     text-wrap: pretty;
   }
 

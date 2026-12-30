@@ -26,7 +26,7 @@ it("Should toggle checked state on click and Space key", async () => {
 })
 
 it("Should reflect indeterminate state and clear it when clicked", async () => {
-  render(CheckboxDefault, { indeterminate: true })
+  render(CheckboxDefault, { checked: "indeterminate" })
 
   const box = page.getByRole("checkbox", { name: "Enable rule group" })
   const input = box.element() as HTMLInputElement
@@ -40,7 +40,7 @@ it("Should reflect indeterminate state and clear it when clicked", async () => {
 
 it("Should ignore click and keyboard activation when aria-disabled", async () => {
   const onChange = vi.fn()
-  render(CheckboxDefault, { ariaDisabled: true, indeterminate: true, onChange })
+  render(CheckboxDefault, { ariaDisabled: true, checked: "indeterminate", onChange })
 
   const box = page.getByRole("checkbox", { name: "Enable rule group" })
   const input = box.element() as HTMLInputElement

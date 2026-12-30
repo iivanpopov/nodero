@@ -37,6 +37,8 @@ func TestHTTPDTOTagsMatchDomainLimits(t *testing.T) {
 		{"PreviewRulePayloadDTO.Name", reflect.TypeFor[ruleshttp.PreviewRulePayloadDTO](), []string{"Name"}, "maxLength", domain.MaxRuleNameLen},
 		{"PreviewRulePayloadDTO.UserOrGroupSID", reflect.TypeFor[ruleshttp.PreviewRulePayloadDTO](), []string{"UserOrGroupSID"}, "maxLength", domain.MaxRuleSIDLen},
 
+		{"SchedulePayloadDTO.Name", reflect.TypeFor[ruleshttp.SchedulePayloadDTO](), []string{"Name"}, "maxLength", domain.MaxScheduleNameLen},
+		{"SchedulePayloadDTO.Timezone", reflect.TypeFor[ruleshttp.SchedulePayloadDTO](), []string{"Timezone"}, "maxLength", domain.MaxTimezoneLen},
 		{"CreateVariableRequest.Body.Name", reflect.TypeFor[ruleshttp.CreateVariableRequest](), []string{"Body", "Name"}, "maxLength", domain.MaxVariableNameLen},
 		{"CreateVariableRequest.Body.Values", reflect.TypeFor[ruleshttp.CreateVariableRequest](), []string{"Body", "Values"}, "maxItems", domain.MaxTemplateFanOut},
 		{"CreateVariableRequest.Body.Values", reflect.TypeFor[ruleshttp.CreateVariableRequest](), []string{"Body", "Values"}, "maxLength", domain.MaxVariableValueLen},

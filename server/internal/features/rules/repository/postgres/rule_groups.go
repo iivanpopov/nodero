@@ -55,8 +55,8 @@ func (r *RulesRepository) GetRuleGroupTree(ctx context.Context, workspaceID int6
 	return out, nil
 }
 
-func (r *RulesRepository) CreateRuleGroup(ctx context.Context, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, enabled bool) (*domain.RuleGroup, error) {
-	rawIcon, err := marshalIcon(icon)
+func (r *RulesRepository) CreateRuleGroup(ctx context.Context, workspaceID, userID int64, input domain.RuleGroup) (*domain.RuleGroup, error) {
+	rawIcon, err := marshalIcon(input.Icon)
 	if err != nil {
 		return nil, err
 	}
@@ -64,12 +64,14 @@ func (r *RulesRepository) CreateRuleGroup(ctx context.Context, workspaceID, user
 	defer cancel()
 
 	row, err := r.queries(opCtx).CreateRuleGroup(opCtx, sqlc.CreateRuleGroupParams{
-		ID:       workspaceID,
-		ParentID: parentID,
-		Name:     name,
-		Icon:     rawIcon,
-		Enabled:  enabled,
-		UserID:   userID,
+		ScheduleID:    input.Schedule.ScheduleID(),
+		ClearSchedule: input.Schedule.AlwaysOn(),
+		ID:            workspaceID,
+		ParentID:      input.ParentID,
+		Name:          input.Name,
+		Icon:          rawIcon,
+		IsActive:      input.IsActive,
+		UserID:        userID,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create rule group: %w", r.mapError(err))
@@ -81,8 +83,8 @@ func (r *RulesRepository) CreateRuleGroup(ctx context.Context, workspaceID, user
 	return &group, nil
 }
 
-func (r *RulesRepository) UpdateRuleGroup(ctx context.Context, id, workspaceID, userID int64, parentID *int64, name string, icon *domain.Icon, enabled bool) (*domain.RuleGroup, error) {
-	rawIcon, err := marshalIcon(icon)
+func (r *RulesRepository) UpdateRuleGroup(ctx context.Context, id, workspaceID, userID int64, input domain.RuleGroup, isActive *bool, setSchedule bool) (*domain.RuleGroup, error) {
+	rawIcon, err := marshalIcon(input.Icon)
 	if err != nil {
 		return nil, err
 	}
@@ -90,13 +92,16 @@ func (r *RulesRepository) UpdateRuleGroup(ctx context.Context, id, workspaceID, 
 	defer cancel()
 
 	row, err := r.queries(opCtx).UpdateRuleGroup(opCtx, sqlc.UpdateRuleGroupParams{
-		ParentID:    parentID,
-		Name:        name,
-		Icon:        rawIcon,
-		Enabled:     enabled,
-		ID:          id,
-		WorkspaceID: workspaceID,
-		UserID:      userID,
+		ScheduleID:    input.Schedule.ScheduleID(),
+		ClearSchedule: input.Schedule.AlwaysOn(),
+		SetSchedule:   setSchedule,
+		ParentID:      input.ParentID,
+		Name:          input.Name,
+		Icon:          rawIcon,
+		IsActive:      isActive,
+		ID:            id,
+		WorkspaceID:   workspaceID,
+		UserID:        userID,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("update rule group: %w", r.mapError(err))
@@ -123,5 +128,20 @@ func (r *RulesRepository) DeleteRuleGroups(ctx context.Context, workspaceID int6
 	if err != nil {
 		return 0, fmt.Errorf("delete rule groups: %w", r.mapError(err))
 	}
+	if err := q.DeleteBindingsForRuleGroups(opCtx, ids); err != nil {
+		return 0, fmt.Errorf("delete group bindings: %w", r.mapError(err))
+	}
 	return rows, nil
+}
+
+func (r *RulesRepository) SetRuleGroupActive(ctx context.Context, workspaceID, userID, id int64, active bool) error {
+	ctx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+	_, err := r.queries(ctx).SetRuleGroupActive(ctx, sqlc.SetRuleGroupActiveParams{
+		WorkspaceID: workspaceID, UserID: userID, ID: id, IsActive: active,
+	})
+	if err != nil {
+		return r.mapError(err)
+	}
+	return nil
 }
