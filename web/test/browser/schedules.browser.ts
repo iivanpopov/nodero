@@ -191,6 +191,44 @@ test("Should send clear_schedule true without schedule_id when selecting always 
   await expect(page.getByRole("button", { name: "Apply" })).toBeHidden()
 })
 
+test("Should send only is_active true when resetting rule group schedule to default", async ({
+  page,
+}) => {
+  await mockResponse(page, {
+    path: `${BASE}/rule-groups`,
+    body: [{ id: 1, workspace_id: 1, name: "Browsers", is_active: true, clear_schedule: true }],
+  })
+  await page.goto("/1/rules")
+  await page.getByRole("button", { name: "Policy for Browsers" }).click()
+  await page.getByRole("button", { name: "Schedule", exact: true }).click()
+  await page.getByRole("option", { name: "Use default schedule" }).click()
+
+  const path = `${BASE}/rule-groups/1/policy`
+  await mockResponse(page, { path, method: "PUT", status: 204 })
+  const [req] = await Promise.all([
+    waitRequest(page, { path, method: "PUT" }),
+    page.getByRole("button", { name: "Apply" }).click(),
+  ])
+  expect(req.postDataJSON()).toEqual({ is_active: true })
+  await expect(page.getByRole("button", { name: "Apply" })).toBeHidden()
+})
+
+test("Should toggle a rule group globally via PUT /rule-groups/{id}/policy", async ({ page }) => {
+  await mockResponse(page, {
+    path: `${BASE}/rule-groups`,
+    body: [{ id: 1, workspace_id: 1, name: "Browsers", is_active: true, schedule_id: 4 }],
+  })
+  await page.goto("/1/rules")
+
+  const path = `${BASE}/rule-groups/1/policy`
+  await mockResponse(page, { path, method: "PUT", status: 204 })
+  const [req] = await Promise.all([
+    waitRequest(page, { path, method: "PUT" }),
+    page.getByRole("switch", { name: "Toggle Browsers" }).click(),
+  ])
+  expect(req.postDataJSON()).toEqual({ is_active: false })
+})
+
 test("Should hide schedule selector when rule group is inactive", async ({ page }) => {
   await mockResponse(page, {
     path: `${BASE}/rule-groups`,

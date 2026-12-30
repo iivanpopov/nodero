@@ -6,11 +6,11 @@
   import type { RuleDTO, RuleGroupDTO, ScheduleDTO } from "#api"
   import {
     getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions,
-    patchApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationOptions,
     patchApiV1WorkspacesWorkspaceIdRulesIdMutationOptions,
   } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
+  import { saveRuleGroupPolicy } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
 
   import { buildRuleTree, collectMatchingRuleGroups } from "../lib/rule-tree.ts"
   import RuleRow from "./rule-row.svelte"
@@ -42,9 +42,6 @@
 
   const schedulesQuery = createQuery(() =>
     getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions({ path: { workspace_id: workspaceId } }),
-  )
-  const updateGroupMutation = createMutation(() =>
-    patchApiV1WorkspacesWorkspaceIdRuleGroupsIdMutationOptions(),
   )
   const updateRuleMutation = createMutation(() =>
     patchApiV1WorkspacesWorkspaceIdRulesIdMutationOptions(),
@@ -108,22 +105,12 @@
                 },
               }),
             )
-          : await toResult(
-              updateGroupMutation.mutateAsync({
-                path,
-                body: {
-                  name: item.name,
-                  parent_id: item.parent_id,
-                  icon: item.icon,
-                  is_active: enabled,
-                },
-              }),
-            )
+          : await toResult(saveRuleGroupPolicy(workspaceId, item.id, enabled))
       if (!result.ok) {
         toggleError = formatApiError(result.error, `Failed to update ${item.name}.`)
         return
       }
-      input.checked = result.data.is_active
+      input.checked = enabled
       await onChanged()
     } catch (error) {
       toggleError = formatApiError(error, "Failed to refresh rules.")

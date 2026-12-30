@@ -408,6 +408,33 @@ func TestDeleteBindingsForRuleSoftDeletesGroupAndDeviceRules(t *testing.T) {
 	}
 }
 
+func TestDeleteBindingsForRuleGroupsSoftDeletesBothTables(t *testing.T) {
+	f := setupPolicyTest(t)
+	ctx := t.Context()
+	exec := f.pool.Executor(ctx)
+
+	if _, err := exec.Exec(ctx, `INSERT INTO device_group_rule_groups (device_group_id, rule_group_id, override) VALUES ($1, $2, 'on')`, f.deviceGroupID, f.ruleGroupID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := exec.Exec(ctx, `INSERT INTO device_rule_groups (device_id, rule_group_id, override) VALUES ($1, $2, 'off')`, f.deviceID, f.ruleGroupID); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := sqlc.New(exec).DeleteBindingsForRuleGroups(ctx, []int64{f.ruleGroupID}); err != nil {
+		t.Fatalf("DeleteBindingsForRuleGroups: %v", err)
+	}
+
+	for _, table := range []string{"device_group_rule_groups", "device_rule_groups"} {
+		var activeCount int
+		if err := exec.QueryRow(ctx, `SELECT COUNT(*) FROM `+table+` WHERE rule_group_id = $1 AND deleted_at IS NULL`, f.ruleGroupID).Scan(&activeCount); err != nil {
+			t.Fatal(err)
+		}
+		if activeCount != 0 {
+			t.Fatalf("%s expected 0 active bindings, got %d", table, activeCount)
+		}
+	}
+}
+
 func TestListBindingsLoadsGroupRulesForBothScopes(t *testing.T) {
 	f := setupPolicyTest(t)
 	ctx := t.Context()

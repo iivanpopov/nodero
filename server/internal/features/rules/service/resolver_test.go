@@ -266,6 +266,49 @@ func TestDeviceGroupRuleOverrides(t *testing.T) {
 			}
 		})
 	}
+	t.Run("should allow direct device or device-group override on a rule with no groups", func(t *testing.T) {
+		ungrouped := []domain.Rule{{ID: 99, IsActive: true}}
+		for _, tt := range []struct {
+			name      string
+			forDevice bool
+			bindings  domain.Bindings
+			want      domain.PolicyReason
+		}{
+			{
+				name:     "device-group on",
+				bindings: domain.Bindings{GroupRules: map[int64]domain.Binding{99: on}},
+				want:     domain.PolicyActive,
+			},
+			{
+				name:      "device on beats device-group off",
+				forDevice: true,
+				bindings: domain.Bindings{
+					GroupRules: map[int64]domain.Binding{99: off},
+					Rules:      map[int64]domain.Binding{99: on},
+				},
+				want: domain.PolicyActive,
+			},
+			{
+				name: "unbound",
+				want: domain.PolicyNotAttached,
+			},
+		} {
+			t.Run(tt.name, func(t *testing.T) {
+				resolver := policyResolver{bindings: tt.bindings, forDevice: tt.forDevice}
+				policy, selected := resolver.resolve(groups, ungrouped)
+				if len(policy.Rules) != 1 || policy.Rules[0].GroupID != 0 {
+					t.Fatalf("expected single virtual-root state, got %+v", policy.Rules)
+				}
+				state := policy.Rules[0].State
+				if state.Reason != tt.want || state.Active != (tt.want == domain.PolicyActive) {
+					t.Fatalf("expected %s, got %+v", tt.want, state)
+				}
+				if (len(selected) == 1) != state.Active {
+					t.Fatalf("unexpected selected rules: %+v", selected)
+				}
+			})
+		}
+	})
 }
 
 func TestScheduleClearAndIsolation(t *testing.T) {
