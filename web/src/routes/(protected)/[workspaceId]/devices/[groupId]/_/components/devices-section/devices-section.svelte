@@ -1,8 +1,25 @@
 <script lang="ts">
-  import { Badge, Code, Drawer, Empty, Table, Typography } from "@nodero/ui"
+  import {
+    Badge,
+    Button,
+    Code,
+    Drawer,
+    Empty,
+    IconButton,
+    Table,
+    Tooltip,
+    Typography,
+  } from "@nodero/ui"
+
+  import IconCalendar from "~icons/hugeicons/calendar-03"
 
   import type { DeviceDTO } from "#api"
-  import PolicyGroupsPopover from "#routes/(protected)/[workspaceId]/_/components/policy-groups-popover.svelte"
+  import {
+    PolicyPopover,
+    PolicyTree,
+    deviceGroupPolicy,
+    devicePolicy,
+  } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
 
   import DeviceDetailPanel from "./components/device-detail-panel.svelte"
   import { formatRelativeTime, formatShortUuid } from "./lib/format-device.ts"
@@ -73,7 +90,16 @@
             <h2 {...props}>Devices</h2>
           {/snippet}
         </Typography>
-        <PolicyGroupsPopover {workspaceId} scope="device-group" id={groupId} name="Group rules" />
+        <PolicyPopover title="Group rules">
+          {#snippet trigger(props)}
+            <Button {...props} variant="secondary" size="sm" class="trigger">
+              <IconCalendar data-icon />Manage rules
+            </Button>
+          {/snippet}
+          <PolicyTree.Root policy={deviceGroupPolicy(workspaceId, groupId)}>
+            <PolicyTree.List />
+          </PolicyTree.Root>
+        </PolicyPopover>
       </div>
 
       {#if devices.length === 0}
@@ -131,12 +157,26 @@
                     {/if}
                   </Table.Cell>
                   <Table.Cell align="end" class="cell-policy">
-                    <PolicyGroupsPopover
-                      {workspaceId}
-                      scope="device"
-                      id={device.id}
-                      name={device.note || formatShortUuid(device.device_id)}
-                    />
+                    <PolicyPopover title={device.note || formatShortUuid(device.device_id)}>
+                      {#snippet trigger(props)}
+                        <Tooltip.Trigger content="Manage rules">
+                          {#snippet render(tooltipProps)}
+                            <IconButton
+                              {...props}
+                              {...tooltipProps}
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Policy for ${device.note || formatShortUuid(device.device_id)}`}
+                            >
+                              <IconCalendar />
+                            </IconButton>
+                          {/snippet}
+                        </Tooltip.Trigger>
+                      {/snippet}
+                      <PolicyTree.Root policy={devicePolicy(workspaceId, device.id)}>
+                        <PolicyTree.List />
+                      </PolicyTree.Root>
+                    </PolicyPopover>
                   </Table.Cell>
                 </Table.Row>
               {/each}
@@ -199,6 +239,11 @@
     gap: var(--spacing-lg);
     align-items: center;
     justify-content: space-between;
+
+    :global(.trigger) {
+      flex: none;
+      inline-size: fit-content;
+    }
   }
 
   .layout {

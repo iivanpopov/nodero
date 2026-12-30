@@ -13,12 +13,12 @@
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
   import ScheduleTimeline from "#routes/(protected)/[workspaceId]/_/components/schedule-timeline.svelte"
-  import { refreshSchedules } from "#routes/(protected)/[workspaceId]/_/lib/policy.ts"
   import {
     describeDays,
     describeSlotSummary,
     groupSlotsByDays,
   } from "#routes/(protected)/[workspaceId]/_/lib/schedule.ts"
+  import { refreshSchedules } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
 
   import ScheduleEditor from "./schedule-editor.svelte"
 

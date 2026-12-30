@@ -156,17 +156,13 @@ test("Should apply a schedule to a rule group", async ({ page }) => {
   await page.getByRole("option", { name: /Morning/ }).click()
   await trigger.hover()
   await expect(tooltip).toBeHidden()
-  const path = `${BASE}/policies/rule-group/1`
+  const path = `${BASE}/rule-groups/1/policy`
   await mockResponse(page, { path, method: "PUT", status: 204 })
   await Promise.all([
     waitRequest(page, {
       path,
       method: "PUT",
-      body: {
-        target: "group",
-        target_id: 1,
-        binding: { override: "on", schedule_id: 4 },
-      },
+      body: { is_active: true, schedule_id: 4 },
     }),
     page.getByRole("button", { name: "Apply" }).click(),
   ])
@@ -174,6 +170,36 @@ test("Should apply a schedule to a rule group", async ({ page }) => {
   await expect(trigger).toBeFocused()
   await expect(tooltip).toBeHidden()
   expect(await page.pageErrors()).toEqual([])
+})
+
+test("Should send clear_schedule true without schedule_id when selecting always on", async ({
+  page,
+}) => {
+  await page.goto("/1/rules")
+  await page.getByRole("button", { name: "Policy for Browsers" }).click()
+  await page.getByRole("button", { name: "Schedule", exact: true }).click()
+  await page.getByRole("option", { name: "Always on (24/7)" }).click()
+  await expect(page.getByText("Runs 24/7 (ignores inherited schedule).")).toBeVisible()
+
+  const path = `${BASE}/rule-groups/1/policy`
+  await mockResponse(page, { path, method: "PUT", status: 204 })
+  const [req] = await Promise.all([
+    waitRequest(page, { path, method: "PUT" }),
+    page.getByRole("button", { name: "Apply" }).click(),
+  ])
+  expect(req.postDataJSON()).toEqual({ is_active: true, clear_schedule: true })
+  await expect(page.getByRole("button", { name: "Apply" })).toBeHidden()
+})
+
+test("Should hide schedule selector when rule group is inactive", async ({ page }) => {
+  await mockResponse(page, {
+    path: `${BASE}/rule-groups`,
+    body: [{ id: 1, workspace_id: 1, name: "Browsers", is_active: false }],
+  })
+  await page.goto("/1/rules")
+  await page.getByRole("button", { name: "Policy for Browsers" }).click()
+  await expect(page.getByRole("button", { name: "Schedule", exact: true })).toHaveCount(0)
+  await expect(page.getByText("Enable this rule group to assign a schedule.")).toBeVisible()
 })
 
 test("Should keep other weekdays when regenerating Monday", async ({ page }) => {

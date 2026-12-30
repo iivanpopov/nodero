@@ -7,9 +7,8 @@
   import IconPlus from "~icons/hugeicons/plus-sign"
 
   import type { RuleDTO, RuleGroupDTO, ScheduleDTO } from "#api"
-  import { PolicyPicker } from "#routes/(protected)/[workspaceId]/_/components/policy-picker/index.ts"
   import TreeRow from "#routes/(protected)/[workspaceId]/_/components/tree-row.svelte"
-  import { describeSchedule } from "#routes/(protected)/[workspaceId]/_/lib/schedule.ts"
+  import { RuleGroupPolicyPicker } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
 
   import type { RuleGroupNode } from "../lib/rule-tree.ts"
   import RuleRow from "./rule-row.svelte"
@@ -52,7 +51,8 @@
     onChanged,
   }: Props = $props()
 
-  const getSchedule = (scheduleId?: number) => (scheduleId ? schedules.get(scheduleId) : undefined)
+  const getSchedule = (scheduleId?: number, isCleared?: boolean) =>
+    isCleared || !scheduleId ? undefined : schedules.get(scheduleId)
 
   const hasContent = (node: RuleGroupNode) => node.children.length > 0 || node.rules.length > 0
 
@@ -119,21 +119,11 @@
         </Tooltip.Trigger>
       </div>
 
-      {const schedule = $derived(getSchedule(node.group.schedule_id))}
-      <div class="policy" data-reveal={!schedule ? "" : undefined}>
-        <PolicyPicker
+      <div class="policy">
+        <RuleGroupPolicyPicker
           {workspaceId}
-          scope="rule-group"
-          id={node.group.id}
-          name={node.group.name}
-          scheduleName={schedule?.name}
-          scheduleSummary={schedule && describeSchedule(schedule)}
-          target="group"
-          targetId={node.group.id}
-          binding={{
-            override: node.group.is_active ? "on" : "off",
-            schedule_id: node.group.schedule_id,
-          }}
+          group={node.group}
+          schedule={getSchedule(node.group.schedule_id, node.group.clear_schedule)}
         />
       </div>
 
@@ -222,15 +212,20 @@
 
   .policy {
     display: inline-flex;
+
+    &:not(:has(:global([data-pinned]))) {
+      opacity: var(--tree-tool-opacity, 1);
+      transition: opacity var(--transition-fast) ease;
+
+      @media (hover: none), (width < 40rem) {
+        opacity: 1;
+      }
+    }
   }
 
   @media (hover: none), (width < 40rem) {
     .tools {
       display: none;
-    }
-
-    .policy[data-reveal] {
-      opacity: 1;
     }
 
     .menu {

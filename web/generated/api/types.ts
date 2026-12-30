@@ -29,6 +29,14 @@ export const BindingDTOOverrideEnum = {
 export type BindingDTOOverrideEnum = (typeof BindingDTOOverrideEnum)[keyof typeof BindingDTOOverrideEnum];
 
 export type BindingDTO = {
+  /**
+   * @description A URL to the JSON Schema for this object.
+   *
+   * Format: `uri`
+   * @example https://example.com/schemas/BindingDTO.json
+   */
+  readonly $schema?: string;
+  clear_schedule?: boolean;
   override: BindingDTOOverrideEnum;
   /**
    * Format: `int64`
@@ -466,6 +474,7 @@ export type RuleGroupDTO = {
    * @example https://example.com/schemas/RuleGroupDTO.json
    */
   readonly $schema?: string;
+  clear_schedule?: boolean;
   /**
    * Format: `date-time`
    */
@@ -837,28 +846,21 @@ export type SchedulePayloadDTO = {
   windows: ScheduleWindow[] | null;
 }
 
-export const SetPolicyRequestBodyTargetEnum = {
-  GROUP: 'group',
-  RULE: 'rule',
-} as const;
-
-export type SetPolicyRequestBodyTargetEnum = (typeof SetPolicyRequestBodyTargetEnum)[keyof typeof SetPolicyRequestBodyTargetEnum];
-
-export type SetPolicyRequestBody = {
+export type SetRuleGroupPolicyRequestBody = {
   /**
    * @description A URL to the JSON Schema for this object.
    *
    * Format: `uri`
-   * @example https://example.com/schemas/SetPolicyRequestBody.json
+   * @example https://example.com/schemas/SetRuleGroupPolicyRequestBody.json
    */
   readonly $schema?: string;
-  binding: BindingDTO;
-  target: SetPolicyRequestBodyTargetEnum;
+  clear_schedule?: boolean;
+  is_active: boolean;
   /**
    * Format: `int64`
    * @minimum 1
    */
-  target_id: number;
+  schedule_id?: number;
 }
 
 export type UpdateDeviceGroupBody = {
@@ -1631,6 +1633,170 @@ export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponses = {
  */
 export type PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdResponse = PatchApiV1WorkspacesWorkspaceIdDeviceGroupsIdStatus200
 
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  rule_group_id: number;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdStatus204 = unknown
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdStatusDefault = ErrorModel
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdBody = Omit<NonNullable<BindingDTO>, '$schema'>
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdOptions = {
+  body: PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdBody;
+  path: PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdResponses = {
+  '204': PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdStatus204;
+  default: PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdResponse = PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRuleGroupsRuleGroupIdStatus204
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  rule_id: number;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdStatus204 = unknown
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdStatusDefault = ErrorModel
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdBody = Omit<NonNullable<BindingDTO>, '$schema'>
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdOptions = {
+  body: PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdBody;
+  path: PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdResponses = {
+  '204': PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdStatus204;
+  default: PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdResponse = PutApiV1WorkspacesWorkspaceIdDeviceGroupsIdPoliciesRulesRuleIdStatus204
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  rule_group_id: number;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdStatus204 = unknown
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdStatusDefault = ErrorModel
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdBody = Omit<NonNullable<BindingDTO>, '$schema'>
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdOptions = {
+  body: PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdBody;
+  path: PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdResponses = {
+  '204': PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdStatus204;
+  default: PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdResponse = PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRuleGroupsRuleGroupIdStatus204
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  rule_id: number;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdStatus204 = unknown
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdStatusDefault = ErrorModel
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdBody = Omit<NonNullable<BindingDTO>, '$schema'>
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdOptions = {
+  body: PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdBody;
+  path: PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdResponses = {
+  '204': PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdStatus204;
+  default: PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdResponse = PutApiV1WorkspacesWorkspaceIdDevicesIdPoliciesRulesRuleIdStatus204
+
 export const GetApiV1WorkspacesWorkspaceIdPoliciesScopeIdScopeEnum = {
   DEVICE_GROUP: 'device-group',
   DEVICE: 'device',
@@ -1672,51 +1838,6 @@ export type GetApiV1WorkspacesWorkspaceIdPoliciesScopeIdResponses = {
  * @description Union of all possible responses
  */
 export type GetApiV1WorkspacesWorkspaceIdPoliciesScopeIdResponse = GetApiV1WorkspacesWorkspaceIdPoliciesScopeIdStatus200
-
-export const PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdScopeEnum = {
-  DEVICE_GROUP: 'device-group',
-  DEVICE: 'device',
-  RULE_GROUP: 'rule-group',
-} as const;
-
-export type PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdScopeEnum = (typeof PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdScopeEnum)[keyof typeof PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdScopeEnum];
-
-export type PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdPath = {
-  /**
-   * Format: `int64`
-   * @minimum 1
-   */
-  workspace_id: number;
-  scope: PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdScopeEnum;
-  /**
-   * Format: `int64`
-   * @minimum 1
-   */
-  id: number;
-}
-
-export type PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdStatus204 = unknown
-
-export type PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdStatusDefault = ErrorModel
-
-export type PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdBody = Omit<NonNullable<SetPolicyRequestBody>, '$schema'>
-
-export type PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdOptions = {
-  body: PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdBody;
-  path: PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdPath;
-  query?: never;
-  headers?: never;
-}
-
-export type PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdResponses = {
-  '204': PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdStatus204;
-  default: PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdStatusDefault;
-}
-
-/**
- * @description Union of all possible responses
- */
-export type PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdResponse = PutApiV1WorkspacesWorkspaceIdPoliciesScopeIdStatus204
 
 export type GetApiV1WorkspacesWorkspaceIdRuleGroupsPath = {
   /**
@@ -1847,6 +1968,42 @@ export type PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdResponses = {
  * @description Union of all possible responses
  */
 export type PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdResponse = PatchApiV1WorkspacesWorkspaceIdRuleGroupsIdStatus200
+
+export type PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyPath = {
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  workspace_id: number;
+  /**
+   * Format: `int64`
+   * @minimum 1
+   */
+  id: number;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyStatus204 = unknown
+
+export type PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyStatusDefault = ErrorModel
+
+export type PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyBody = Omit<NonNullable<SetRuleGroupPolicyRequestBody>, '$schema'>
+
+export type PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyOptions = {
+  body: PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyBody;
+  path: PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyPath;
+  query?: never;
+  headers?: never;
+}
+
+export type PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyResponses = {
+  '204': PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyStatus204;
+  default: PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyStatusDefault;
+}
+
+/**
+ * @description Union of all possible responses
+ */
+export type PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyResponse = PutApiV1WorkspacesWorkspaceIdRuleGroupsIdPolicyStatus204
 
 export type GetApiV1WorkspacesWorkspaceIdRulesPath = {
   /**

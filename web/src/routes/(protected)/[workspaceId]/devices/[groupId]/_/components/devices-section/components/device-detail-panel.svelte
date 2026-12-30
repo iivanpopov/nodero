@@ -10,7 +10,10 @@
   import { patchApiV1WorkspacesWorkspaceIdDeviceGroupsGroupIdDevicesIdMutationOptions } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
   import { toResult } from "#common/lib/result.ts"
-  import PolicyTree from "#routes/(protected)/[workspaceId]/_/components/policy-tree.svelte"
+  import {
+    PolicyTree,
+    devicePolicy,
+  } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
   import { deviceNoteSchema } from "#routes/(protected)/[workspaceId]/devices/_/lib/device-group-schema.ts"
 
   import { formatFullDateTime, formatRelativeTime } from "../lib/format-device.ts"
@@ -171,7 +174,10 @@
       </div>
     </dl>
 
-    <PolicyTree {workspaceId} scope="device" id={device.id} showRules />
+    <PolicyTree.Root policy={devicePolicy(workspaceId, device.id)}>
+      <PolicyTree.Title>Rule groups</PolicyTree.Title>
+      <PolicyTree.List />
+    </PolicyTree.Root>
     <div class="footer">
       <DeleteDeviceDialog {workspaceId} {device} {onDeleted} />
     </div>

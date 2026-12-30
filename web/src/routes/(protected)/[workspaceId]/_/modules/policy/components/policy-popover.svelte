@@ -1,18 +1,14 @@
 <script lang="ts">
-  import { Button, IconButton, Popover, Tooltip } from "@nodero/ui"
-
-  import IconCalendar from "~icons/hugeicons/calendar-03"
-
-  import PolicyTree from "./policy-tree.svelte"
+  import type { Snippet } from "svelte"
+  import { Button, Popover } from "@nodero/ui"
 
   interface Props {
-    workspaceId: number
-    scope: "device" | "device-group"
-    id: number
-    name: string
+    title: string
+    trigger: Snippet<[Record<string, unknown>]>
+    children: Snippet
   }
 
-  let { workspaceId, scope, id, name }: Props = $props()
+  let { title, trigger, children }: Props = $props()
 
   let open = $state(false)
   let mounted = $state(false)
@@ -35,39 +31,17 @@
   }
 </script>
 
-{#snippet triggerControl(props: Record<string, unknown>)}
-  {#if scope === "device-group"}
-    <Button {...props} variant="secondary" size="sm" class="trigger">
-      <IconCalendar data-icon />Manage rules
-    </Button>
-  {:else}
-    <Tooltip.Trigger content="Manage rules">
-      {#snippet render(tooltipProps)}
-        <IconButton
-          {...props}
-          {...tooltipProps}
-          variant="ghost"
-          size="sm"
-          aria-label={`Policy for ${name}`}
-        >
-          <IconCalendar />
-        </IconButton>
-      {/snippet}
-    </Tooltip.Trigger>
-  {/if}
-{/snippet}
-
 <Popover.Root>
-  <Popover.Trigger render={triggerControl} />
+  <Popover.Trigger render={trigger} />
   <Popover.Popup align="end" class="policy-popup" ontoggle={handleToggle}>
     {#snippet render(props)}
       <div {...props} bind:this={popup} ontransitionend={handlePopupTransitionEnd}>
         {#if mounted}
           {#key openCount}
             <div class="root">
-              <strong class="title">{name}</strong>
+              <strong class="title">{title}</strong>
               <div class="body">
-                <PolicyTree {workspaceId} {scope} {id} showRules={scope === "device"} hideHeading />
+                {@render children()}
               </div>
               <div class="footer">
                 <Popover.Close>
@@ -85,11 +59,6 @@
 </Popover.Root>
 
 <style>
-  :global(.trigger) {
-    flex: none;
-    inline-size: fit-content;
-  }
-
   :global(.nds-popover-popup.policy-popup) {
     gap: 0;
     max-block-size: calc(100% - var(--vessel-popover-offset) - var(--spacing-sm));

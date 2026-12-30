@@ -270,6 +270,7 @@ test.describe("Group rules", () => {
     page,
   }) => {
     const path = "/api/v1/workspaces/1/policies/device-group/10"
+    const subgroupPutPath = "/api/v1/workspaces/1/device-groups/10/policies/rule-groups/2"
     const inherited = { override: "inherit" }
     const enabled = { override: "on" }
     const disabled = { override: "off" }
@@ -294,7 +295,7 @@ test.describe("Group rules", () => {
       rules: [],
     })
     await mockResponse(page, { path, method: "GET", body: policy(inherited) })
-    await mockResponse(page, { path, method: "PUT", status: 204 })
+    await mockResponse(page, { path: subgroupPutPath, method: "PUT", status: 204 })
     const manage = page.getByRole("button", { name: "Manage rules" })
     await manage.click()
     const chrome = page.getByRole("checkbox", { name: /^Chrome,/ })
@@ -302,8 +303,11 @@ test.describe("Group rules", () => {
     await expect(chrome).toHaveAttribute("data-state", "inherited")
 
     await mockResponse(page, { path, method: "GET", body: policy(disabled) })
-    const [off] = await Promise.all([waitRequest(page, { path, method: "PUT" }), chrome.click()])
-    expect(off.postDataJSON()).toEqual({ target: "group", target_id: 2, binding: disabled })
+    const [off] = await Promise.all([
+      waitRequest(page, { path: subgroupPutPath, method: "PUT" }),
+      chrome.click(),
+    ])
+    expect(off.postDataJSON()).toEqual(disabled)
     await expect(chrome).toBeEnabled()
     await expect(chrome).not.toBeChecked()
     await expect(browser).toHaveAttribute("aria-checked", "mixed")
@@ -314,11 +318,57 @@ test.describe("Group rules", () => {
     await expect(chrome).toHaveAttribute("data-state", "off")
 
     await mockResponse(page, { path, method: "GET", body: policy(inherited) })
-    const [on] = await Promise.all([waitRequest(page, { path, method: "PUT" }), chrome.click()])
-    expect(on.postDataJSON()).toEqual({ target: "group", target_id: 2, binding: inherited })
+    const [on] = await Promise.all([
+      waitRequest(page, { path: subgroupPutPath, method: "PUT" }),
+      chrome.click(),
+    ])
+    expect(on.postDataJSON()).toEqual(inherited)
     await expect(chrome).toBeEnabled()
     await expect(chrome).toHaveAttribute("data-state", "inherited")
     await expect(browser).toBeChecked()
+  })
+
+  test("Should override a single rule on a device group and keep bindings editable on compilation error", async ({
+    page,
+  }) => {
+    const path = "/api/v1/workspaces/1/policies/device-group/10"
+    const rulePutPath = "/api/v1/workspaces/1/device-groups/10/policies/rules/2"
+    const state = {
+      active: true,
+      inherited_on: true,
+      reason: "Active",
+      binding: { override: "inherit" },
+    }
+    const group = { id: 1, name: "Browsers", is_active: true }
+    const rule = {
+      id: 2,
+      name: "Chrome",
+      is_active: true,
+      condition: { path: { pattern: "chrome.exe" } },
+      collection: "exe",
+      action: "deny",
+    }
+    await mockResponse(page, {
+      path,
+      method: "GET",
+      body: {
+        groups: [{ group, state: { ...state, inherited_on: false, binding: { override: "on" } } }],
+        rules: [{ group_id: 1, rule, state }],
+        compiled_count: 0,
+        compilation_error: "rule expands to more than 64 rules (limit 64)",
+      },
+    })
+    await mockResponse(page, { path: rulePutPath, method: "PUT", status: 204 })
+
+    await page.getByRole("button", { name: "Manage rules" }).click()
+    await expect(page.getByText("rule expands to more than 64 rules (limit 64)")).toBeVisible()
+    const chrome = page.getByRole("checkbox", { name: "Chrome, inherited" })
+    await expect(chrome).toBeEnabled()
+    const [req] = await Promise.all([
+      waitRequest(page, { path: rulePutPath, method: "PUT" }),
+      chrome.click(),
+    ])
+    expect(req.postDataJSON()).toEqual({ override: "off" })
   })
 
   test("Should switch between the popover, menu and combobox with one click each", async ({
@@ -364,6 +414,9 @@ test("Should enable a group and disable an inherited raw rule on a device", asyn
   await mockResponse(page, { path: DEVICES_PATH, body: [DEVICE] })
   const path = "/api/v1/workspaces/1/policies/device/201"
   const groupPath = "/api/v1/workspaces/1/policies/device-group/10"
+  const groupRuleGroupPutPath = "/api/v1/workspaces/1/device-groups/10/policies/rule-groups/1"
+  const deviceRuleGroupPutPath = "/api/v1/workspaces/1/devices/201/policies/rule-groups/1"
+  const deviceRulePutPath = "/api/v1/workspaces/1/devices/201/policies/rules/2"
   const state = {
     active: true,
     inherited_on: true,
@@ -389,21 +442,22 @@ test("Should enable a group and disable an inherited raw rule on a device", asyn
       rules: [],
     },
   })
-  await mockResponse(page, { path: groupPath, method: "PUT", status: 204 })
+  await mockResponse(page, { path: groupRuleGroupPutPath, method: "PUT", status: 204 })
   await mockResponse(page, {
     path,
     method: "GET",
     body: { groups: [{ group, state }], rules: [{ rule, state, group_id: 1 }] },
   })
-  await mockResponse(page, { path, method: "PUT", status: 204 })
+  await mockResponse(page, { path: deviceRuleGroupPutPath, method: "PUT", status: 204 })
+  await mockResponse(page, { path: deviceRulePutPath, method: "PUT", status: 204 })
   await page.goto(HOME_LAB_URL)
   await page.getByRole("button", { name: "Manage rules", exact: true }).click()
   const groupPopover = page.locator(".policy-popup:popover-open")
   await Promise.all([
     waitRequest(page, {
-      path: groupPath,
+      path: groupRuleGroupPutPath,
       method: "PUT",
-      body: { target: "group", target_id: 1, binding: { override: "on" } },
+      body: { override: "on" },
     }),
     groupPopover.getByRole("checkbox", { name: "Browsers, off" }).click(),
   ])
@@ -414,11 +468,12 @@ test("Should enable a group and disable an inherited raw rule on a device", asyn
   await devicePopover.getByRole("button", { name: "Policy for Browsers" }).click()
   await page.getByRole("button", { name: "How to apply rules" }).click()
   await page.getByRole("option", { name: "Turn off on this device" }).click()
+  await expect(page.getByRole("button", { name: "Schedule", exact: true })).toHaveCount(0)
   await Promise.all([
     waitRequest(page, {
-      path,
+      path: deviceRuleGroupPutPath,
       method: "PUT",
-      body: { target: "group", target_id: 1, binding: { override: "off" } },
+      body: { override: "off" },
     }),
     page.getByRole("button", { name: "Apply", exact: true }).click(),
   ])
@@ -432,9 +487,9 @@ test("Should enable a group and disable an inherited raw rule on a device", asyn
   await expect(checkbox).toHaveAttribute("data-state", "inherited")
   await Promise.all([
     waitRequest(page, {
-      path,
+      path: deviceRulePutPath,
       method: "PUT",
-      body: { target: "rule", target_id: 2, binding: { override: "off" } },
+      body: { override: "off" },
     }),
     checkbox.click(),
   ])
@@ -448,6 +503,7 @@ test("Should enable only one rule inside a disabled group and show a mixed paren
   await mockResponse(page, { path: DEVICES_PATH, body: [DEVICE] })
   await mockResponse(page, { path: "/api/v1/workspaces/1/schedules", body: [] })
   const path = "/api/v1/workspaces/1/policies/device/201"
+  const rulePutPath = "/api/v1/workspaces/1/devices/201/policies/rules/2"
   const off = {
     active: false,
     inherited_on: false,
@@ -473,7 +529,7 @@ test("Should enable only one rule inside a disabled group and show a mixed paren
     state: off,
   }))
   await mockResponse(page, { path, method: "GET", body: { groups, rules } })
-  await mockResponse(page, { path, method: "PUT", status: 204 })
+  await mockResponse(page, { path: rulePutPath, method: "PUT", status: 204 })
   await page.goto(HOME_LAB_URL)
   await page
     .locator("table")
@@ -484,7 +540,7 @@ test("Should enable only one rule inside a disabled group and show a mixed paren
   const edge = page.getByRole("checkbox", { name: /^Edge,/ })
   await expect(parent).not.toBeChecked()
   await expect(chrome).toBeEnabled()
-  const requests = trackRequests(page, { path, methods: ["PUT"] })
+  const requests = trackRequests(page, { path: rulePutPath, methods: ["PUT"] })
   const on = { ...off, active: true, reason: "Active", binding: { override: "on" } }
   await mockResponse(page, {
     path,
@@ -496,16 +552,10 @@ test("Should enable only one rule inside a disabled group and show a mixed paren
   await expect(chrome).toBeChecked()
   await expect(parent).toHaveAttribute("aria-checked", "mixed")
   await expect(edge).not.toBeChecked()
-  expect(requests.map((request) => request.postDataJSON())).toEqual([
-    { target: "rule", target_id: 2, binding: { override: "on" } },
-  ])
+  expect(requests.map((request) => request.postDataJSON())).toEqual([{ override: "on" }])
   await mockResponse(page, { path, method: "GET", body: { groups, rules } })
   await Promise.all([waitResponse(page, { path, method: "GET" }), chrome.click()])
   await expect(parent).not.toBeChecked()
   await expect(edge).not.toBeChecked()
-  expect(requests[1].postDataJSON()).toEqual({
-    target: "rule",
-    target_id: 2,
-    binding: { override: "inherit" },
-  })
+  expect(requests[1].postDataJSON()).toEqual({ override: "inherit" })
 })

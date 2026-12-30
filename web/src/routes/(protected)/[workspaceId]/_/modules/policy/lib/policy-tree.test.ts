@@ -30,7 +30,7 @@ const group = (
 })
 
 const tree = (groups: GroupStateDTO[], pending = new Map<string, BindingDTO>()) =>
-  buildPolicyTree({ groups, rules: [], compiled_count: 0 }, false, pending)[0]
+  buildPolicyTree({ groups, rules: [], compiled_count: 0 }, pending)[0]
 
 describe("Policy tree", () => {
   it("Should clear the entire inherited branch while the group override is saving", () => {
@@ -44,14 +44,23 @@ describe("Policy tree", () => {
     expect(getPolicyUpdates(disabled, false)[0].binding).toEqual(INHERIT)
   })
 
-  it("Should switch a directly enabled child off without losing its schedule", () => {
-    const scheduled = { ...ON, schedule_id: 4 }
+  it("Should drop schedule fields when switching a directly enabled child off", () => {
+    const scheduled: BindingDTO = { ...ON, schedule_id: 4 }
     const child = tree([group(1, ON), group(2, scheduled, "Off: schedule")]).children[0]
     expect(child.visual).toBe("on")
     const [update] = getPolicyUpdates(child, false)
-    expect(update.binding).toEqual({ ...scheduled, override: "off" })
-    const disabled = tree([group(1, ON), group(2, update.binding, "Off: device group")]).children[0]
-    expect(getPolicyUpdates(disabled, false)[0].binding).toEqual(scheduled)
+    expect(update.binding).toEqual({ override: "off" })
+    const disabledGroup = group(2, update.binding, "Off: device group")
+    disabledGroup.state.inherited_on = true
+    const disabled = tree([group(1, ON), disabledGroup]).children[0]
+    expect(getPolicyUpdates(disabled, false)[0].binding).toEqual(INHERIT)
+  })
+
+  it("Should drop clear_schedule when switching an always-on child off", () => {
+    const cleared: BindingDTO = { ...ON, clear_schedule: true }
+    const child = tree([group(1, ON), group(2, cleared)]).children[0]
+    const [update] = getPolicyUpdates(child, false)
+    expect(update.binding).toEqual({ override: "off" })
   })
 
   it("Should distinguish a group exclusion on a device from an inactive schedule", () => {

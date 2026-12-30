@@ -1,3 +1,9 @@
+<script module lang="ts">
+  const ZONES = [
+    ...new Set(["UTC", "Europe/Kyiv", ...Intl.supportedValuesOf("timeZone")]),
+  ].toSorted()
+</script>
+
 <script lang="ts">
   import {
     AlertDialog,
@@ -29,13 +35,13 @@
     DAY_SHORT,
     WEEKDAYS,
   } from "#routes/(protected)/[workspaceId]/_/constants/schedule.ts"
-  import { refreshSchedules } from "#routes/(protected)/[workspaceId]/_/lib/policy.ts"
   import {
     dayLabel,
     describeDays,
     generateSlots,
     validateSlots,
   } from "#routes/(protected)/[workspaceId]/_/lib/schedule.ts"
+  import { refreshSchedules } from "#routes/(protected)/[workspaceId]/_/modules/policy/index.ts"
 
   interface Props {
     workspaceId: number
@@ -58,12 +64,6 @@
   let id = $state<number>()
   let name = $state("")
   let timezone = $state(localZone)
-
-  const zones = $derived(
-    [
-      ...new Set(["UTC", "Europe/Kyiv", timezone, ...Intl.supportedValuesOf("timeZone")]),
-    ].toSorted(),
-  )
 
   let windows = $state<ScheduleWindow[]>([])
   let days = $state<string[]>([])
@@ -257,7 +257,7 @@
                   <Combobox.Popup side="bottom" align="start">
                     <Combobox.Input aria-label="Search time zone" placeholder="Search…" />
                     <Combobox.List aria-label="Time zone">
-                      {#each zones as option (option)}
+                      {#each ZONES as option (option)}
                         <Combobox.Item value={option} label={option}>
                           <span>{option}</span>
                           <Combobox.ItemIndicator>

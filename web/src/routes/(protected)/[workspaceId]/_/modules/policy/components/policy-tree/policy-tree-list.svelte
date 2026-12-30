@@ -1,40 +1,28 @@
 <script lang="ts">
-  import { createMutation, createQuery } from "@tanstack/svelte-query"
+  import { createQuery } from "@tanstack/svelte-query"
   import { SvelteMap, SvelteSet } from "svelte/reactivity"
 
   import IconMinus from "~icons/hugeicons/minus-sign"
   import IconCheck from "~icons/hugeicons/tick-02"
 
   import type { BindingDTO, RuleDTO, ScheduleDTO } from "#api"
-  import {
-    getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions,
-    putApiV1WorkspacesWorkspaceIdPoliciesScopeIdMutationOptions,
-  } from "#api"
+  import { getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions } from "#api"
   import { formatApiError } from "#common/lib/api-error.ts"
-  import { queryClient } from "#common/lib/query-client.ts"
   import { toResult } from "#common/lib/result.ts"
+  import TreeRow from "#routes/(protected)/[workspaceId]/_/components/tree-row.svelte"
 
-  import type { CheckVisual, PolicyNode } from "../lib/policy-tree.ts"
-  import { buildPolicyTree, getPolicyUpdates } from "../lib/policy-tree.ts"
-  import { policyQuery, refreshPolicies } from "../lib/policy.ts"
-  import { describeSchedule } from "../lib/schedule.ts"
-  import { PolicyPicker } from "./policy-picker/index.ts"
-  import TreeRow from "./tree-row.svelte"
+  import type { CheckVisual, PolicyNode } from "../../lib/policy-tree.ts"
+  import { buildPolicyTree, getPolicyUpdates } from "../../lib/policy-tree.ts"
+  import { PolicyPicker } from "../policy-picker/index.ts"
+  import { getPolicyTreeContext } from "./context.ts"
 
-  interface Props {
-    workspaceId: number
-    scope: "device" | "device-group"
-    id: number
-    showRules?: boolean
-    hideHeading?: boolean
-  }
+  const policyTree = getPolicyTreeContext()
 
-  let { workspaceId, scope, id, showRules = false, hideHeading = false }: Props = $props()
-
-  const queryOptions = $derived(policyQuery(workspaceId, scope, id))
-  const currentPolicyQuery = createQuery(() => queryOptions)
+  const currentPolicyQuery = createQuery(() => policyTree.policy.query)
   const schedulesQuery = createQuery(() =>
-    getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions({ path: { workspace_id: workspaceId } }),
+    getApiV1WorkspacesWorkspaceIdSchedulesQueryOptions({
+      path: { workspace_id: policyTree.policy.workspaceId },
+    }),
   )
 
   const schedules = $derived.by(() => {
@@ -47,11 +35,7 @@
 
   const collapsedIds = new SvelteSet<number>()
   const pending = new SvelteMap<string, BindingDTO>()
-  const tree = $derived(buildPolicyTree(currentPolicyQuery.data, showRules, pending))
-
-  const setPolicyMutation = createMutation(() =>
-    putApiV1WorkspacesWorkspaceIdPoliciesScopeIdMutationOptions(),
-  )
+  const tree = $derived(buildPolicyTree(currentPolicyQuery.data, pending))
 
   let error = $state("")
 
@@ -67,7 +51,8 @@
     return `${name}, off`
   }
 
-  const getSchedule = (scheduleId?: number) => (scheduleId ? schedules.get(scheduleId) : undefined)
+  const getSchedule = (scheduleId?: number, isCleared?: boolean) =>
+    isCleared || !scheduleId ? undefined : schedules.get(scheduleId)
 
   const toggleCollapse = (groupId: number) => {
     if (collapsedIds.has(groupId)) collapsedIds.delete(groupId)
@@ -105,29 +90,20 @@
   }
 
   const toggle = async (selected: PolicyNode) => {
-    const updates = getPolicyUpdates(selected, scope === "device")
+    const policy = policyTree.policy
+    const updates = getPolicyUpdates(selected, policy.preferExplicitBranch)
     if (updates.some(({ node }) => pending.has(node.key))) return
-    const path = { workspace_id: workspaceId, scope, id }
-    const queryKey = queryOptions.queryKey
     error = ""
     for (const update of updates) pending.set(update.node.key, update.binding)
 
     const results = await Promise.all(
-      updates.map(({ node, binding }) =>
-        toResult(
-          setPolicyMutation.mutateAsync({
-            path,
-            body: { target: node.target, target_id: node.item.id, binding },
-          }),
-        ),
-      ),
+      updates.map(({ node, binding }) => toResult(policy.save(node.target, node.item.id, binding))),
     )
     const failed = results.find((result) => !result.ok)
     if (failed) error = formatApiError(failed.error, "Failed to update policy.")
 
     if (results.some((result) => result.ok)) {
-      if (path.scope === "device-group") await refreshPolicies(path.workspace_id)
-      else await queryClient.invalidateQueries({ queryKey })
+      await policy.refresh()
     }
     for (const update of updates) pending.delete(update.node.key)
   }
@@ -153,15 +129,11 @@
 {/snippet}
 
 {#snippet trailingControl(node: PolicyNode, hasParent: boolean)}
-  {const schedule = $derived(getSchedule(node.state.binding.schedule_id))}
-  <div class="policy" data-reveal={!schedule ? "" : undefined}>
+  <div class="policy">
     <PolicyPicker
-      {workspaceId}
-      {scope}
-      {id}
+      policy={policyTree.policy}
       name={node.item.name}
-      scheduleName={schedule?.name}
-      scheduleSummary={schedule && describeSchedule(schedule)}
+      schedule={getSchedule(node.state.binding.schedule_id, node.state.binding.clear_schedule)}
       target={node.target}
       targetId={node.item.id}
       binding={node.state.binding}
@@ -198,48 +170,26 @@
   {/each}
 {/snippet}
 
-<section class="root">
-  {#if !hideHeading}
-    <h5 class="title">Rule groups</h5>
+{#if currentPolicyQuery.isPending}
+  <span class="caption" role="status">Loading policy…</span>
+{:else if currentPolicyQuery.isError}
+  <p class="error" role="alert">
+    {formatApiError(currentPolicyQuery.error, "Failed to load policy.")}
+  </p>
+{:else if !currentPolicyQuery.data?.groups?.length && !currentPolicyQuery.data?.rules?.length}
+  <span class="caption">No rules yet.</span>
+{:else}
+  {#if currentPolicyQuery.data?.compilation_error}
+    <p class="error" role="alert">{currentPolicyQuery.data.compilation_error}</p>
   {/if}
-  {#if currentPolicyQuery.isPending}
-    <span class="caption" role="status">Loading policy…</span>
-  {:else if currentPolicyQuery.isError}
-    <p class="error" role="alert">
-      {formatApiError(currentPolicyQuery.error, "Failed to load policy.")}
-    </p>
-  {:else if !currentPolicyQuery.data?.groups?.length && !currentPolicyQuery.data?.rules?.length}
-    <span class="caption">No rules yet.</span>
-  {:else}
-    {#if currentPolicyQuery.data?.compilation_error}
-      <p class="error" role="alert">{currentPolicyQuery.data.compilation_error}</p>
-    {/if}
-    <span class="caption">Faded checkmarks are inherited from a parent group.</span>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
-    <div class="list">
-      {@render branch(tree, 0, false)}
-    </div>
-  {/if}
-</section>
+  <span class="caption">Faded checkmarks are inherited from a parent group.</span>
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  <div class="list">
+    {@render branch(tree, 0, false)}
+  </div>
+{/if}
 
 <style>
-  .root {
-    --policy-chip-max-inline-size: 6.5rem;
-
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-    min-inline-size: 0;
-    font-size: var(--control-font);
-  }
-
-  .title {
-    margin: 0;
-    font-size: var(--typography-sm);
-    font-weight: 500;
-    color: var(--foreground);
-  }
-
   .list {
     display: flex;
     flex-direction: column;
@@ -321,7 +271,7 @@
     flex-shrink: 0;
     align-items: center;
 
-    &[data-reveal] {
+    &:not(:has(:global([data-pinned]))) {
       opacity: var(--tree-tool-opacity, 1);
       transition: opacity var(--transition-fast) ease;
 

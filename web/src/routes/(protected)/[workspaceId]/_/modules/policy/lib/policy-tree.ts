@@ -29,11 +29,10 @@ const checkVisual = (
 
 export const buildPolicyTree = (
   policy: PolicyResponseBody | undefined,
-  showRules: boolean,
   pending: ReadonlyMap<string, BindingDTO>,
 ) => {
   const groups = Object.groupBy(policy?.groups ?? [], (entry) => entry.group.parent_id ?? 0)
-  const rules = Object.groupBy(showRules ? (policy?.rules ?? []) : [], (entry) => entry.group_id)
+  const rules = Object.groupBy(policy?.rules ?? [], (entry) => entry.group_id)
 
   const branch = (parentId: number, pendingParent?: boolean): PolicyNode[] => {
     const node = (
@@ -66,18 +65,19 @@ export const buildPolicyTree = (
   return branch(0)
 }
 
-export const getPolicyUpdates = (selected: PolicyNode, device: boolean) => {
+export const getPolicyUpdates = (selected: PolicyNode, preferExplicitBranch: boolean) => {
   const on = selected.visual === "off" || selected.visual === "indeterminate"
   const updates = new Map<string, { node: PolicyNode; binding: BindingDTO }>()
   const visit = (node: PolicyNode) => {
     const { binding, inherited_on } = node.state
     // WHY: A device can inherit different defaults for each subgroup. Selecting a whole branch must cover them all.
     const inherit =
-      node !== selected || (on === inherited_on && !(device && node.children.length > 0))
+      node !== selected ||
+      (on === inherited_on && !(preferExplicitBranch && node.children.length > 0))
     const explicit = on ? "on" : "off"
-    const override = inherit && !binding.schedule_id ? "inherit" : explicit
+    const override = inherit ? "inherit" : explicit
     if (override !== binding.override) {
-      updates.set(node.key, { node, binding: { ...binding, override } })
+      updates.set(node.key, { node, binding: { override } })
     }
     node.children.forEach(visit)
   }
