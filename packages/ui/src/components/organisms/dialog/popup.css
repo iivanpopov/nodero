@@ -17,8 +17,12 @@
     opacity: 0;
     transition-timing-function: ease-out;
     transition-duration: var(--transition-fast);
-    transition-property: opacity, translate, scale, overlay, display;
-    transition-behavior: allow-discrete;
+    transition-property: opacity, translate, scale;
+
+    @supports (overlay: auto) {
+      transition-property: opacity, translate, scale, overlay, display;
+      transition-behavior: allow-discrete;
+    }
 
     @media (prefers-reduced-motion: no-preference) {
       scale: 0.98;
@@ -46,7 +50,6 @@
 
     &:focus-visible {
       outline: 2px solid transparent;
-      border-color: var(--foreground);
     }
 
     &::backdrop {
@@ -55,8 +58,12 @@
       background-color: transparent;
       transition-timing-function: ease-out;
       transition-duration: var(--transition-fast);
-      transition-property: background-color, overlay, display;
-      transition-behavior: allow-discrete;
+      transition-property: background-color;
+
+      @supports (overlay: auto) {
+        transition-property: background-color, overlay, display;
+        transition-behavior: allow-discrete;
+      }
     }
 
     &:modal::backdrop {

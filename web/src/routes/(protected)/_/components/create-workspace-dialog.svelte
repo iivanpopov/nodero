@@ -46,7 +46,9 @@
   export const open = () => {
     nameField.reset("")
     dialog?.showModal()
-    nameField.focus()
+    if (window.matchMedia("(pointer: fine)").matches) {
+      nameField.focus()
+    }
   }
 </script>
 

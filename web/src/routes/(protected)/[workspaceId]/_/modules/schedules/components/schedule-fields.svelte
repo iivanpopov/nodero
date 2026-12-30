@@ -13,6 +13,7 @@
 <script lang="ts">
   import { Button, Combobox, IconButton, Input, TimeInput, Tooltip } from "@nodero/ui"
   import { tick } from "svelte"
+  import { MediaQuery } from "svelte/reactivity"
 
   import IconCancel from "~icons/hugeicons/cancel-01"
   import IconCheck from "~icons/hugeicons/tick-02"
@@ -28,6 +29,8 @@
   }
 
   let { draft, standalone = false }: Props = $props()
+
+  const finePointer = new MediaQuery("(pointer: fine)")
 
   let list = $state<HTMLDivElement>()
 
@@ -88,7 +91,7 @@
         maxlength={128}
         required
         placeholder="School hours"
-        autofocus={standalone}
+        autofocus={standalone && finePointer.current}
       />
     </label>
     <div class="field">

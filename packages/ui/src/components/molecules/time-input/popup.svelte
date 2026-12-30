@@ -17,15 +17,12 @@
   @layer nds {
     :global {
       .nds-popover-popup.nds-time-input-popup {
-        grid-template-columns: repeat(2, 3.75rem);
+        flex-direction: row;
         gap: 0;
         min-inline-size: 0;
+        block-size: fit-content;
         padding: 0;
         overflow: hidden;
-
-        &:popover-open {
-          display: grid;
-        }
 
         &:focus-visible {
           outline: none;

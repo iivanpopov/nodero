@@ -25,7 +25,9 @@
       .nds-time-input-column {
         display: flex;
         flex-direction: column;
+        inline-size: 3.75rem;
         min-inline-size: 0;
+        min-block-size: 0;
 
         &:first-child {
           border-inline-end: 1px solid var(--border);
@@ -44,8 +46,10 @@
 
       .nds-time-input-list {
         display: flex;
+        flex: 1;
         flex-direction: column;
         gap: 2px;
+        min-block-size: 0;
         max-block-size: 13.5rem;
         padding: 6px;
         overflow: hidden auto;

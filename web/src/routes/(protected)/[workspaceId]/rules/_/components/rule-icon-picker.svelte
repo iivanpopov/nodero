@@ -375,6 +375,7 @@
     gap: 0;
     inline-size: 298px;
     max-inline-size: calc(100dvw - var(--spacing-lg));
+    min-block-size: min(16rem, calc(100dvh - var(--spacing-lg)));
     max-block-size: calc(100% - var(--vessel-popover-offset) - var(--spacing-sm));
     padding: 0;
     position-try-order: most-block-size;

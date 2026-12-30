@@ -61,6 +61,7 @@
 <style>
   :global(.nds-popover-popup.policy-popup) {
     gap: 0;
+    min-block-size: min(12rem, calc(100dvh - var(--spacing-lg)));
     max-block-size: calc(100% - var(--vessel-popover-offset) - var(--spacing-sm));
     padding: 0;
     position-try-order: most-block-size;

@@ -8,6 +8,7 @@
   .nds-popover-popup {
     gap: var(--spacing-xs);
     max-width: min(calc(100dvw - var(--spacing-lg)), 24rem);
+    block-size: fit-content;
     max-height: calc(100dvh - var(--spacing-lg));
     padding: var(--spacing-md);
     overflow-y: auto;
@@ -21,8 +22,12 @@
     opacity: 0;
     transition-timing-function: ease-out;
     transition-duration: var(--transition-fast);
-    transition-property: opacity, scale, overlay, display;
-    transition-behavior: allow-discrete;
+    transition-property: opacity, scale;
+
+    @supports (overlay: auto) {
+      transition-property: opacity, scale, overlay, display;
+      transition-behavior: allow-discrete;
+    }
 
     &[data-side="bottom"]:not([data-align="center"]) {
       position-try-fallbacks:

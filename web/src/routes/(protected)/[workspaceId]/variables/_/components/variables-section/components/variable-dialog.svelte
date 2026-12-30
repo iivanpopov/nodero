@@ -2,6 +2,7 @@
   import { Button, Dialog, Field, IconButton, Spinner, Tooltip } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
   import { tick } from "svelte"
+  import { MediaQuery } from "svelte/reactivity"
 
   import IconCancel from "~icons/hugeicons/cancel-01"
 
@@ -19,6 +20,8 @@
   }
 
   let { workspaceId, onSaved }: Props = $props()
+
+  const finePointer = new MediaQuery("(pointer: fine)")
 
   let dialog = $state<HTMLDialogElement | null>(null)
   let editingVariable = $state<VariableDTO | null>(null)
@@ -120,7 +123,7 @@
                   disabled={editingVariable !== null}
                   maxlength={64}
                   required
-                  autofocus={editingVariable === null}
+                  autofocus={finePointer.current && editingVariable === null}
                 />
                 <Field.Description>
                   Lowercase letters, digits, underscores. Used as {`{{name}}`}.
@@ -130,7 +133,7 @@
               <Field.Root>
                 <Field.Label>Values (one per line)</Field.Label>
                 <Field.Control
-                  autofocus={editingVariable !== null}
+                  autofocus={finePointer.current && editingVariable !== null}
                   placeholder={
                     "Google\\Chrome\\Application\\chrome.exe\nBraveSoftware\\Brave-Browser\\Application\\brave.exe"
                   }

@@ -20,6 +20,12 @@
       rotate: -180deg;
     }
 
+    @media (pointer: coarse) {
+      :global(.nds-combobox-trigger.nds-button) {
+        font-size: max(1rem, 1em);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       :global(.nds-combobox-trigger [data-slot="combobox-chevron"]) {
         transition: none;

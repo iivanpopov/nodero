@@ -12,6 +12,7 @@
     Tooltip,
   } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
+  import { MediaQuery } from "svelte/reactivity"
 
   import IconCancel from "~icons/hugeicons/cancel-01"
   import IconCheck from "~icons/hugeicons/tick-02"
@@ -113,6 +114,8 @@
   const conditionLabel = $derived(
     allConditionOptions.find((option) => option.value === conditionType)?.label ?? conditionType,
   )
+
+  const finePointer = new MediaQuery("(pointer: fine)")
 
   const createRuleMutation = createMutation(() =>
     postApiV1WorkspacesWorkspaceIdRulesMutationOptions(),
@@ -291,7 +294,7 @@
               placeholder="Block Chrome"
               maxlength={128}
               required
-              autofocus
+              autofocus={finePointer.current}
             />
           </div>
         </Field.Root>

@@ -69,7 +69,9 @@
     createdKey = null
     noteField.reset("")
     dialog?.showModal()
-    noteField.focus()
+    if (window.matchMedia("(pointer: fine)").matches) {
+      noteField.focus()
+    }
   }
 </script>
 

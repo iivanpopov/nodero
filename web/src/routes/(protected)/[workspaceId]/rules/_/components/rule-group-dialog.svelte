@@ -10,6 +10,7 @@
     Tooltip,
   } from "@nodero/ui"
   import { createMutation } from "@tanstack/svelte-query"
+  import { MediaQuery } from "svelte/reactivity"
 
   import IconCancel from "~icons/hugeicons/cancel-01"
   import IconCheck from "~icons/hugeicons/tick-02"
@@ -37,6 +38,8 @@
   }
 
   let { workspaceId, groups, onSaved }: Props = $props()
+
+  const finePointer = new MediaQuery("(pointer: fine)")
 
   let dialog = $state<HTMLDialogElement | null>(null)
   let confirmDialog = $state<HTMLDialogElement | null>(null)
@@ -185,7 +188,7 @@
                     placeholder="Browsers"
                     maxlength={128}
                     required
-                    autofocus
+                    autofocus={finePointer.current}
                   />
                 </div>
               </Field.Root>
