@@ -72,10 +72,28 @@ describeContract(
       expect(Object.hasOwn(tip.dataset, "open")).toBe(true)
       expect(Object.hasOwn(tip.dataset, "failed")).toBe(true)
 
+      const exitTransition = new Promise<{
+        text: string
+        failed: boolean
+        animations: number
+      }>((resolve) => {
+        const onTransitionStart = (event: TransitionEvent) => {
+          if (event.target !== tip || Object.hasOwn(tip.dataset, "open")) return
+          tip.removeEventListener("transitionstart", onTransitionStart)
+          resolve({
+            text: tip.textContent?.trim() ?? "",
+            failed: Object.hasOwn(tip.dataset, "failed"),
+            animations: tip.getAnimations().length,
+          })
+        }
+        tip.addEventListener("transitionstart", onTransitionStart)
+      })
+
       await expect.poll(() => Object.hasOwn(tip.dataset, "open")).toBe(false)
-      expect(tip.textContent?.trim()).toBe("Copy failed")
-      expect(Object.hasOwn(tip.dataset, "failed")).toBe(true)
-      expect(tip.getAnimations().length).toBeGreaterThan(0)
+      const exit = await exitTransition
+      expect(exit.text).toBe("Copy failed")
+      expect(exit.failed).toBe(true)
+      expect(exit.animations).toBeGreaterThan(0)
     })
 
     it("Should block copy when aria-disabled", () => {

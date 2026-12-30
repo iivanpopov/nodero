@@ -40,17 +40,20 @@
     const sheet = ctx.sheet
     if (!root || !sheet) return
     const visibleThreshold = 1 / window.innerWidth
+    // WHY: Ignore off-screen intersections until the drawer has fully opened so autofocus or early clicks during the opening scroll cannot close it.
+    let hasOpened = false
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.at(-1)
         if (!entry) return
-        if (entry.intersectionRatio < visibleThreshold) {
+        if (entry.intersectionRatio === 1) {
+          hasOpened = true
+          ctx.setOpen(true)
+        } else if (entry.intersectionRatio < visibleThreshold && hasOpened) {
+          hasOpened = false
           if (root.open) root.close()
           ctx.setOpen(false)
-        }
-        if (entry.intersectionRatio === 1) {
-          ctx.setOpen(true)
         }
       },
       { root, threshold: [visibleThreshold, 1] },

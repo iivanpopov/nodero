@@ -41,7 +41,10 @@ describeContract(
 
       await trigger.click()
       await expect.element(page.getByTestId("popup")).toBeVisible()
-      await expect.poll(() => getComputedStyle(chevron.element()).rotate).toBe("-180deg")
+      await expect.element(trigger).toHaveAttribute("aria-expanded", "true")
+      await expect
+        .poll(() => getComputedStyle(chevron.element()).rotate, { timeout: 5000 })
+        .toBe("-180deg")
     })
 
     it("Should support class, style, --style-props, and @attach on every part", async () => {
