@@ -6,6 +6,7 @@ node = "26.15.1"
 pnpm = "12.31.0"
 vp = "1.12.0"
 "npm:cf" = "1.4.0"
+"go:github.com/pressly/goose/v3/cmd/goose" = "3.30.2"
 
 [env]
 _.file = ".env"
@@ -36,6 +37,15 @@ run = "go test ./internal/..."
 description = "Run Go API integration tests against postgres-test"
 dir = "server"
 run = "go test -race -v ./tests/..."
+
+[tasks.server-deploy]
+description = "Build, migrate, and deploy Go API to natvps (optional tag publishes GitHub release)"
+run = "bash scripts/deploy-server.sh"
+
+[tasks.server-migrate]
+description = "Run goose against the DB configured in .env (e.g. status, up, down)"
+dir = "server"
+run = "goose -env=../.env"
 
 [tasks.web-run]
 description = "Run the web development server"
