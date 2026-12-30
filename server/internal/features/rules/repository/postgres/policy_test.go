@@ -415,13 +415,13 @@ func TestListBindingsLoadsGroupRulesForBothScopes(t *testing.T) {
 	groupScope := domain.PolicyScope{WorkspaceID: f.workspaceID, DeviceGroupID: f.deviceGroupID}
 	deviceScope := domain.PolicyScope{WorkspaceID: f.workspaceID, DeviceGroupID: f.deviceGroupID, DeviceID: f.deviceID}
 
-	if err := f.repo.SetBinding(ctx, groupScope, f.ruleID, true, domain.Binding{
+	if err := f.repo.SetDeviceGroupRuleBinding(ctx, groupScope, f.ruleID, domain.Binding{
 		Override:      domain.OverrideOn,
 		ClearSchedule: true,
 	}); err != nil {
 		t.Fatalf("set group rule binding: %v", err)
 	}
-	if err := f.repo.SetBinding(ctx, deviceScope, f.ruleID, true, domain.Binding{
+	if err := f.repo.SetDeviceRuleBinding(ctx, deviceScope, f.ruleID, domain.Binding{
 		Override:   domain.OverrideOn,
 		ScheduleID: &f.otherSchedID,
 	}); err != nil {

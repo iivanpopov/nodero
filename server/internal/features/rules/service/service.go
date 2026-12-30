@@ -19,7 +19,10 @@ type RulesRepository interface {
 	LockPolicyScope(ctx context.Context, workspaceID, id int64, forDevice bool) (domain.PolicyScope, error)
 	ListBindings(ctx context.Context, scope domain.PolicyScope) (domain.Bindings, error)
 	SetGroupPolicy(ctx context.Context, workspaceID, id int64, binding domain.Binding) error
-	SetBinding(ctx context.Context, scope domain.PolicyScope, targetID int64, isRule bool, binding domain.Binding) error
+	SetDeviceGroupRuleGroupBinding(ctx context.Context, scope domain.PolicyScope, ruleGroupID int64, binding domain.Binding) error
+	SetDeviceGroupRuleBinding(ctx context.Context, scope domain.PolicyScope, ruleID int64, binding domain.Binding) error
+	SetDeviceRuleGroupBinding(ctx context.Context, scope domain.PolicyScope, ruleGroupID int64, binding domain.Binding) error
+	SetDeviceRuleBinding(ctx context.Context, scope domain.PolicyScope, ruleID int64, binding domain.Binding) error
 
 	ListRuleGroups(ctx context.Context, workspaceID, userID int64) ([]domain.RuleGroup, error)
 	LockRuleGroupTree(ctx context.Context, workspaceID int64) error

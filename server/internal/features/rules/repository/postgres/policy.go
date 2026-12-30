@@ -128,74 +128,119 @@ func (r *RulesRepository) SetGroupPolicy(ctx context.Context, workspaceID, id in
 	return nil
 }
 
-func (r *RulesRepository) SetBinding(ctx context.Context, scope domain.PolicyScope, id int64, rule bool, b domain.Binding) error {
+func (r *RulesRepository) SetDeviceGroupRuleGroupBinding(ctx context.Context, scope domain.PolicyScope, ruleGroupID int64, b domain.Binding) error {
 	ctx, cancel := r.withOpTimeout(ctx)
 	defer cancel()
 	q := r.queries(ctx)
+
+	if _, err := q.PolicyRuleGroup(ctx, sqlc.PolicyRuleGroupParams{WorkspaceID: scope.WorkspaceID, ID: ruleGroupID}); err != nil {
+		return r.mapError(err)
+	}
+
 	var err error
-	if rule {
-		_, err = q.PolicyRule(ctx, sqlc.PolicyRuleParams{WorkspaceID: scope.WorkspaceID, ID: id})
+	if b.Override == domain.OverrideInherit {
+		err = q.RemoveGroupBinding(ctx, sqlc.RemoveGroupBindingParams{
+			DeviceGroupID: scope.DeviceGroupID,
+			RuleGroupID:   ruleGroupID,
+		})
 	} else {
-		_, err = q.PolicyRuleGroup(ctx, sqlc.PolicyRuleGroupParams{WorkspaceID: scope.WorkspaceID, ID: id})
+		err = q.SetGroupBinding(ctx, sqlc.SetGroupBindingParams{
+			DeviceGroupID: scope.DeviceGroupID,
+			RuleGroupID:   ruleGroupID,
+			Override:      string(b.Override),
+			ScheduleID:    b.ScheduleID,
+			ClearSchedule: b.ClearSchedule,
+		})
 	}
 	if err != nil {
 		return r.mapError(err)
 	}
-	switch {
-	case scope.DeviceID == 0 && rule:
-		if b.Override == domain.OverrideInherit {
-			err = q.RemoveGroupRuleBinding(ctx, sqlc.RemoveGroupRuleBindingParams{
-				DeviceGroupID: scope.DeviceGroupID,
-				RuleID:        id,
-			})
-		} else {
-			err = q.SetGroupRuleBinding(ctx, sqlc.SetGroupRuleBindingParams{
-				DeviceGroupID: scope.DeviceGroupID,
-				RuleID:        id,
-				Override:      string(b.Override),
-				ScheduleID:    b.ScheduleID,
-				ClearSchedule: b.ClearSchedule,
-			})
-		}
-	case scope.DeviceID == 0:
-		if b.Override == domain.OverrideInherit {
-			err = q.RemoveGroupBinding(ctx, sqlc.RemoveGroupBindingParams{
-				DeviceGroupID: scope.DeviceGroupID,
-				RuleGroupID:   id,
-			})
-		} else {
-			err = q.SetGroupBinding(ctx, sqlc.SetGroupBindingParams{
-				DeviceGroupID: scope.DeviceGroupID,
-				RuleGroupID:   id,
-				Override:      string(b.Override),
-				ScheduleID:    b.ScheduleID,
-				ClearSchedule: b.ClearSchedule,
-			})
-		}
-	case !rule:
-		if b.Override == domain.OverrideInherit {
-			err = q.RemoveDeviceBinding(ctx, sqlc.RemoveDeviceBindingParams{DeviceID: scope.DeviceID, RuleGroupID: id})
-		} else {
-			err = q.SetDeviceBinding(ctx, sqlc.SetDeviceBindingParams{
-				DeviceID:      scope.DeviceID,
-				RuleGroupID:   id,
-				ScheduleID:    b.ScheduleID,
-				ClearSchedule: b.ClearSchedule,
-				Override:      string(b.Override),
-			})
-		}
-	default:
-		if b.Override == domain.OverrideInherit {
-			err = q.RemoveRuleBinding(ctx, sqlc.RemoveRuleBindingParams{DeviceID: scope.DeviceID, RuleID: id})
-		} else {
-			err = q.SetRuleBinding(ctx, sqlc.SetRuleBindingParams{
-				DeviceID:      scope.DeviceID,
-				RuleID:        id,
-				ScheduleID:    b.ScheduleID,
-				ClearSchedule: b.ClearSchedule,
-				Override:      string(b.Override),
-			})
-		}
+	return nil
+}
+
+func (r *RulesRepository) SetDeviceGroupRuleBinding(ctx context.Context, scope domain.PolicyScope, ruleID int64, b domain.Binding) error {
+	ctx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+	q := r.queries(ctx)
+
+	if _, err := q.PolicyRule(ctx, sqlc.PolicyRuleParams{WorkspaceID: scope.WorkspaceID, ID: ruleID}); err != nil {
+		return r.mapError(err)
+	}
+
+	var err error
+	if b.Override == domain.OverrideInherit {
+		err = q.RemoveGroupRuleBinding(ctx, sqlc.RemoveGroupRuleBindingParams{
+			DeviceGroupID: scope.DeviceGroupID,
+			RuleID:        ruleID,
+		})
+	} else {
+		err = q.SetGroupRuleBinding(ctx, sqlc.SetGroupRuleBindingParams{
+			DeviceGroupID: scope.DeviceGroupID,
+			RuleID:        ruleID,
+			Override:      string(b.Override),
+			ScheduleID:    b.ScheduleID,
+			ClearSchedule: b.ClearSchedule,
+		})
+	}
+	if err != nil {
+		return r.mapError(err)
+	}
+	return nil
+}
+
+func (r *RulesRepository) SetDeviceRuleGroupBinding(ctx context.Context, scope domain.PolicyScope, ruleGroupID int64, b domain.Binding) error {
+	ctx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+	q := r.queries(ctx)
+
+	if _, err := q.PolicyRuleGroup(ctx, sqlc.PolicyRuleGroupParams{WorkspaceID: scope.WorkspaceID, ID: ruleGroupID}); err != nil {
+		return r.mapError(err)
+	}
+
+	var err error
+	if b.Override == domain.OverrideInherit {
+		err = q.RemoveDeviceBinding(ctx, sqlc.RemoveDeviceBindingParams{
+			DeviceID:    scope.DeviceID,
+			RuleGroupID: ruleGroupID,
+		})
+	} else {
+		err = q.SetDeviceBinding(ctx, sqlc.SetDeviceBindingParams{
+			DeviceID:      scope.DeviceID,
+			RuleGroupID:   ruleGroupID,
+			Override:      string(b.Override),
+			ScheduleID:    b.ScheduleID,
+			ClearSchedule: b.ClearSchedule,
+		})
+	}
+	if err != nil {
+		return r.mapError(err)
+	}
+	return nil
+}
+
+func (r *RulesRepository) SetDeviceRuleBinding(ctx context.Context, scope domain.PolicyScope, ruleID int64, b domain.Binding) error {
+	ctx, cancel := r.withOpTimeout(ctx)
+	defer cancel()
+	q := r.queries(ctx)
+
+	if _, err := q.PolicyRule(ctx, sqlc.PolicyRuleParams{WorkspaceID: scope.WorkspaceID, ID: ruleID}); err != nil {
+		return r.mapError(err)
+	}
+
+	var err error
+	if b.Override == domain.OverrideInherit {
+		err = q.RemoveRuleBinding(ctx, sqlc.RemoveRuleBindingParams{
+			DeviceID: scope.DeviceID,
+			RuleID:   ruleID,
+		})
+	} else {
+		err = q.SetRuleBinding(ctx, sqlc.SetRuleBindingParams{
+			DeviceID:      scope.DeviceID,
+			RuleID:        ruleID,
+			Override:      string(b.Override),
+			ScheduleID:    b.ScheduleID,
+			ClearSchedule: b.ClearSchedule,
+		})
 	}
 	if err != nil {
 		return r.mapError(err)

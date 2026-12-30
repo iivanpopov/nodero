@@ -13,8 +13,9 @@ import (
 )
 
 type BindingDTO struct {
-	Override   domain.Override `json:"override" enum:"inherit,on,off"`
-	ScheduleID *int64          `json:"schedule_id,omitempty" minimum:"1"`
+	Override      domain.Override `json:"override" enum:"inherit,on,off"`
+	ScheduleID    *int64          `json:"schedule_id,omitempty" minimum:"1"`
+	ClearSchedule bool            `json:"clear_schedule,omitempty"`
 }
 
 type PolicyStateDTO struct {
@@ -32,8 +33,9 @@ func policyStateDTO(s domain.PolicyState) PolicyStateDTO {
 		Reason:      s.Reason,
 		ScheduleID:  s.ScheduleID,
 		Binding: BindingDTO{
-			Override:   s.Binding.Override,
-			ScheduleID: s.Binding.ScheduleID,
+			Override:      s.Binding.Override,
+			ScheduleID:    s.Binding.ScheduleID,
+			ClearSchedule: s.Binding.ClearSchedule,
 		},
 	}
 }
@@ -96,30 +98,135 @@ func (h *RulesHTTPHandler) GetPolicy(ctx context.Context, req *PolicyRequest) (*
 	return &result, nil
 }
 
-type SetPolicyRequest struct {
-	WorkspaceID int64  `path:"workspace_id" minimum:"1"`
-	Scope       string `path:"scope" enum:"device-group,device,rule-group"`
-	ID          int64  `path:"id" minimum:"1"`
+type SetRuleGroupPolicyRequest struct {
+	WorkspaceID int64 `path:"workspace_id" minimum:"1"`
+	ID          int64 `path:"id" minimum:"1"`
 	Body        struct {
-		Target   string     `json:"target" enum:"group,rule"`
-		TargetID int64      `json:"target_id" minimum:"1"`
-		Binding  BindingDTO `json:"binding"`
+		IsActive      bool   `json:"is_active"`
+		ScheduleID    *int64 `json:"schedule_id,omitempty" minimum:"1"`
+		ClearSchedule bool   `json:"clear_schedule,omitempty"`
 	}
 }
 
-func (h *RulesHTTPHandler) SetPolicy(ctx context.Context, req *SetPolicyRequest) (*struct{}, error) {
+func (h *RulesHTTPHandler) SetRuleGroupPolicy(ctx context.Context, req *SetRuleGroupPolicyRequest) (*struct{}, error) {
 	session, err := middleware.RequireSession(ctx)
 	if err != nil {
 		return nil, response.Error(ctx, err, "unauthorized")
 	}
-	b := req.Body.Binding
-	err = h.service.SetPolicy(ctx, req.WorkspaceID, session.UserID, req.Scope, req.ID, req.Body.Target, req.Body.TargetID, domain.Binding{
-		Override:   b.Override,
-		ScheduleID: b.ScheduleID,
+
+	err = h.service.SetRuleGroupPolicy(
+		ctx,
+		req.WorkspaceID,
+		session.UserID,
+		req.ID,
+		req.Body.IsActive,
+		req.Body.ScheduleID,
+		req.Body.ClearSchedule,
+	)
+	if err != nil {
+		return nil, policyError(ctx, err)
+	}
+
+	return nil, nil
+}
+
+type SetDeviceGroupRuleGroupPolicyRequest struct {
+	WorkspaceID int64 `path:"workspace_id" minimum:"1"`
+	ID          int64 `path:"id" minimum:"1"`
+	RuleGroupID int64 `path:"rule_group_id" minimum:"1"`
+	Body        BindingDTO
+}
+
+func (h *RulesHTTPHandler) SetDeviceGroupRuleGroupPolicy(ctx context.Context, req *SetDeviceGroupRuleGroupPolicyRequest) (*struct{}, error) {
+	session, err := middleware.RequireSession(ctx)
+	if err != nil {
+		return nil, response.Error(ctx, err, "unauthorized")
+	}
+
+	err = h.service.SetDeviceGroupRuleGroupBinding(ctx, req.WorkspaceID, session.UserID, req.ID, req.RuleGroupID, domain.Binding{
+		Override:      req.Body.Override,
+		ScheduleID:    req.Body.ScheduleID,
+		ClearSchedule: req.Body.ClearSchedule,
 	})
 	if err != nil {
 		return nil, policyError(ctx, err)
 	}
+
+	return nil, nil
+}
+
+type SetDeviceGroupRulePolicyRequest struct {
+	WorkspaceID int64 `path:"workspace_id" minimum:"1"`
+	ID          int64 `path:"id" minimum:"1"`
+	RuleID      int64 `path:"rule_id" minimum:"1"`
+	Body        BindingDTO
+}
+
+func (h *RulesHTTPHandler) SetDeviceGroupRulePolicy(ctx context.Context, req *SetDeviceGroupRulePolicyRequest) (*struct{}, error) {
+	session, err := middleware.RequireSession(ctx)
+	if err != nil {
+		return nil, response.Error(ctx, err, "unauthorized")
+	}
+
+	err = h.service.SetDeviceGroupRuleBinding(ctx, req.WorkspaceID, session.UserID, req.ID, req.RuleID, domain.Binding{
+		Override:      req.Body.Override,
+		ScheduleID:    req.Body.ScheduleID,
+		ClearSchedule: req.Body.ClearSchedule,
+	})
+	if err != nil {
+		return nil, policyError(ctx, err)
+	}
+
+	return nil, nil
+}
+
+type SetDeviceRuleGroupPolicyRequest struct {
+	WorkspaceID int64 `path:"workspace_id" minimum:"1"`
+	ID          int64 `path:"id" minimum:"1"`
+	RuleGroupID int64 `path:"rule_group_id" minimum:"1"`
+	Body        BindingDTO
+}
+
+func (h *RulesHTTPHandler) SetDeviceRuleGroupPolicy(ctx context.Context, req *SetDeviceRuleGroupPolicyRequest) (*struct{}, error) {
+	session, err := middleware.RequireSession(ctx)
+	if err != nil {
+		return nil, response.Error(ctx, err, "unauthorized")
+	}
+
+	err = h.service.SetDeviceRuleGroupBinding(ctx, req.WorkspaceID, session.UserID, req.ID, req.RuleGroupID, domain.Binding{
+		Override:      req.Body.Override,
+		ScheduleID:    req.Body.ScheduleID,
+		ClearSchedule: req.Body.ClearSchedule,
+	})
+	if err != nil {
+		return nil, policyError(ctx, err)
+	}
+
+	return nil, nil
+}
+
+type SetDeviceRulePolicyRequest struct {
+	WorkspaceID int64 `path:"workspace_id" minimum:"1"`
+	ID          int64 `path:"id" minimum:"1"`
+	RuleID      int64 `path:"rule_id" minimum:"1"`
+	Body        BindingDTO
+}
+
+func (h *RulesHTTPHandler) SetDeviceRulePolicy(ctx context.Context, req *SetDeviceRulePolicyRequest) (*struct{}, error) {
+	session, err := middleware.RequireSession(ctx)
+	if err != nil {
+		return nil, response.Error(ctx, err, "unauthorized")
+	}
+
+	err = h.service.SetDeviceRuleBinding(ctx, req.WorkspaceID, session.UserID, req.ID, req.RuleID, domain.Binding{
+		Override:      req.Body.Override,
+		ScheduleID:    req.Body.ScheduleID,
+		ClearSchedule: req.Body.ClearSchedule,
+	})
+	if err != nil {
+		return nil, policyError(ctx, err)
+	}
+
 	return nil, nil
 }
 

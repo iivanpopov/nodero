@@ -50,22 +50,41 @@ func (s *RulesService) DeleteSchedule(ctx context.Context, workspaceID, userID, 
 	})
 }
 
-func (s *RulesService) SetPolicy(ctx context.Context, workspaceID, userID int64, scope string, id int64, target string, targetID int64, b domain.Binding) error {
-	if scope != "device" && scope != "device-group" && scope != "rule-group" {
-		return apperr.ErrInvalidArgument
+func validateBinding(b domain.Binding) error {
+	if b.ClearSchedule && b.ScheduleID != nil {
+		return fmt.Errorf("%w: schedule_id and clear_schedule cannot both be set", apperr.ErrInvalidArgument)
 	}
-	if target != "group" && target != "rule" || target == "rule" && scope != "device" {
-		return apperr.ErrInvalidArgument
-	}
+
 	switch b.Override {
-	case domain.OverrideInherit:
-		if scope == "rule-group" || b.ScheduleID != nil {
-			return apperr.ErrInvalidArgument
+	case domain.OverrideOn:
+		return nil
+	case domain.OverrideOff, domain.OverrideInherit:
+		if b.ScheduleID != nil || b.ClearSchedule {
+			return fmt.Errorf("%w: schedule_id and clear_schedule are not allowed when override is %s", apperr.ErrInvalidArgument, b.Override)
 		}
-	case domain.OverrideOn, domain.OverrideOff:
+		return nil
 	default:
-		return apperr.ErrInvalidArgument
+		return fmt.Errorf("%w: invalid override %q", apperr.ErrInvalidArgument, b.Override)
 	}
+}
+
+func (s *RulesService) SetRuleGroupPolicy(ctx context.Context, workspaceID, userID, id int64, isActive bool, scheduleID *int64, clearSchedule bool) error {
+	if clearSchedule && scheduleID != nil {
+		return fmt.Errorf("%w: schedule_id and clear_schedule cannot both be set", apperr.ErrInvalidArgument)
+	}
+	if !isActive && (scheduleID != nil || clearSchedule) {
+		return fmt.Errorf("%w: schedule_id and clear_schedule are not allowed on an inactive rule group", apperr.ErrInvalidArgument)
+	}
+
+	binding := domain.Binding{
+		Override:      domain.OverrideOff,
+		ScheduleID:    scheduleID,
+		ClearSchedule: clearSchedule,
+	}
+	if isActive {
+		binding.Override = domain.OverrideOn
+	}
+
 	return s.repo.WithinTransaction(ctx, func(ctx context.Context) error {
 		ok, err := s.repo.IsWorkspaceMember(ctx, workspaceID, userID)
 		if err != nil {
@@ -74,23 +93,135 @@ func (s *RulesService) SetPolicy(ctx context.Context, workspaceID, userID int64,
 		if !ok {
 			return fmt.Errorf("workspace %d: %w", workspaceID, apperr.ErrNotFound)
 		}
+
+		// Hold the schedule until commit so a concurrent delete cannot leave a stale link.
+		if scheduleID != nil {
+			if err := s.repo.LockSchedule(ctx, workspaceID, *scheduleID); err != nil {
+				return err
+			}
+		}
+
+		return s.repo.SetGroupPolicy(ctx, workspaceID, id, binding)
+	})
+}
+
+func (s *RulesService) SetDeviceGroupRuleGroupBinding(ctx context.Context, workspaceID, userID, deviceGroupID, ruleGroupID int64, b domain.Binding) error {
+	if err := validateBinding(b); err != nil {
+		return err
+	}
+
+	return s.repo.WithinTransaction(ctx, func(ctx context.Context) error {
+		ok, err := s.repo.IsWorkspaceMember(ctx, workspaceID, userID)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return fmt.Errorf("workspace %d: %w", workspaceID, apperr.ErrNotFound)
+		}
+
 		// Hold the schedule until commit so a concurrent delete cannot leave a stale link.
 		if b.ScheduleID != nil {
 			if err := s.repo.LockSchedule(ctx, workspaceID, *b.ScheduleID); err != nil {
 				return err
 			}
 		}
-		if scope == "rule-group" {
-			if targetID != id {
-				return apperr.ErrInvalidArgument
-			}
-			return s.repo.SetGroupPolicy(ctx, workspaceID, id, b)
-		}
-		owner, err := s.repo.LockPolicyScope(ctx, workspaceID, id, scope == "device")
+
+		owner, err := s.repo.LockPolicyScope(ctx, workspaceID, deviceGroupID, false)
 		if err != nil {
 			return err
 		}
-		return s.repo.SetBinding(ctx, owner, targetID, target == "rule", b)
+
+		return s.repo.SetDeviceGroupRuleGroupBinding(ctx, owner, ruleGroupID, b)
+	})
+}
+
+func (s *RulesService) SetDeviceGroupRuleBinding(ctx context.Context, workspaceID, userID, deviceGroupID, ruleID int64, b domain.Binding) error {
+	if err := validateBinding(b); err != nil {
+		return err
+	}
+
+	return s.repo.WithinTransaction(ctx, func(ctx context.Context) error {
+		ok, err := s.repo.IsWorkspaceMember(ctx, workspaceID, userID)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return fmt.Errorf("workspace %d: %w", workspaceID, apperr.ErrNotFound)
+		}
+
+		// Hold the schedule until commit so a concurrent delete cannot leave a stale link.
+		if b.ScheduleID != nil {
+			if err := s.repo.LockSchedule(ctx, workspaceID, *b.ScheduleID); err != nil {
+				return err
+			}
+		}
+
+		owner, err := s.repo.LockPolicyScope(ctx, workspaceID, deviceGroupID, false)
+		if err != nil {
+			return err
+		}
+
+		return s.repo.SetDeviceGroupRuleBinding(ctx, owner, ruleID, b)
+	})
+}
+
+func (s *RulesService) SetDeviceRuleGroupBinding(ctx context.Context, workspaceID, userID, deviceID, ruleGroupID int64, b domain.Binding) error {
+	if err := validateBinding(b); err != nil {
+		return err
+	}
+
+	return s.repo.WithinTransaction(ctx, func(ctx context.Context) error {
+		ok, err := s.repo.IsWorkspaceMember(ctx, workspaceID, userID)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return fmt.Errorf("workspace %d: %w", workspaceID, apperr.ErrNotFound)
+		}
+
+		// Hold the schedule until commit so a concurrent delete cannot leave a stale link.
+		if b.ScheduleID != nil {
+			if err := s.repo.LockSchedule(ctx, workspaceID, *b.ScheduleID); err != nil {
+				return err
+			}
+		}
+
+		owner, err := s.repo.LockPolicyScope(ctx, workspaceID, deviceID, true)
+		if err != nil {
+			return err
+		}
+
+		return s.repo.SetDeviceRuleGroupBinding(ctx, owner, ruleGroupID, b)
+	})
+}
+
+func (s *RulesService) SetDeviceRuleBinding(ctx context.Context, workspaceID, userID, deviceID, ruleID int64, b domain.Binding) error {
+	if err := validateBinding(b); err != nil {
+		return err
+	}
+
+	return s.repo.WithinTransaction(ctx, func(ctx context.Context) error {
+		ok, err := s.repo.IsWorkspaceMember(ctx, workspaceID, userID)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return fmt.Errorf("workspace %d: %w", workspaceID, apperr.ErrNotFound)
+		}
+
+		// Hold the schedule until commit so a concurrent delete cannot leave a stale link.
+		if b.ScheduleID != nil {
+			if err := s.repo.LockSchedule(ctx, workspaceID, *b.ScheduleID); err != nil {
+				return err
+			}
+		}
+
+		owner, err := s.repo.LockPolicyScope(ctx, workspaceID, deviceID, true)
+		if err != nil {
+			return err
+		}
+
+		return s.repo.SetDeviceRuleBinding(ctx, owner, ruleID, b)
 	})
 }
 

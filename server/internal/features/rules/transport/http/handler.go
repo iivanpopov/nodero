@@ -207,10 +207,50 @@ func (h *RulesHTTPHandler) Register(api huma.API, authMiddleware *middleware.Aut
 	huma.Register(api, huma.Operation{
 		Method:        http.MethodPut,
 		Tags:          []string{"Policy"},
-		Path:          "/workspaces/{workspace_id}/policies/{scope}/{id}",
-		Summary:       "Set policy",
+		Path:          "/workspaces/{workspace_id}/rule-groups/{id}/policy",
+		Summary:       "Set rule group global policy",
 		DefaultStatus: http.StatusNoContent,
 		Security:      sec,
 		Middlewares:   mw,
-	}, h.SetPolicy)
+	}, h.SetRuleGroupPolicy)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPut,
+		Tags:          []string{"Policy"},
+		Path:          "/workspaces/{workspace_id}/device-groups/{id}/policies/rule-groups/{rule_group_id}",
+		Summary:       "Set device group rule-group policy binding",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.SetDeviceGroupRuleGroupPolicy)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPut,
+		Tags:          []string{"Policy"},
+		Path:          "/workspaces/{workspace_id}/device-groups/{id}/policies/rules/{rule_id}",
+		Summary:       "Set device group rule policy binding",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.SetDeviceGroupRulePolicy)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPut,
+		Tags:          []string{"Policy"},
+		Path:          "/workspaces/{workspace_id}/devices/{id}/policies/rule-groups/{rule_group_id}",
+		Summary:       "Set device rule-group policy binding",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.SetDeviceRuleGroupPolicy)
+
+	huma.Register(api, huma.Operation{
+		Method:        http.MethodPut,
+		Tags:          []string{"Policy"},
+		Path:          "/workspaces/{workspace_id}/devices/{id}/policies/rules/{rule_id}",
+		Summary:       "Set device rule policy binding",
+		DefaultStatus: http.StatusNoContent,
+		Security:      sec,
+		Middlewares:   mw,
+	}, h.SetDeviceRulePolicy)
 }
