@@ -4,7 +4,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${ENV_FILE:-$ROOT/.env}"
 SSH_HOST="${DEPLOY_SSH_HOST:-natvps}"
-TAG="${1:-}"
 BIN="$ROOT/server/dist/nodero-api-linux-amd64"
 REMOTE_DIR="/opt/nodero"
 SERVICE_NAME="nodero-api"
@@ -43,14 +42,14 @@ fi
 
 mkdir -p "$(dirname "$BIN")"
 
-echo "1/4 Building linux/amd64 static binary..."
+echo "1/3 Building linux/amd64 static binary..."
 (
   cd "$ROOT/server"
   CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -trimpath -ldflags="-s -w" -o "$BIN" ./cmd/api
 )
 
-echo "2/4 Validating and applying goose migrations..."
+echo "2/3 Validating and applying goose migrations..."
 (
   cd "$ROOT/server"
   GOOSE_DRIVER="${GOOSE_DRIVER:-postgres}" \
@@ -67,7 +66,7 @@ echo "2/4 Validating and applying goose migrations..."
     goose -env=none status
 )
 
-echo "3/4 Deploying binary and systemd config to ${SSH_HOST}..."
+echo "3/3 Deploying binary and systemd config to ${SSH_HOST}..."
 TMP_ENV="$(mktemp)"
 trap 'rm -f "$TMP_ENV"' EXIT
 grep -vE '^(GOOSE_|VITE_|MASTER_PORT=|SLAVE_PORT=|WEB_PORT=|ENV=)' "$ENV_FILE" > "$TMP_ENV"
@@ -133,16 +132,5 @@ fi
 
 systemctl status nodero-api --no-pager --lines=5
 EOF
-
-if [[ -n "$TAG" ]]; then
-  echo "4/4 Publishing GitHub release $TAG..."
-  if gh release view "$TAG" >/dev/null 2>&1; then
-    gh release upload "$TAG" "$BIN" --clobber
-  else
-    gh release create "$TAG" "$BIN" --generate-notes
-  fi
-else
-  echo "4/4 No tag passed, skipping GitHub release."
-fi
 
 echo "Done."
